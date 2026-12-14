@@ -74,5 +74,19 @@ const nh = S.readTable('대추방울\t5kg 상자\t40\t420,000', 'buy');
 ok(!nh.headerFound && nh.missing.length > 0 && nh.rows.length === 0, `머리줄 없음 → 고르기 전에는 계산 안 함 (모자란 열: ${nh.missing.join(',')})`);
 const nh2 = S.readTable('대추방울\t5kg 상자\t40\t420,000', 'buy', ['variety', 'spec', 'qty', 'amount']);
 ok(nh2.rows.length === 1 && nh2.sum === 420000, '열을 고르면 계산함');
+// 6) 12/14 오정 경매 평균과 비교: 무게 읽기, 품목 키 찾기, 같은 무게끼리만 물량 가중 평균
+ok(S.kgOf('10kg 39개') === 10 && S.kgOf('0.5kg 상자') === 0.5 && S.kgOf('.5kg') === 0.5 && S.kgOf('500g') === 0.5 && isNaN(S.kgOf('특')), '규격에서 무게(kg) 읽기');
+const LIST = [['0601', '사과', '', '과실류'], ['060193', '시나노골드', '사과', '과실류'], ['060103', '후지', '사과', '과실류'], ['9901', '기타', '', 'x'], ['9902', '기타', '', 'y']];
+const k1 = S.siseKey('시나노골드', '', LIST, {}), k2 = S.siseKey('부사', '사과', LIST, { '부사': '후지' }), k3 = S.siseKey('홍옥', '사과', LIST, {}), k4 = S.siseKey('기타', '', LIST, {});
+ok(k1 && k1.key === '060193' && k2 && k2.key === '060103' && k3 && k3.key === '0601' && k4 === null, '품종 → 이름표 키 (별명·품목 전체·같은 이름 여럿이면 안 고름)');
+const g = { variety: '시나노골드', spec: '10kg 39개', avgCost: 31000 };
+const m = S.siseMatch(g, k1, [{ variety: '시나노골드', unit: '10kg 상자', avg: 30000, qty: 100 }, { variety: '시나노골드', unit: '10kg 상자', avg: 27000, qty: 50 }, { variety: '시나노골드', unit: '5kg 상자', avg: 15000, qty: 80 }]);
+ok(m.ok && m.avg === 29000 && m.qty === 150 && m.diff === 2000, `같은 무게끼리 가중 평균 29,000 · 차이 +2,000 (${S.fmt(m.avg)}, ${S.fmt(m.diff)})`);
+ok(!S.siseMatch({ variety: '시나노골드', spec: '특', avgCost: 1 }, k1, [{ unit: '10kg 상자', avg: 1, qty: 1 }]).ok, '무게 없는 규격은 비교 안 함');
+ok(!S.siseMatch(g, k1, [{ variety: '시나노골드', unit: '5kg 상자', avg: 1, qty: 1 }]).ok, '무게가 다르면 비교 안 함');
+const mw = S.siseMatch({ variety: '홍옥', spec: '10kg', avgCost: 20000 }, k3, [{ variety: '홍옥', unit: '10kg 상자', avg: 21000, qty: 10 }, { variety: '후지', unit: '10kg 상자', avg: 40000, qty: 90 }]);
+ok(mw.ok && mw.avg === 21000, '품목 전체 키면 같은 품종 줄만 씀');
+ok(!S.siseMatch(g, null, []).ok && !S.siseMatch(g, k1, []).ok, '이름표에 없거나 그날 기록이 없으면 비교 안 함');
+
 console.log(fail ? `실패 ${fail}개` : '모두 통과');
 process.exit(fail ? 1 : 0);

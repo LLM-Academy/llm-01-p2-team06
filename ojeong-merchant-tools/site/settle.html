@@ -13,7 +13,7 @@
 <link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,">
 <script src="js/try-early.js?v=2" async></script>
-<link rel="stylesheet" href="styles/site.css?v=14">
+<link rel="stylesheet" href="styles/site.css?v=15">
 </head>
 <body class="pg-settle">
 <header class="top">
@@ -146,12 +146,14 @@
 <div class="undo glass-dark" id="undoBar" hidden><span>모두 지웠어요</span><button type="button" id="undo">되돌리기</button></div>
 <p class="sr" id="say" role="status" aria-live="polite"></p>
 <footer class="site wrap">
-  <p>예시 버튼·예시 파일의 숫자는 예시이며 실제 장사 숫자가 아닙니다. 영수증 분류와 AI 설명은 AI(Claude)가 하고 틀릴 수 있어서, 영수증은 상인이 확인한 것만 넣어요. 쓴 돈에서 영수증의 물건값은 낙찰 원가와 겹쳐서 빼지 않아요. 엑셀 읽기는 SheetJS, PDF 읽기는 pdf.js(둘 다 Apache-2.0)를 이 사이트 안에 두고 써요.</p>
+  <p>예시 버튼·예시 파일의 숫자는 예시이며 실제 장사 숫자가 아닙니다. 영수증 분류와 AI 설명은 AI(Claude)가 하고 틀릴 수 있어서, 영수증은 상인이 확인한 것만 넣어요. 쓴 돈에서 영수증의 물건값은 낙찰 원가와 겹쳐서 빼지 않아요. 엑셀 읽기·만들기는 SheetJS, PDF 읽기는 pdf.js(둘 다 Apache-2.0)를 이 사이트 안에 두고 써요. 오정 경매 평균은 aT 전국 공영도매시장 실시간 경매정보(공공데이터포털)이고, 누를 때만 날짜와 품목 이름을 보내요.</p>
 </footer>
-<script src="settle-core.js?v=5"></script>
+<script src="js/live-items.js?v=6"></script>
+<script src="js/item-alias.js?v=2"></script>
+<script src="settle-core.js?v=6"></script>
 <script src="settle-file.js?v=4"></script>
 <script src="receipt.js"></script>
-<script src="settle.js?v=7"></script>
+<script src="settle.js?v=8"></script>
 <script src="settle-ai.js"></script>
 <script src="settle-file-ui.js?v=8"></script>
 <script src="js/try.js?v=4"></script>

@@ -458,6 +458,13 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-settle .cust .note.red{margin-top:8px}
 .pg-settle tfoot td{font-weight:700;background:var(--lilac-2)}
 .pg-settle .neg{color:var(--up)}
+/* 12/14 품종별 남은 상자 · 오정 경매 평균 비교 */
+.pg-settle ul.left{list-style:none;margin:8px 0 0;padding:0;font-size:var(--fs-sm)}
+.pg-settle ul.left li{padding:9px 2px;border-bottom:1px solid var(--lilac-2);line-height:1.6}
+.pg-settle ul.left li>span:first-child{display:block;font-weight:700;color:var(--ink)}
+.pg-settle ul.left .qn{color:var(--ink-2)}
+.pg-settle td.why{text-align:left;white-space:normal;min-width:180px;color:var(--ink-2);font-size:var(--fs-xs)}
+.pg-settle td small{color:var(--ink-2);font-size:var(--fs-xs)}
 .pg-settle .sale{border-top:1px solid var(--lilac-2);padding-top:12px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .pg-settle .sale:first-of-type{border-top:0;margin-top:4px}
 .pg-settle .sale .wide{grid-column:1 / -1}

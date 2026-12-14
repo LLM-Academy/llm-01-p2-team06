@@ -41,4 +41,15 @@ ok(r.code === 200 && !r.body.ok && /아직 없어요/.test(r.body.why) && !r.bod
 mode = 'apierr';
 r = await call('?view=text&date=2026-12-12');
 ok(r.code === 502 && !r.body.ok && /SERVICE_KEY/.test(r.body.why), 'aT 오류: 502와 이유');
+// 12/14 정산 화면의 '오정 경매 평균과 비교': ?item=키&view=ojeong 은 오정만, 품종 이름을 같이 준다
+mode = 'ok';
+let calls = 0; const f0 = globalThis.fetch; globalThis.fetch = async (u) => { calls++; return f0(u); };
+r = await call('?item=080603&view=ojeong&date=2026-12-10');
+const oj = r.body.markets && r.body.markets.ojeong, row0 = oj && oj.items[0].rows[0];
+ok(r.code === 200 && r.body.ok && !r.body.markets.garak && row0 && row0.variety === '대추방울' && row0.unit === '5kg 상자' && row0.avg === 16400 && row0.qty === 100,
+  `오정만·품종 이름 포함 (평균 ${row0 && row0.avg}, 물량 ${row0 && row0.qty}, aT ${calls}번)`);
+r = await call('?view=ojeong');
+ok(r.code === 308, 'item 없이 view=ojeong 은 바른 주소로 돌려보냄');
+globalThis.fetch = f0;
 quiet(fail ? `실패 ${fail}개` : '모두 통과');
+process.exitCode = fail ? 1 : 0;

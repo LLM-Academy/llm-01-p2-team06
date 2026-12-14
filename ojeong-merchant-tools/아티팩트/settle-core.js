@@ -394,9 +394,52 @@
     return null;
   }
 
+  // 12/14: 오정 경매 평균과 비교. 상인 숫자는 보내지 않고, 품목 이름표(js/live-items.js)에서 키만 찾는다.
+  // 규격의 무게: '10kg 39개' → 10, '0.5kg 상자' → 0.5, '500g' → 0.5. 없으면 NaN (비교하지 않음)
+  function kgOf(s) {
+    var t = String(s || '').replace(/,/g, '');
+    var m = /(\d+(?:\.\d+)?|\.\d+)\s*(kg|㎏|키로|킬로)/i.exec(t);
+    if (m) return parseFloat(m[1]);
+    m = /(\d+(?:\.\d+)?)\s*(g|그램)(?![a-z])/i.exec(t);
+    return m ? parseFloat(m[1]) / 1000 : NaN;
+  }
+  // 품종(또는 품목) 이름 → 이름표 [키, 이름, 상위 품목]. alias: 시장 말 → 이름표 이름 (js/item-alias.js)
+  // 같은 이름이 여럿이면 상위 품목이 item 과 같은 것, 그래도 여럿이면 고르지 않는다 (짐작하지 않음).
+  function siseKey(variety, item, list, alias) {
+    alias = alias || {};
+    var pick = function (name, parentOnly) {
+      var n = normVar(alias[name] || alias[normVar(name)] || name);
+      if (!n) return null;
+      var hit = (list || []).filter(function (e) { return normVar(e[1]) === n && (!parentOnly || !e[2]); });
+      if (hit.length > 1 && item) { var same = hit.filter(function (e) { return normVar(e[2]) === normVar(item); }); if (same.length) hit = same; }
+      var keys = {}; hit.forEach(function (e) { keys[e[0]] = 1; });
+      return Object.keys(keys).length === 1 ? { key: hit[0][0], name: hit[0][1], parent: hit[0][2] || '' } : null;
+    };
+    return pick(variety) || (item ? pick(item, true) : null);
+  }
+  // 낙찰 묶음 하나와 오정 기록 줄들 [{variety, unit, avg, qty}] 맞추기. 무게(kg)가 같은 줄만, 품목 전체 키면 품종 이름도 같은 줄만.
+  //   → { ok, avg(물량 가중 평균), qty, units, diff, pct } 또는 { ok:false, why }
+  function siseMatch(g, hit, rows) {
+    if (!hit) return { ok: false, why: '시세 이름표에 없는 품목이에요' };
+    var kg = kgOf(g.spec);
+    if (!isFinite(kg)) return { ok: false, why: '규격에 무게(kg)가 없어 같은 상자인지 몰라요' };
+    if (!rows || !rows.length) return { ok: false, why: '그날 오정 경매 기록이 없어요' };
+    var whole = !hit.parent;   // 품목 전체(예: 사과) 키
+    var same = rows.filter(function (r) {
+      if (kgOf(r.unit) !== kg || !(r.qty > 0) || !isFinite(r.avg)) return false;
+      return !whole || normVar(g.variety) === normVar(hit.name) || normVar(r.variety) === normVar(g.variety);
+    });
+    if (!same.length) return { ok: false, why: '그날 오정에 같은 무게(' + fmtQty(kg) + 'kg) 기록이 없어요' };
+    var q = 0, sum = 0, units = {};
+    same.forEach(function (r) { q += r.qty; sum += r.avg * r.qty; units[r.unit] = 1; });
+    var avg = sum / q, diff = g.avgCost - avg;
+    return { ok: true, avg: avg, qty: q, units: Object.keys(units), diff: diff, pct: avg ? diff / avg : 0 };
+  }
+
   root.Settle = {
     ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, roleOf: roleOf, parseNum: parseNum, splitTable: splitTable,
     readTable: readTable, missingRoles: missingRoles, settle: settle, receipt: receipt, keyOf: keyOf,
-    fmt: fmt, fmtQty: fmtQty, findHeader: findHeader, aiFacts: aiFacts, splitSales: splitSales, ledger: ledger
+    fmt: fmt, fmtQty: fmtQty, findHeader: findHeader, aiFacts: aiFacts, splitSales: splitSales, ledger: ledger,
+    kgOf: kgOf, siseKey: siseKey, siseMatch: siseMatch
   };
 })(typeof window !== 'undefined' ? window : globalThis);

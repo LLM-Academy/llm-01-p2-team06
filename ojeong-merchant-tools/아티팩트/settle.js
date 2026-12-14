@@ -1,11 +1,14 @@
 /* 정산 화면. 계산은 settle-core.js. 저장(localStorage 등)·전송(fetch 등)을 쓰지 않는다.
+   예외 (12/14): '오정 경매 평균과 비교'를 누를 때만 낙찰 날짜와 품목 키를 /api/live 로 보내 공공 시세를 받는다 (장부 숫자는 안 보냄).
+   '엑셀로 받기'는 이 휴대폰에 파일을 만들 뿐 어디로도 보내지 않는다.
    영수증 사진 분류(receipt.js)만 사진을 /api/receipt 로 보내고, 확인한 쓴 돈 합계를 window.Receipts 로 넘겨준다.
    파일 넣기(settle-file-ui.js)는 window.SettleUI 로 1번·2번 칸에 표 글을 넣고, AI 설명(settle-ai.js)은 계산이 끝날 때마다 그날 숫자를 받는다. */
 (function () {
   'use strict';
   var S = window.Settle;
   var $ = function (id) { return document.getElementById(id); };
-  var state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null };
+  var state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null, sise: null };
+  var last = null;   // 마지막 계산 결과 (엑셀로 받기용)
   var ROLE_ORDER = ['variety', 'spec', 'qty', 'price', 'amount', 'customer', 'item', 'date', 'shipper', 'ignore'];
 
   function h(tag, attrs) {
@@ -227,6 +230,7 @@
     var sales = allSales();
     var rc = window.Receipts ? window.Receipts.summary() : { spent: 0, count: 0, by: {} };
     if (!buy || !buy.length) {
+      last = null;
       if (window.SettleAI) window.SettleAI.update(null);
       box.appendChild(h('p', { class: 'empty' }, '낙찰 내역을 붙여 넣고 판 것을 적으면 여기에 바로 나와요.' +
         (rc.count ? ' 영수증 쓴 돈 ' + won(rc.spent) + '은 이미 들어가 있어요.' : '')));
@@ -238,6 +242,8 @@
     var np = noPrice();
     if (window.SettleAI) window.SettleAI.update(S.aiFacts(r, { day: $('day').value, buy: state.buy, sale: state.salePaste && !state.salePaste.missing.length ? state.salePaste : null, noPrice: np }));
 
+    var dayKey = siseDay(buy);
+    last = { r: r, buyOnly: !sales.length, beRate: !sales.length && r.boughtAmt > 0 ? r.other / r.boughtAmt : 0, day: dayKey, sise: siseFor(dayKey) };
     var left = r.groups.reduce(function (a, g) { if (g.remainQty > 0) { a.qty += g.remainQty; a.cost += g.remainQty * g.avgCost; } return a; }, { qty: 0, cost: 0 });
     // 12/14: 판 것이 없으면(공판장 판매내역서처럼 산 것만 넣었을 때) 순이익 대신 산 것 정리와 본전 단가를 보여 준다
     var buyOnly = !sales.length;
@@ -316,8 +322,10 @@
       var same0 = Math.round(r.boughtAmt) === Math.round(r.buyLineSum);
       box.appendChild(h('p', { class: same0 ? 'ok' : 'note red', style: 'margin-top:8px;font-size:14.5px' },
         same0 ? '✓ 품종별 산 금액의 합 ' + won(r.boughtAmt) + ' = 낙찰 내역 ' + buy.length + '줄의 합계' : '품종별 합 ' + won(r.boughtAmt) + '이 낙찰 내역 합계 ' + won(r.buyLineSum) + '와 달라요'));
+      siseSection(box, r, dayKey);
       box.appendChild(h('h3', null, '거래처별 합계 · 카톡 영수증'));
       box.appendChild(h('p', { class: 'empty' }, '2번에 판 것을 적으면 거래처마다 영수증 글이 생겨요.'));
+      exportSection(box);
       return;
     }
     box.appendChild(h('h3', null, '품종별 원가 · 판매 (' + r.groups.length + '개)'));
@@ -338,6 +346,8 @@
     var same = Math.round(r.boughtAmt) === Math.round(r.buyLineSum);
     box.appendChild(h('p', { class: same ? 'ok' : 'note red', style: 'margin-top:8px;font-size:14.5px' },
       same ? '✓ 품종별 산 금액의 합 ' + won(r.boughtAmt) + ' = 낙찰 내역 ' + buy.length + '줄의 합계' : '품종별 합 ' + won(r.boughtAmt) + '이 낙찰 내역 합계 ' + won(r.buyLineSum) + '와 달라요'));
+    leftSection(box, r);
+    siseSection(box, r, dayKey);
 
     // 거래처별 · 영수증
     box.appendChild(h('h3', null, '거래처별 합계 · 카톡 영수증'));
@@ -351,6 +361,148 @@
         cb ? h('p', { class: 'note red' }, '숫자로 못 읽은 줄 ' + cb + '개가 이 영수증에서 빠졌어요.') : null, h('pre', null, text)));
     });
     if (r.customers.length) box.appendChild(h('p', { class: 'hint' }, '복사한 뒤 카톡에서 그 거래처에 직접 붙여 보내세요. 이 화면은 아무것도 보내지 않아요.'));
+    exportSection(box);
+  }
+
+  // ---------- 12/14 품종별 남은 상자 (산 · 판 · 남음) ----------
+  function leftSection(box, r) {
+    var rest = r.groups.filter(function (g) { return Math.abs(g.remainQty) > 1e-9; })
+      .sort(function (a, b) { return b.remainQty - a.remainQty; });
+    var done = r.groups.filter(function (g) { return Math.abs(g.remainQty) <= 1e-9; });
+    box.appendChild(h('h3', null, '품종별 남은 상자 (산 · 판 · 남음)'));
+    var nm = function (g) { return g.variety + (g.spec ? ' ' + g.spec : ''); };
+    if (rest.length) box.appendChild(h('ul', { class: 'left' }, rest.map(function (g) {
+      var tail = g.remainQty > 0 ? h('b', null, '남음 ' + S.fmtQty(g.remainQty)) : h('b', { class: 'neg' }, '산 것보다 ' + S.fmtQty(-g.remainQty) + ' 더 팖');
+      return h('li', null, h('span', null, nm(g)), h('span', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(g.soldQty) + ' · '), tail,
+        g.remainQty > 0 ? h('span', { class: 'qn' }, ' (원가 ' + won(g.remainQty * g.avgCost) + ')') : null);
+    })));
+    if (done.length) box.appendChild(h('p', { class: 'ok', style: 'margin-top:8px;font-size:14.5px' }, '✓ 다 팔린 것 ' + done.length + '가지: ' + done.map(nm).join(', ')));
+  }
+
+  // ---------- 12/14 오정 경매 평균과 비교 (aT 실시간 경매정보) ----------
+  // 보내는 것: 날짜와 품목 키만. 품종 묶음마다 무게(kg)가 같은 오정 기록의 물량 가중 평균과 내 평균 낙찰 단가를 견준다.
+  var SISE_MAX = 8;   // 한 번에 부르는 품목 수 (aT 부담을 줄이려고)
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function siseDay(buy) {
+    var ds = {};
+    buy.forEach(function (b) { var d = String(b.date || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) ds[d] = 1; });
+    var k = Object.keys(ds);
+    if (k.length === 1) return k[0];
+    if (k.length > 1) return '';
+    return /^\d{4}-\d{2}-\d{2}$/.test($('day').value) ? $('day').value : '';
+  }
+  function siseFor(day) { return state.sise && state.sise.day === day ? state.sise : null; }
+  function siseHits(r) {
+    var list = window.LIVE_ITEMS || [], alias = window.ITEM_ALIAS || {};
+    return r.groups.map(function (g) { return S.siseKey(g.variety, g.item, list, alias); });
+  }
+  function siseRun(day) {
+    if (!last) return;
+    var hits = siseHits(last.r), keys = [];
+    hits.forEach(function (x) { if (x && keys.indexOf(x.key) < 0) keys.push(x.key); });
+    var cut = keys.length > SISE_MAX ? keys.length - SISE_MAX : 0;
+    keys = keys.slice(0, SISE_MAX);
+    state.sise = { day: day, status: 'loading', rows: {}, fail: {}, cut: cut };
+    var mine = state.sise;
+    compute();
+    say('오정 경매 평균을 불러오는 중이에요.');
+    // 한 품목씩 차례로 부른다 (같은 품목·날짜는 서버가 잠깐 기억해 aT를 다시 부르지 않음)
+    var i = 0;
+    (function next() {
+      if (state.sise !== mine) return;   // 그사이 지웠거나 날짜가 바뀜
+      if (i >= keys.length) { mine.status = 'done'; compute(); say('오정 경매 평균을 붙였어요.'); return; }
+      var k = keys[i++];
+      fetch('api/live?item=' + encodeURIComponent(k) + '&view=ojeong&date=' + day, { headers: { accept: 'application/json' } })
+        .then(function (res) { return res.json().then(function (j) { return { st: res.status, j: j }; }, function () { return { st: res.status, j: { ok: false, why: '서버 답 ' + res.status } }; }); })
+        .then(function (x) {
+          if (!x.j || !x.j.ok) throw new Error((x.j && x.j.why) || ('서버 답 ' + x.st));
+          if (x.j.date !== day) throw new Error('그날 기록을 못 받았어요');
+          var it = x.j.markets && x.j.markets.ojeong && x.j.markets.ojeong.items && x.j.markets.ojeong.items[0];
+          mine.rows[k] = it ? it.rows : [];
+        })
+        .catch(function (e) { mine.fail[k] = /429|한도|limit/i.test(String(e.message)) ? '지금 공공 자료 요청이 많아요. 잠시 뒤 다시 눌러 주세요' : '시세를 못 불러왔어요 (' + String(e.message || e).slice(0, 60) + ')'; })
+        .then(next);
+    })();
+  }
+  function siseSection(box, r, day) {
+    box.appendChild(h('h3', null, '오정 경매 평균과 비교'));
+    if (!day) { box.appendChild(h('p', { class: 'empty' }, '낙찰 내역에 날짜가 여러 가지라 비교하지 않아요. 하루치만 넣어 주세요.')); return; }
+    var today = new Date(), from = new Date(today.getTime() - 14 * 864e5);
+    if (day > ymd(today) || day < ymd(from)) { box.appendChild(h('p', { class: 'empty' }, '공공 시세는 최근 14일 것만 불러와요. 이 낙찰 내역은 ' + day + '이라 비교하지 않아요.')); return; }
+    var sz = siseFor(day);
+    if (!sz) {
+      box.appendChild(h('p', { class: 'hint' }, '내 평균 낙찰 단가를 그날(' + day + ') 오정시장 경매 평균(aT 공공 자료)과 나란히 봐요. 날짜와 품목 이름만 보내고, 내 장부 숫자는 보내지 않아요.'));
+      box.appendChild(h('div', { class: 'btns' }, h('button', { type: 'button', class: 'b2', on: { click: function () { siseRun(day); } } }, '오정 경매 평균 불러오기')));
+      return;
+    }
+    if (sz.status === 'loading') { box.appendChild(h('p', { class: 'empty' }, '오정 경매 평균을 불러오는 중이에요…')); return; }
+    var hits = siseHits(r), ul = h('ul', { class: 'left' }), n = 0;
+    r.groups.forEach(function (g, i) {
+      var x = hits[i], k = x && x.key;
+      var m = k && sz.fail[k] ? { ok: false, why: sz.fail[k] } : k && !(k in sz.rows) ? { ok: false, why: '한 번에 ' + SISE_MAX + '품목까지만 불러와요' } : S.siseMatch(g, x, k ? sz.rows[k] : null);
+      g.sise = m;
+      var nm = h('span', null, g.variety + (g.spec ? ' ' + g.spec : ''));
+      if (!m.ok) { ul.appendChild(h('li', null, nm, h('span', { class: 'qn' }, '내 평균 낙찰 단가 ' + won(g.avgCost) + ' · ' + m.why))); return; }
+      n++;
+      var p = m.pct * 100, word = Math.abs(p) < 3 ? '오정 평균과 비슷해요' : (p > 0 ? won(Math.abs(m.diff)) + ' 비싸게 샀어요' : won(Math.abs(m.diff)) + ' 싸게 샀어요');
+      ul.appendChild(h('li', null, nm,
+        h('span', { class: 'qn' }, '내 평균 낙찰 단가 ' + won(g.avgCost) + ' · 오정 평균 ' + won(m.avg) + ' (' + m.units.join('·') + ', 물량 ' + S.fmtQty(m.qty) + ')'),
+        h('br'), h('b', { class: p >= 3 ? 'neg' : null }, word + ' (' + (p > 0 ? '+' : '') + p.toFixed(1) + '%)')));
+    });
+    box.appendChild(ul);
+    box.appendChild(h('p', { class: 'formula' }, 'aT 전국 공영도매시장 실시간 경매정보(공공데이터포털)의 ' + day + ' 오정시장 기록이에요. 같은 무게(kg) 상자끼리만, 물량으로 가중한 평균이에요. ' +
+      '오정 기록에는 크기·등급 칸이 없어서 크기·품질이 섞인 평균이에요. 차이가 ±3% 안이면 "비슷해요".' + (sz.cut ? ' 품목이 많아 ' + sz.cut + '품목은 빼고 불렀어요.' : '')));
+    if (!n) box.appendChild(h('p', { class: 'empty' }, '견줄 수 있는 줄이 없어요. 줄마다 이유를 적었어요.'));
+    if (Object.keys(sz.fail).length) box.appendChild(h('div', { class: 'btns' }, h('button', { type: 'button', class: 'b3', on: { click: function () { siseRun(day); } } }, '못 불러온 시세 다시 불러오기')));
+  }
+
+  // ---------- 12/14 오늘 정산 결과를 엑셀로 받기 (이 휴대폰에만 저장) ----------
+  var xlsxP = null;
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return xlsxP || (xlsxP = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'vendor/xlsx.full.min.js';
+      sc.onload = function () { window.XLSX ? ok(window.XLSX) : no(new Error('엑셀 도구를 못 불러왔어요')); };
+      sc.onerror = function () { xlsxP = null; no(new Error('엑셀 도구를 못 불러왔어요. 인터넷을 확인해 주세요')); };
+      document.head.appendChild(sc);
+    }));
+  }
+  function exportSection(box) {
+    var btn = h('button', { type: 'button', class: 'b2', on: { click: function () {
+      var t = btn.textContent; btn.textContent = '만드는 중…';
+      loadXlsx().then(function (X) { var name = exportXlsx(X); btn.textContent = t; say(name + ' 파일을 만들었어요.'); },
+        function (e) { btn.textContent = t; say(e.message); alert(e.message); });
+    } } }, '오늘 정산 엑셀로 받기');
+    box.appendChild(h('h3', null, '오늘 정산 저장'));
+    box.appendChild(h('p', { class: 'hint' }, '이 화면은 아무것도 저장하지 않아서 닫으면 결과가 사라져요. 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
+    box.appendChild(h('div', { class: 'btns' }, btn));
+  }
+  function exportXlsx(X) {
+    var L = last, r = L.r, day = L.day || $('day').value || ymd(new Date()), rd = Math.round;
+    var sum = [['오늘 오정 · 정산 결과'], ['정산 날짜', day], []];
+    if (L.buyOnly) sum.push(['오늘 산 금액', rd(r.boughtAmt)], ['쓴 돈 (기타 비용 + 영수증)', rd(r.other)], ['판 것', '아직 없음 (순이익은 모름)']);
+    else sum.push(['판 금액', rd(r.soldAmt)], ['판 것의 매입 원가', rd(r.soldCost)], ['쓴 돈 (기타 비용 + 영수증)', rd(r.other)], ['순이익', rd(r.profit)],
+      ['이익률(%)', Math.round(r.rate * 1000) / 10], ['산 금액 (낙찰 합계)', rd(r.boughtAmt)], ['글자가 달라 뺀 판 금액', rd(r.unmatchedAmt)]);
+    sum.push([], ['순이익 = 판 금액 − 판 것의 매입 원가 − 쓴 돈. 매입 원가는 품종·규격별 평균 낙찰 단가 × 판 수량.'], ['오늘 오정(ojeong-merchant-tools.vercel.app) 정산 화면에서 만든 파일이에요.']);
+    var head = ['품종', '규격', '산 수량', '산 금액', '평균 낙찰 단가', '본전 단가', '판 수량', '판 금액', '판매 − 원가', '남은 수량', '오정 평균', '오정과 차이(%)'];
+    var gs = [head].concat(r.groups.map(function (g) {
+      var m = L.sise && g.sise && g.sise.ok ? g.sise : null;
+      return [g.variety, g.spec || '', g.boughtQty, rd(g.boughtAmt), rd(g.avgCost), rd(g.avgCost * (1 + (r.boughtAmt > 0 ? r.other / r.boughtAmt : 0))),
+        g.soldQty, rd(g.soldAmt), rd(g.margin), g.remainQty, m ? rd(m.avg) : '', m ? Math.round(m.pct * 1000) / 10 : ''];
+    }));
+    var cs = [['거래처', '품종', '규격', '수량', '단가', '금액']];
+    r.customers.forEach(function (c) {
+      c.lines.forEach(function (s) { cs.push([c.name, s.variety, s.spec || '', s.qty, isFinite(s.price) ? rd(s.price) : '', rd(s.amount)]); });
+      cs.push([c.name + ' 합계', '', '', '', '', rd(c.total)]);
+    });
+    var wb = X.utils.book_new();
+    var add = function (rows, name, w) { var ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = w.map(function (n) { return { wch: n }; }); X.utils.book_append_sheet(wb, ws, name); };
+    add(sum, '요약', [28, 18]);
+    add(gs, '품종별', [14, 14, 9, 12, 13, 11, 9, 12, 12, 9, 11, 12]);
+    add(cs, '거래처별', [18, 12, 12, 8, 10, 12]);
+    var name = '오늘오정_정산_' + day + '.xlsx';
+    X.writeFile(wb, name);
+    return name;
   }
 
   // ---------- 예시 (실제 장사 숫자가 아님) ----------
@@ -403,7 +555,7 @@
       files: FU ? FU.snapshot() : null, ai: AI ? AI.snapshot() : null } : null;
     if (FU) FU.clear(); if (AI) AI.clear();
     $('buyText').value = ''; $('saleText').value = ''; $('other').value = '';
-    state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null };
+    state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null, sise: null };
     if (R) R.clear();
     readBuy(); readSalePaste(); renderSales(); compute();
     if (!undoSnap) { say('지울 것이 없어요.'); return; }
