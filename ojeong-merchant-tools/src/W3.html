@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="wire.css"></head><body>
+<h1>W3 · 붙여 넣기 한 번으로 정산 <span class="req">다음 단계</span></h1>
+<p class="sub">지금 시안은 낙찰내역·출고 탭에 열을 맞춰 붙여야 계산된다. 다음 단계는 어떤 모양으로 붙여도 열을 알아보고, 확인받은 뒤 계산하고, 거래처 영수증 글까지 만든다. <span class="req">REQ-P04~P07</span></p>
+<div class="row" style="gap:24px">
+ <div class="wide" style="width:380px"><p class="cap"><b>1</b>붙여 넣기</p>
+  <div class="ph" style="height:230px;background:#f6f5f2;border:1.5px dashed #999"><div>농협 중도매인 사이트의 낙찰 내역을<br>복사해서 여기에 붙여 넣으세요<br><br><span class="note">(출고·영수증 내용도 같은 칸에)</span></div></div>
+  <span class="btn">정리하기</span>
+  <p class="note" style="margin-top:10px">농협 화면의 실제 열 순서는 [미확인]. 사장님이 복사한 원본 한 번을 받아 맞춘다. <span class="req">REQ-P05</span></p>
+ </div>
+ <div class="wide" style="width:520px"><p class="cap"><b>2</b>이렇게 알아봤어요 · 확인</p>
+  <table><tr><th>경매일</th><th>품종</th><th>규격</th><th>출하자</th><th>수량</th><th style="background:#fff1cc">? 고르기</th><th>금액</th></tr>
+  <tr><td>12-09</td><td>대추방울</td><td>5kg 상자</td><td>출하자 A</td><td>40</td><td>10,500</td><td>420,000</td></tr>
+  <tr><td>12-09</td><td>설향</td><td>0.5kg 상자</td><td>출하자 B</td><td>120</td><td>4,800</td><td>576,000</td></tr></table>
+  <div class="warn" style="margin-top:12px"><b>모르는 열이 1개 있어요</b> → 단가인지 골라 주세요. 고르기 전에는 계산에 넣지 않아요. <span class="req">REQ-P06</span></div>
+  <div class="warn"><b>글자가 달라요</b>: 출고의 「대추방울토마토」와 낙찰의 「대추방울」 → 같은 품종으로 묶을까요? <span class="req">REQ-P06</span></div>
+  <span class="btn">맞아요, 계산하기</span>
+  <p class="note">표의 값은 정산 시안의 예시 값.</p>
+ </div>
+ <div class="wide" style="width:400px"><p class="cap"><b>3</b>오늘 정산 · 영수증</p>
+  <div class="box"><div class="lbl">순이익 (판매 − 판 것의 매입 원가 − 기타 비용)</div><div class="val" style="font-size:22px">169,500원 · 9.5%</div><div class="note">시안 예시 값 · <span class="req">REQ-P03</span></div></div>
+  <div class="box next"><div class="lbl">품종이 몇 개든 모두 계산 <span class="req">REQ-P04</span></div>지금 시안은 4줄까지만 수식이 있음</div>
+  <div class="lbl" style="margin-top:6px">거래처 영수증 글 <span class="req">REQ-P07</span></div>
+  <div class="tog"><span>거래처 가 (식당) · 535,000원</span><span class="chip" style="margin:0">복사</span></div>
+  <div class="tog"><span>거래처 나 (과일 가게) · 850,000원</span><span class="chip" style="margin:0">복사</span></div>
+  <div class="tog"><span>거래처 다 (식당) · 400,000원</span><span class="chip" style="margin:0">복사</span></div>
+  <p class="note">합계는 출고 탭의 그 거래처 줄 합계와 같아야 통과.</p>
+ </div>
+</div>
+<p class="legend">점선 = 다음 단계 · 노란 점선 = 예외(사람에게 묻기) · 금액은 정산 시안의 예시 값</p>
+</body></html>

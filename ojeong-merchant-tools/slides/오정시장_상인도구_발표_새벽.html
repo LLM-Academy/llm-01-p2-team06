@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 오정 · 최종 발표 (새벽 경매장)</title>
+<!-- src/make-dawn.py 가 src/slides6.html + src/dawn-theme.css + src/dawn-player.js 로 만든 파일. 직접 고치지 말고 그쪽을 고친 뒤 다시 만든다. -->
+<style>
+@font-face{font-family:"Pre";src:url(../../../produce-reels/assets/fonts/Pretendard-Medium.otf);font-weight:400 600}
+@font-face{font-family:"Pre";src:url(../../../produce-reels/assets/fonts/Pretendard-Bold.otf);font-weight:700 900}
+@font-face{font-family:"Paper";src:url(../../../produce-reels/assets/fonts/Paperlogy-8ExtraBold.ttf);font-weight:800}
+@font-face{font-family:"Paper";src:url(../../../produce-reels/assets/fonts/Paperlogy-9Black.ttf);font-weight:900}
+@font-face{font-family:"Paper";src:url(../../../produce-reels/assets/fonts/Paperlogy-7Bold.ttf);font-weight:700}
+@page{size:1920px 1080px;margin:0}
+:root{--on-amber:#1A2238;
+  --paper:#FFFFFF;--soft:#F3F6FB;--ink:#1A2238;--ink2:#4B5469;--ink3:#8990A2;--line:#E2E7EF;--line2:#C9D1DE;
+  --sun:#FF7A00;--sun-d:#D85A00;--sun-t:#FFF1E2;
+  --t1:#FF7A00;--t1d:#D85A00;--t1t:#FFF1E2;   /* 시세 · 귤 */
+  --t2:#12A150;--t2d:#0B7F3D;--t2t:#E4F6EB;   /* 정산 · 잎 */
+  --t3:#F2386B;--t3d:#D01E52;--t3t:#FFE6EE;   /* 홍보 영상 · 딸기 */
+  --up:#E5383B;--down:#2F6BFF;
+  --c-me:#1A2238;--c-site:#2F6BFF;--c-data:#0E9F8F;--c-ai:#8B5CF6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font-family:"Pre","Apple SD Gothic Neo",sans-serif;font-weight:500;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all;line-height:1.45;letter-spacing:-.01em}
+p,h1,h2,h3,ul,ol,table{margin:0}
+section.s{width:1920px;height:1080px;position:relative;overflow:hidden;padding:112px 128px 128px;display:flex;flex-direction:column;gap:44px;background:var(--paper);page-break-after:always;break-after:page}
+section.s:last-child{page-break-after:auto;break-after:auto}
+/* 해 뜨는 하늘: 표지 · 부 표지 · 마무리에만 */
+section.dawn{background:linear-gradient(180deg,#CFE3FF 0%,#E8F1FF 42%,#FFF0E0 78%,#FFE2C6 100%)}
+section.dawn::before{content:"";position:absolute;width:var(--sun-size,980px);height:var(--sun-size,980px);border-radius:50%;right:var(--sun-r,-120px);bottom:var(--sun-b,-560px);background:radial-gradient(circle at 50% 45%,#FFB547 0%,#FF8A12 48%,#FF7A00 70%);z-index:0}
+section.dawn>*:not(.tag):not(.pg):not(.part):not(.src){position:relative;z-index:1}
+section.dawn>.tag,section.dawn>.pg{z-index:1}
+.tag{position:absolute;top:52px;right:128px;font-size:22px;font-weight:700;color:var(--ink3);letter-spacing:0}
+.part{position:absolute;top:52px;left:128px;font-size:22px;font-weight:700;color:var(--ink3);letter-spacing:0}
+.part b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:var(--ink);color:#fff;font-family:"Paper";font-weight:800;font-size:19px;margin-right:12px;vertical-align:1px}
+.pg{position:absolute;right:128px;bottom:52px;font-size:22px;font-weight:700;color:var(--ink3)}
+.src{position:absolute;left:128px;bottom:52px;width:1500px;font-size:22px;color:var(--ink3);line-height:1.35}
+
+.kicker{font-size:28px;font-weight:700;color:var(--kc,var(--sun-d));letter-spacing:0}
+.title{font-family:"Paper","Pre",sans-serif;font-weight:700;font-size:64px;line-height:1.25;letter-spacing:-.005em;color:var(--ink)}
+.hero{font-family:"Paper","Pre",sans-serif;font-weight:800;font-size:150px;line-height:1.05;letter-spacing:-.01em}
+.big{font-size:38px;font-weight:700;line-height:1.32;letter-spacing:-.025em}
+.mid{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.02em}
+.txt{font-size:28px;color:var(--ink2);line-height:1.5}
+.sm{font-size:24px;color:var(--ink2);line-height:1.45}
+.am{color:var(--sun-d)} .up{color:var(--up)} .dn{color:var(--down)} .dim{color:var(--ink3)}
+.num{font-family:"Paper","Pre",sans-serif;font-weight:800;letter-spacing:-.02em;color:var(--sun)}
+.head{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:40px}
+.col{display:flex;flex-direction:column;gap:16px}
+.grow{flex:1}
+/* 도구 색: 시세 귤 · 정산 잎 · 영상 딸기 */
+.t1{--tc:var(--t1);--tcd:var(--t1d);--tct:var(--t1t);--kc:var(--t1d)}
+.t2{--tc:var(--t2);--tcd:var(--t2d);--tct:var(--t2t);--kc:var(--t2d)}
+.t3{--tc:var(--t3);--tcd:var(--t3d);--tct:var(--t3t);--kc:var(--t3d)}
+.tx{color:var(--tcd)}
+.hl{background:linear-gradient(transparent 58%,var(--tct) 58%);color:var(--tcd);padding:0 4px}
+.chip{display:inline-block;font-size:26px;font-weight:700;padding:10px 22px;border-radius:999px;background:var(--tc,var(--ink));color:#fff;white-space:nowrap;letter-spacing:0}
+.chip.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2)}
+.chips{display:flex;gap:14px;flex-wrap:wrap}
+.card{background:var(--soft);border-radius:24px;padding:34px 38px;display:flex;flex-direction:column;gap:14px}
+.card.hot{background:var(--sun-t)}
+.rule{border-top:3px solid var(--line);padding-top:26px;display:flex;flex-direction:column;gap:12px}
+.rule.hot{border-top:5px solid var(--tc,var(--sun))}
+.ev{font-size:23px;font-weight:700;color:var(--tcd,var(--sun-d));letter-spacing:0}
+.bar{background:var(--ink);color:#fff;border-radius:22px;padding:30px 40px;display:flex;flex-direction:column;gap:6px}
+.bar .txt{color:#C9CFDD}
+.shot{display:block;border-radius:24px;background:#0B1024}
+.phone{display:block;width:400px;height:816px;object-fit:cover;object-position:top;border-radius:48px;border:14px solid var(--ink);background:#0B1024}
+table.t{width:100%;border-collapse:collapse;font-size:30px;line-height:1.42}
+table.t th{text-align:left;font-size:24px;font-weight:700;color:var(--ink3);padding:0 22px 16px 0;border-bottom:3px solid var(--ink);letter-spacing:0}
+table.t td{padding:22px 24px 22px 0;border-bottom:2px solid var(--line);vertical-align:top;color:var(--ink2)}
+table.t td.k,table.t td.ok{color:var(--ink);font-weight:700}
+.mark{display:inline-block;font-size:20px;font-weight:700;padding:3px 11px;border-radius:999px;letter-spacing:0;vertical-align:3px;white-space:nowrap}
+.m-ok{background:#E3F6EC;color:#0E7A44}
+.m-inf{background:#E6EEFF;color:#2B55C8}
+.m-hyp{background:#FFF0D6;color:#9A5600}
+.m-un{background:#FFE4E6;color:#C0263A}
+.ticks{padding-left:34px;font-size:28px;color:var(--ink2);line-height:1.5}
+.ticks li{margin-bottom:10px}
+.ticks li::marker{color:var(--tc,var(--sun))}
+
+.legend{display:flex;gap:26px;font-size:22px;color:var(--ink2);font-weight:700}
+.legend span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--c)}
+.flow{display:flex;align-items:stretch;gap:0}
+.flow[style*="--mh"] .step{min-height:var(--mh)}
+.step{flex:1;background:var(--soft);border-top:7px solid var(--c);border-radius:18px;padding:28px 26px 30px;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:300px}
+.step .who{font-size:22px;font-weight:700;color:var(--c);letter-spacing:0}
+.step .n{font-family:"Paper","Pre",sans-serif;font-weight:800;font-size:42px;color:var(--ink);line-height:1}
+.step .what{font-size:32px;font-weight:700;line-height:1.3;color:var(--ink);letter-spacing:-.02em}
+.step .how{font-size:25px;color:var(--ink2);line-height:1.4}
+.arr{width:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:34px}
+.me{--c:var(--c-me)} .site{--c:var(--c-site)} .data{--c:var(--c-data)} .ai{--c:var(--c-ai)}
+.exc{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.ex{border:2.5px dashed var(--tc,var(--sun));border-radius:18px;padding:24px 28px;display:flex;flex-direction:column;gap:6px}
+.ex .if{font-size:26px;font-weight:700;color:var(--tcd,var(--sun-d))}
+.ex .then{font-size:27px;color:var(--ink);line-height:1.4}
+
+.track{display:flex;border-top:4px solid var(--line)}
+.stop{flex:1;display:flex;flex-direction:column;gap:10px;padding:26px 24px 0 0}
+.stop.hot{border-top:9px solid var(--tc,var(--sun));margin-top:-6px}
+.time{font-family:"Paper","Pre",sans-serif;font-weight:800;font-size:68px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.stop.hot .time{color:var(--tc,var(--sun))}
+.daytools .mid{font-size:38px}.daytools .sm{font-size:28px;line-height:1.5}.daytools .stop{gap:16px;padding-top:34px}
+
+section.sec{justify-content:center;gap:28px;--sun-size:760px;--sun-r:-80px;--sun-b:-420px}
+section.sec .no{font-family:"Paper","Pre",sans-serif;font-weight:800;font-size:170px;line-height:1;color:var(--sun)}
+section.amber{background:var(--sun);color:var(--ink)}
+section.amber .tag,section.amber .pg{color:rgba(26,34,56,.6)}
+.qbox{border-left:7px solid var(--sun);padding:6px 0 6px 30px;display:flex;flex-direction:column;gap:10px}
+.quote{font-weight:700;font-size:44px;line-height:1.32;letter-spacing:-.03em}
+.blank{display:inline-block;min-width:120px;border-bottom:3px dashed var(--sun);height:1.05em;vertical-align:-6px}
+.diff .card{justify-content:center;gap:18px}.diff .big{font-size:46px}.diff .txt{font-size:30px}
+.princ .card{gap:22px;padding:40px 40px}.princ .big{font-size:42px}.princ .ticks{font-size:32px!important}.princ .ticks li{margin-bottom:16px}
+/* 초판 → 최종 */
+.evo{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;align-items:start}
+.evo figure{margin:0;display:flex;flex-direction:column;gap:14px}
+.evo img{width:100%;height:540px;object-fit:cover;object-position:top;border-radius:30px;border:10px solid var(--ink);display:block}
+.evo figure.now img{border-color:var(--sun)}
+.evo figcaption{display:flex;flex-direction:column;gap:2px}
+.evo .when{font-family:"Paper";font-weight:800;font-size:30px;color:var(--ink)}
+.evo .now .when{color:var(--sun-d)}
+.evo .what{font-size:23px;color:var(--ink2);line-height:1.35}
+.metric{display:flex;flex-direction:column;gap:4px}
+.metric .v{font-family:"Paper";font-weight:800;font-size:54px;line-height:1.05;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.metric .v s{color:var(--ink3);text-decoration-thickness:3px}
+.metric .v b{color:var(--sun-d);font-weight:800}
+.metric .l{font-size:23px;color:var(--ink2)}
+.vs{display:grid;grid-template-columns:200px 1fr 64px 1fr;gap:0 26px;align-items:center}
+.vs .tool{font-family:"Paper";font-weight:800;font-size:34px;color:var(--tcd)}
+.vs .cell{background:var(--soft);border-radius:20px;padding:16px 22px;display:flex;gap:22px;align-items:center;height:192px}
+.vs .cell.now{background:var(--tct)}
+.vs .cell img{height:160px;width:180px;object-fit:cover;object-position:top;border-radius:12px;flex:none;background:#fff}
+.vs .cell .d{display:flex;flex-direction:column;gap:6px}
+.vs .cell .d b{font-size:28px;color:var(--ink)}
+.vs .cell .d span{font-size:23px;color:var(--ink2);line-height:1.4}
+.vs .to{font-size:44px;color:var(--tc);text-align:center;font-weight:700}
+.vs .hd{font-size:23px;font-weight:700;color:var(--ink3);padding-bottom:6px}
+
+/* 만든 과정 */
+.proc .stop{padding-right:18px;gap:8px}
+.proc .time{font-size:50px}
+.proc .mid{font-size:28px}
+.proc .sm{font-size:22px;line-height:1.4}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 56px;flex:1;align-content:center}
+.mgrid .metric{border-top:3px solid var(--line);padding-top:22px}
+.mgrid .metric .v{font-size:60px}
+.mgrid .metric .l{font-size:25px}
+.mgrid .weak .v b{color:var(--t3d)}
+
+
+/* ================= 새벽 경매장 디자인 ================= */
+/* 새벽 경매장 디자인 (slides/시안_새벽시장_레퍼런스.md)
+   - 어두운 새벽 + 등불 호박색. 글자 대비 4.5:1 이상, 회색 글자는 #C4CBDA까지.
+   - 표는 낙찰 모니터, 큰 숫자는 플립 전광판, 부 표지는 청과 상자, 시연은 하역장. */
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-7Bold.ttf");font-weight:700}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-8ExtraBold.ttf");font-weight:800}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-9Black.ttf");font-weight:900}
+:root{--on-amber:#14100A;
+  --paper:#0F1526;--soft:#161E36;--ink:#F6F1E7;--ink2:#C4CBDA;--ink3:#8E97AD;--line:#2A3350;--line2:#3A4566;
+  --sun:#FFB547;--sun-d:#FFB547;--sun-t:rgba(255,181,71,.13);
+  --t1:#FF8A1F;--t1d:#FFA552;--t1t:rgba(255,138,31,.2);
+  --t2:#2BC46A;--t2d:#52DC8D;--t2t:rgba(43,196,106,.2);
+  --t3:#FF5A86;--t3d:#FF82A3;--t3t:rgba(255,90,134,.2);
+  --up:#FF6B5E;--down:#7AA2FF;
+  --c-me:#EDE6D6;--c-site:#5B8CFF;--c-data:#2CC7B4;--c-ai:#A98BFF;
+  --deep:#080C17;--kraft:#C99D5F;--kraft2:#B88A4E;--print:#C2261D;--print2:#1C6A3A;--kink:#2A1A08;--signy:#FFCC2E;
+}
+html,body{height:100%;overflow:hidden;background:var(--deep)}
+body{-webkit-font-smoothing:antialiased}
+.deck{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--deep)}
+section.s{position:absolute;inset:0;visibility:hidden;
+  background:radial-gradient(ellipse 900px 420px at 50% -120px,rgba(255,176,70,.15),transparent 72%),linear-gradient(180deg,#151D33,#0F1526 60%)}
+section.s.cur{visibility:visible;z-index:3}
+
+/* 머리줄: 경매장 구역 표지 (검정·노랑) */
+.part{top:50px;font-size:25px;color:var(--ink2);display:flex;align-items:center}
+.part b{min-width:0;height:auto;line-height:1;border-radius:4px;background:var(--signy);color:#14100A;font:900 25px/1 "Pap";padding:9px 13px 8px;margin-right:14px;vertical-align:0}
+.tag{top:56px;color:var(--ink3)}
+.pg{font:800 26px/1 "Pap";color:var(--sun);bottom:46px}
+.src{color:var(--ink3);bottom:46px}
+
+/* 글자: 투사 기준에 맞춰 조금씩 키움 */
+.title{font-family:"Pap";font-weight:800;color:var(--ink)}
+.hero{font-family:"Pap";font-weight:900}
+.big{font-size:40px}
+.mid{font-size:32px}
+.txt{font-size:30px}
+.sm{font-size:26px}
+.ev{font-size:25px}
+.kicker{font-size:30px}
+.legend{font-size:24px}
+.dim{color:var(--ink3)}
+.num{font-family:"Pap";color:var(--sun)}
+
+/* 플립 전광판 글자판 */
+.tile{display:inline-block;position:relative;min-width:.66em;text-align:center;padding:.04em .1em;margin-right:.05em;border-radius:.1em;line-height:1.08;
+  background:linear-gradient(180deg,#222C48 0 49.4%,#090D1A 49.4% 50.6%,#19213A 50.6%);color:#FFC24A;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 #05070E}
+.tile.u{min-width:0;padding-left:.06em;padding-right:.06em}
+.tile.dot{min-width:.3em}
+.weak .tile{color:#FF6B5E}
+
+/* 칸 · 카드 */
+.card{background:var(--soft);border:2px solid var(--line);border-radius:14px}
+.card.hot{background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.5)}
+.chip{color:#120B02}
+.chip.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2)}
+.bar{background:#070A12;border:2px solid var(--line);border-left:8px solid var(--sun);border-radius:8px}
+.bar .txt{color:var(--ink2)}
+.hl{color:var(--tcd)}
+.qbox{border-left-color:var(--sun)}
+.blank{border-bottom-color:var(--sun)}
+.shot{background:#070A12;border-radius:16px;box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 2px var(--line)}
+.phone{border-color:#070A12;background:#070A12;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 2px var(--line)}
+.mark{font-size:21px}
+.m-ok{background:rgba(43,196,106,.18);color:#6BE59E}
+.m-inf{background:rgba(91,140,255,.2);color:#9DB8FF}
+.m-hyp{background:rgba(255,181,71,.2);color:#FFC774}
+.m-un{background:rgba(255,107,94,.2);color:#FF9A90}
+
+/* 표: 낙찰 모니터 */
+table.t{border-collapse:separate;border-spacing:0;background:#070A12;border:2px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.8)}
+table.t th{color:var(--sun);border-bottom:2px solid var(--line);padding-top:22px;font-size:25px}
+table.t td{border-bottom:1px solid #1C2440;color:var(--ink2)}
+table.t tr:last-child td{border-bottom:0}
+table.t th:first-child,table.t td:first-child{padding-left:34px}
+table.t th:last-child,table.t td:last-child{padding-right:30px}
+table.t td.ok.am{font-family:"Pap";font-weight:800;color:#FFC24A}
+
+/* 흐름 */
+.step{background:var(--soft);border:2px solid var(--line);border-top:7px solid var(--c)}
+.arr{color:var(--ink3)}
+.ex{background:rgba(255,255,255,.02)}
+.track{border-top-color:var(--line)}
+.time{color:var(--ink)}
+
+/* 초판 → 최종 */
+.evo img{border-color:#070A12;box-shadow:0 0 0 2px var(--line)}
+.evo figure.now img{border-color:var(--sun);box-shadow:0 0 40px rgba(255,181,71,.25)}
+.vs .cell{border:2px solid var(--line)}
+.vs .cell.now{border-color:var(--tc)}
+.metric .v s{color:#7D86A0;text-decoration-color:#5A637C}
+.mgrid .metric{border-top-color:var(--line)}
+.mgrid .weak .v b{color:inherit}
+
+/* ---- 표지 · 마무리: 전광판 띠 ---- */
+section.dawn{background:radial-gradient(ellipse 900px 420px at 50% -120px,rgba(255,176,70,.15),transparent 72%),linear-gradient(180deg,#151D33,#0F1526 60%)}
+section.dawn::before{display:none}
+section.s>.board{position:absolute!important;left:0;right:0;top:0;height:76px;background:#070A12;border-bottom:2px solid var(--line);overflow:hidden;z-index:3}
+.board p{white-space:nowrap;font:800 34px/76px "Pap";color:#FFC24A;animation:tick 34s linear infinite;padding-left:40px;width:max-content}
+@keyframes tick{to{transform:translateX(-50%)}}
+.cover{padding-top:150px!important}
+.cover .tag{top:100px}
+.cover .hero{font-size:190px}
+
+/* ---- 부 표지: 청과 상자 골판지 두 색 인쇄 ---- */
+section.crate{background:
+   linear-gradient(180deg,rgba(255,240,210,.18),transparent 30%,rgba(60,30,0,.18)),
+   repeating-linear-gradient(90deg,rgba(70,40,10,.10) 0 3px,transparent 3px 15px),
+   linear-gradient(180deg,var(--kraft),var(--kraft2));color:var(--kink);justify-content:center;padding-left:150px}
+.crate .part,.crate .tag{color:rgba(42,26,8,.75)}.crate .part{left:96px;top:84px}.crate .tag{right:96px;top:90px}
+.crate .part b{background:var(--kink);color:var(--kraft)}
+.crate .pg{color:var(--kink);right:96px;bottom:84px}
+.crate .frame{position:absolute;inset:44px;border:6px solid var(--print);border-radius:14px;opacity:.85}
+.crate .stamp{width:250px;height:250px;border-radius:50%;border:12px solid var(--print);display:grid;place-items:center;font:900 150px/1 "Pap";color:var(--print);transform:rotate(-8deg);flex:none}
+.crate .name{font:900 230px/.95 "Pap";color:var(--print);letter-spacing:-.03em;margin:0}
+.crate .line2{font:700 48px/1.3 "Pre";color:var(--print2)}
+
+/* ---- 시연: 하역장 ---- */
+section.dock{background:linear-gradient(180deg,#FFB547,#FF9A1F);color:#14100A;padding-top:150px;padding-bottom:150px}
+section.dock::before,section.dock::after{content:"";position:absolute;left:0;right:0;height:46px;background:repeating-linear-gradient(-45deg,#14100A 0 34px,var(--signy) 34px 68px)}
+section.dock::before{top:0}section.dock::after{bottom:0}
+.dock .tag{top:84px;color:rgba(20,16,10,.7)}
+.dock .pg{bottom:76px;color:#14100A}
+.dock .hero{color:#14100A}
+
+/* ===== 들어오기 (첫 장, R 키) ===== */
+.a{opacity:0}
+.on .a{animation:pop .72s cubic-bezier(.22,.7,.2,1) both;animation-delay:calc(var(--d,0)*1ms + var(--base,0ms))}
+@keyframes pop{from{opacity:0;translate:0 26px;filter:blur(6px)}60%{filter:blur(0)}to{opacity:1;translate:0 0;filter:none}}
+.on .stamp.a{animation:stamp .34s cubic-bezier(.3,0,.2,1) both;animation-delay:calc(var(--d,0)*1ms + var(--base,0ms))}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.5)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.ln{display:block;padding-bottom:.08em;margin-bottom:-.08em}
+.ln>i{display:inline-block;font-style:normal;opacity:0;transform:translateY(34px)}
+.on .ln>i{animation:up .8s cubic-bezier(.22,.7,.2,1) both;animation-delay:calc(var(--lt,0)*1ms + var(--base,0ms))}
+@keyframes up{from{opacity:0;transform:translateY(34px);filter:blur(8px)}55%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.still *{animation:none!important}.still .a{opacity:1}.still .ln>i{transform:none;opacity:1}
+/* 셔터 뒤에서 차려진 장은 다 놓인 모습으로 열린다 */
+.landed .a{animation:none!important;opacity:1}
+.landed .ln>i{animation:none!important;transform:none;opacity:1}
+
+/* ===== 넘김: 가게 철문 셔터 (흰 골판 + 빨강·파랑·노랑 줄) ===== */
+.shut{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.shut .cur{position:absolute;left:0;right:0;top:0;height:1080px;transform:translateY(-100%);
+  background:repeating-linear-gradient(180deg,#F4F5F7 0 4px,#E3E6EA 4px 20px,#C9CDD3 20px 25px,#8F959E 25px 27px,#F7F8FA 27px 30px)}
+.shut .stripe{position:absolute;left:0;right:0;height:30px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 4px,rgba(0,0,0,0) 4px 20px,rgba(0,0,0,.18) 20px 25px,rgba(0,0,0,.45) 25px 27px,rgba(255,255,255,.3) 27px 30px),var(--c)}
+.shut .rail{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#D5D9DF,#9CA2AB 60%,#6E747D);box-shadow:0 10px 30px 6px rgba(255,180,70,.55)}
+.shut .rail::after{content:"";position:absolute;left:50%;top:9px;width:120px;height:14px;margin-left:-60px;border-radius:7px;background:#5A6068;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.shut .box{position:absolute;left:0;right:0;top:0;height:58px;z-index:2;background:linear-gradient(180deg,#5C626B,#3B4048);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.shut .sign{position:absolute;left:50%;top:330px;transform:translateX(-50%);background:#C8231E;border:6px solid #A31612;border-radius:8px;padding:34px 70px 30px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);text-align:center;white-space:nowrap}
+.shut .sign b{display:block;font:900 120px/1 "Pap";color:#FFD23A;letter-spacing:.02em}
+.shut .sign small{display:block;font:800 34px/1 "Pap";color:#fff;margin-top:20px;letter-spacing:.2em}
+/* 파란 번호판 (사진 속 점포 번호판처럼) */
+.shut .plate{position:absolute;left:50%;top:380px;transform:translateX(-50%);background:#1F4A8F;border:5px solid #E9EDF3;border-radius:10px;padding:22px 54px 20px;
+  box-shadow:0 14px 30px rgba(0,0,0,.3);text-align:center;white-space:nowrap}
+.shut .plate b{display:block;font:900 110px/1 "Pap";color:#fff}
+.shut .plate small{display:block;font:700 28px/1 "Pre";color:#CFE0FF;margin-top:12px;letter-spacing:.06em}
+
+.hud{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.06);z-index:10}
+.hud i{display:block;height:100%;background:var(--sun);width:0;transition:width .4s}
+.help{position:fixed;right:18px;bottom:14px;z-index:10;font:600 13px "Pre";color:rgba(255,255,255,.5);transition:opacity .6s}.help.hide{opacity:0}
+@media (prefers-reduced-motion:reduce){.on .a,.on .ln>i,.on .stamp.a{animation-duration:1ms!important;animation-delay:0ms!important}.board p{animation:none}}
+
+/* 첫 화면 비교 장: 전광판 숫자가 오른쪽 여백을 넘지 않게 */
+.evo+.col .metric .v{font-size:44px}
+
+
+/* ================= 시장 안, 동트는 새벽 =================
+   하늘은 장이 넘어갈수록 밝아진다 (--p: 첫 장 0 → 마지막 장 1).
+   경매동 안에서 열린 끝을 내다보는 장면(새벽시장_장면.svg) 위에, 내용은 반투명 판에 정갈하게. */
+section.s{isolation:isolate}
+section.s:not(.crate):not(.dock){background:linear-gradient(180deg,#0B1028 0%,#141A3C 40%,#1F2350 66%,#33295A 82%,#4A3060 100%)}
+section.s>.sky,section.s>.scene,section.s>.haze{position:absolute!important;inset:0;z-index:-1!important;pointer-events:none}
+.sky{opacity:calc(.18 + .82*var(--p));background:
+  radial-gradient(ellipse 760px 210px at 58% 100%,rgba(255,214,150,.95),rgba(255,160,100,.5) 45%,transparent 75%),
+  linear-gradient(180deg,rgba(40,60,140,.0) 0%,rgba(60,70,150,.25) 45%,rgba(150,90,150,.42) 72%,rgba(240,135,105,.62) 86%,rgba(255,190,130,.85) 100%)}
+.scene{background:url("새벽시장_장면.svg") 0 0/1920px 1080px no-repeat}
+.haze{opacity:.55;background:
+  radial-gradient(ellipse 600px 90px at 20% 86%,rgba(220,200,230,.10),transparent 70%),
+  radial-gradient(ellipse 700px 100px at 75% 88%,rgba(255,220,200,.09),transparent 70%);
+  animation:haze 26s ease-in-out infinite alternate}
+@keyframes haze{to{transform:translateX(-60px)}}
+
+/* 작은 제목: 등불색 글자 + 짧은 선 */
+.kicker{display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:34px;height:3px;border-radius:2px;background:currentColor;flex:none}
+
+/* 판: 반투명 유리, 위쪽에만 가는 빛줄 */
+.card,.step,.ex,.vs .cell,.voices .rule,.qbox{background:rgba(8,11,26,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.07);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card{border-top:2px solid rgba(255,190,120,.5)}
+.card.hot{border-top:3px solid var(--sun);background:rgba(40,26,10,.6)}
+.step{border-top:6px solid var(--c);padding-top:26px}
+.ex{position:relative;padding-left:44px;border-style:solid}
+.ex::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,#FFCC2E 0 7px,#14100A 7px 14px)}
+.voices .rule{padding:30px 36px 28px;border-top:3px solid var(--tc,var(--sun))}
+.qbox{padding:22px 32px;border-left:6px solid var(--sun)}
+.vs .cell.now{border-color:var(--tc);background:linear-gradient(180deg,var(--tct),rgba(8,11,26,.6))}
+.chip.ghost{background:rgba(8,11,26,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.arr{color:var(--sun)}
+
+/* 강조 문장: 빨간 가게 간판 하나 */
+.bar{background:#B8231D;border:0;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35);color:#FFF6E0}
+.bar .big,.bar .mid{color:#FFF6E0}.bar .txt{color:#FFDCA8}
+
+/* 표: 천장에 매단 낙찰 모니터 */
+table.t{background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px),rgba(4,6,14,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:2px solid #232A3D;box-shadow:0 0 0 5px rgba(6,8,16,.9),0 24px 50px rgba(0,0,0,.45)}
+
+/* 시간 줄: 쇠 레일 */
+.track{border-top:8px solid #2E3446}
+.stop.hot{border-top:8px solid var(--tc,var(--sun));margin-top:-8px}
+
+/* 표지 · 마무리 */
+.cover .phone{box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.08),0 0 120px rgba(255,170,110,.18)}
+
+/* ================= 카드가 시장에 녹아들게 (12/14) =================
+   상자를 바닥에 놓은 게 아니라, 같은 공기 속에 떠 있는 판처럼:
+   - 뒤의 새벽 하늘이 비쳐 보이도록 더 투명하게, 흐림은 더 크게
+   - 위쪽은 천장 등불빛이 닿아 따뜻하게, 아래로 갈수록 어둡게
+   - 테두리는 없애고 윗변에만 빛을 받은 가는 선
+   - 그림자는 사방이 아니라 바닥 쪽으로 길게 */
+section.s:not(.crate):not(.dock) :is(.card,.step,.ex,.vs .cell,.voices .rule,.qbox){
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(255,196,130,.16),rgba(255,196,130,0) 60%),
+    linear-gradient(180deg,rgba(28,24,52,.30) 0%,rgba(12,12,30,.46) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
+  border:0;border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,222,180,.20),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .card{box-shadow:inset 0 2px 0 rgba(255,196,130,.45),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .card.hot{
+  background:radial-gradient(120% 80% at 50% -10%,rgba(255,190,90,.28),rgba(255,190,90,0) 65%),linear-gradient(180deg,rgba(60,36,16,.38),rgba(24,16,20,.5));
+  box-shadow:inset 0 3px 0 var(--sun),inset 0 0 0 1px rgba(255,200,120,.08),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .step{box-shadow:inset 0 5px 0 var(--c),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65);padding-top:26px}
+section.s:not(.crate):not(.dock) .voices .rule{box-shadow:inset 0 3px 0 var(--tc,var(--sun)),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .qbox{box-shadow:inset 6px 0 0 var(--sun),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .vs .cell.now{background:radial-gradient(120% 70% at 50% -10%,var(--tct),transparent 65%),linear-gradient(180deg,rgba(28,24,52,.30),rgba(12,12,30,.46));
+  box-shadow:inset 0 0 0 1.5px var(--tc),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .ex::before{border-radius:14px 0 0 14px;opacity:.85}
+
+/* 전체화면 버튼 (왼쪽 아래) */
+.fs{position:fixed;left:16px;bottom:16px;z-index:11;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;
+  border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(10,12,28,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#FFF3DC;font:600 14px "Pre",sans-serif;cursor:pointer;transition:opacity .5s,background .2s}
+.fs:hover{background:rgba(255,190,90,.22)}
+.fs:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.fs.idle:not(:hover):not(:focus-visible){opacity:0}
+.fsmsg{position:fixed;left:50%;bottom:28px;translate:-50% 12px;z-index:12;max-width:min(92vw,760px);padding:12px 20px;border-radius:12px;
+  background:rgba(10,12,28,.9);color:#FFF3DC;font:600 15px/1.4 "Pre",sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
+.fsmsg.on{opacity:1;translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.fs,.fsmsg{transition:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+<section data-part="0" data-pname="표지" class="s dawn cover" style="flex-direction:row;align-items:center;gap:110px;padding-top:96px;--sun-size:1060px;--sun-r:-150px;--sun-b:-470px"><div class="sky" style="--p:0.000"></div><div class="scene"></div><div class="haze"></div>
+  <div class="board"><p>대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · 대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · </p></div>
+  <div class="col grow" style="gap:38px">
+    <p class="kicker">AX 과정 6조 · 대전 오정농수산물도매시장</p>
+    <h1 class="hero">오늘 오정</h1>
+    <p class="big" style="font-weight:700">새벽 일 앞뒤로 몇 번만 누르면 되는<br>도매 상인 도구</p>
+    <div class="chips"><span class="chip t1">아침 시세</span><span class="chip t2">정산</span><span class="chip t3">홍보 영상</span></div>
+    <p class="txt" style="margin-top:28px;color:var(--ink)">발표 6조 조장 윤채은 · 2026.12.18<br><span class="dim">ojeong-merchant-tools.vercel.app</span></p>
+  </div>
+  <img class="phone" src="../captures/발표교체_1214/1_첫화면_휴대폰_화면비.png" alt="첫 화면">
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.040"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head" style="margin-top:40px">
+    <p class="kicker">먼저 하나 여쭤보겠습니다</p>
+    <h2 class="title" style="font-size:76px">오정시장 상인에게<br>AI가 가장 먼저 해 줘야 할 일은?</h2>
+  </div>
+  <div class="row" style="gap:56px;margin-top:30px">
+    <div class="rule grow"><p class="num flap" style="font-size:110px;line-height:1">1</p><p class="big">홍보</p></div>
+    <div class="rule grow"><p class="num flap" style="font-size:110px;line-height:1">2</p><p class="big">아침 시세</p></div>
+    <div class="rule grow"><p class="num flap" style="font-size:110px;line-height:1">3</p><p class="big">정산</p></div>
+  </div>
+  <p class="mid am">손을 들어 주세요</p>
+  <span class="pg">2</span>
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.080"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">대전시도 상인의 디지털 전환에 나섰다</p>
+    <p class="txt">신아일보 · 2026년 10월 22일</p>
+    <h2 class="title" style="font-size:66px">“대전 오정농수산물도매시장,<br>AI로 점포 홍보…디지털 전환 나서”</h2>
+  </div>
+  <div class="row" style="gap:56px">
+    <div class="col grow"><p class="sm">누가</p><p class="big">오정시장 관리사업소 · aT</p></div>
+    <div class="col grow"><p class="sm">누구에게</p><p class="big">중도매인 등 200여 명</p></div>
+    <div class="col grow"><p class="sm">무엇을</p><p class="big">AI 홍보 포스터 · 광고 음악</p></div>
+  </div>
+  <div class="bar" style="margin-top:10px"><p class="big">상인이 원하는 것도 홍보일까?</p></div>
+  <p class="src">출처: 신아일보 정태경 기자, 2026.10.22</p><span class="pg">3</span>
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.120"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">12/8 주제 발표 · 저희도 처음엔 같은 생각</p>
+    <h2 class="title">처음 생각: 상인에게 부족한 것은 홍보다</h2>
+  </div>
+  <div class="flow" style="margin-top:10px;--mh:200px">
+    <div class="step me"><p class="n">1</p><p class="what">상품 사진 1장</p></div><div class="arr">→</div>
+    <div class="step ai"><p class="n">2</p><p class="what">AI가 시세를 붙인다</p></div><div class="arr">→</div>
+    <div class="step site"><p class="n">3</p><p class="what">홍보 글 · 이미지 · 릴스</p></div><div class="arr">→</div>
+    <div class="step data"><p class="n">4</p><p class="what">시장 공동 인스타</p></div>
+  </div>
+  <div class="bar" style="margin-top:auto"><p class="big">그런데 상인이 정말 홍보를 원할까?</p><p class="txt">12/10, 시장에 직접 물어보러 갔습니다</p></div>
+  <span class="pg">4</span>
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.160"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">12/10 시장 답사 · 청과 중도매인 인터뷰</p>
+    <h2 class="title">현장에서 들은 말</h2>
+  </div>
+  <div class="voices" style="display:grid;grid-template-columns:1fr 1fr;gap:44px 64px;flex:1">
+    <div class="rule hot t2"><p class="ev">정산</p><p class="quote">“긁어서 붙여넣는 거죠”</p><p class="sm">낙찰 내역을 시트에 손으로 붙인다</p></div>
+    <div class="rule hot t1"><p class="ev">시세</p><p class="quote">“그게 편하죠. 굳이 찾아 들어갈 필요가 없으니까”</p><p class="sm">가락 시세가 카톡으로 매일 온다면</p></div>
+    <div class="rule hot t3"><p class="ev">홍보</p><p class="quote">“빼는 게 낫죠”</p><p class="sm">영상에 가격이 나가면 오히려 손해</p></div>
+    <div class="rule hot"><p class="ev">시간</p><p class="quote">“네”</p><p class="sm">두세 번만 누르면 쓰겠냐는 물음에</p></div>
+  </div>
+  <p class="src">인터뷰 구간 번호: 정산 6·9 · 시세 12 · 홍보 5·7 · 시간 10·14</p><span class="pg">5</span>
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.200"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">도매 상인의 하루</p>
+    <h2 class="title">새벽 3시 반에 시작해<br>오전 11시면 장사가 끝난다</h2>
+  </div>
+  <div class="track" style="margin:auto 0">
+    <div class="stop"><p class="time flap">1~4시</p><p class="mid">가락시장 경매</p><p class="sm">서울이 먼저 끝난다</p></div>
+    <div class="stop hot t1"><p class="time flap">3:30</p><p class="mid">일 시작</p><p class="sm">가락 값을 직접 찾아본다</p></div>
+    <div class="stop"><p class="time flap">5:00</p><p class="mid">오정 경매</p><p class="sm">대전은 가락을 따라가는 편</p></div>
+    <div class="stop"><p class="time flap">오전</p><p class="mid">거래처 출고</p><p class="sm">식당 · 과일 가게로</p></div>
+    <div class="stop hot t2"><p class="time flap">10~11시</p><p class="mid">장사 끝, 정산</p><p class="sm">시트에 손으로 붙인다</p></div>
+  </div>
+  <p class="src">근거: 상인 인터뷰 6·9·10·12 · 경매 시각: aT 경매 기록 (가락 새벽 1~4시, 오정 4시 반~9시대에 끝남)</p><span class="pg">6</span>
+</section>
+<section data-part="1" data-pname="이야기" class="s"><div class="sky" style="--p:0.240"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>1</b>이야기</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">인터뷰로 바뀐 방향</p>
+    <h2 class="title">그래서 순서를 바꿨다<br>정산 · 시세가 먼저, 홍보 영상은 보조</h2>
+  </div>
+  <table class="t" style="font-size:32px">
+    <tr><th style="width:27%">처음 생각</th><th style="width:35%">현장에서 들은 것</th><th>바꾼 것</th></tr>
+    <tr><td>영상에 가격을 크게</td><td>“빼는 게 낫죠” <span class="am">5·7</span></td><td class="ok">가격은 기본으로 끔, “경매에서 골라 온”을 앞에</td></tr>
+    <tr><td>시세는 오정만</td><td>대전은 가락을 “따라가는 편” <span class="am">12</span></td><td class="ok">가락 · 오정을 한 장의 카톡 글로</td></tr>
+    <tr><td>정산은 범위 밖</td><td>정산 자동화는 “무조건 필요” <span class="am">12·14</span></td><td class="ok">정산 도구를 새로 만듦</td></tr>
+    <tr><td>영상은 시장 공동 인스타에</td><td>“당일 날 경매 본 물건” <span class="am">13</span></td><td class="ok">거래처(식당 · 가게) 단톡방에 보내는 오늘 입고 영상으로</td></tr>
+  </table>
+  <span class="pg">7</span>
+</section>
+<section data-part="2" data-pname="기획 · PRD" class="s crate" data-part="2">
+  <div class="frame"></div>
+  <span class="part"><b>2</b>부</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">2</div>
+    <div class="col" style="gap:30px">
+      <h2 class="name">기획 · PRD</h2>
+      <p class="line2">누구의 어떤 문제를, 무엇으로, 어디까지 푸나</p>
+    </div>
+  </div>
+  <span class="pg">8</span>
+</section>
+<section data-part="2" data-pname="기획 · PRD" class="s" style="gap:36px"><div class="sky" style="--p:0.320"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>2</b>기획 · PRD</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">한 줄 정의</p>
+    <h2 class="title" style="font-size:50px;line-height:1.3">오정시장 청과 중도매인이 새벽 일 앞뒤로 몇 번만 눌러<br><span class="hl t1">가락 · 오정 시세 카톡 글</span>, <span class="hl t2">오늘 순이익과 거래처 영수증</span>,<br><span class="hl t3">거래처에 보낼 15초 입고 영상</span>을 받는 휴대폰 도구</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+    <div class="card"><p class="ev">누구</p><p class="mid">오정시장 청과 중도매인</p><p class="sm">먼저 젊은 상인 5명쯤 (47명 중) <span class="mark m-ok">확인 인터뷰 4</span></p></div>
+    <div class="card"><p class="ev">언제</p><p class="mid">새벽 3시 반 ~ 오전 11시</p><p class="sm">시작할 때 시세, 물건이 들어오면 영상, 끝날 때 정산</p></div>
+    <div class="card"><p class="ev">어디서</p><p class="mid">휴대폰 링크 하나</p><p class="sm">앱 설치 없음. 카톡 · 엑셀 등 이미 쓰는 도구 위에서</p></div>
+    <div class="card"><p class="ev">하지 않는 것</p><p class="mid">자동 게시 · 자동 발송</p><p class="sm">농협 로그인 연동, 판매가 · 매출 추정도 하지 않음</p></div>
+  </div>
+  <div class="col" style="gap:16px;margin-top:auto">
+    <p class="ev">성공 기준 (12/15 현장에서 확인)</p>
+    <div class="chips"><span class="chip ghost">정산: 낙찰 파일 넣기 1번</span><span class="chip ghost">시세: 3시 반 전에 준비</span><span class="chip ghost">영상: 3번 안에</span><span class="chip ghost">영상 속 가격 0건</span><span class="chip ghost">지어낸 숫자 0개</span></div>
+  </div>
+  <p class="src">거래처(식당 · 과일 가게)는 카톡으로 받기만. 숫자는 aT 공공 경매 기록에서만, AI(Claude)는 사진 읽기 · 영수증 나누기 · 설명만. 운영은 6조(시범 코드 · 12/15 현장 기록)</p>
+  <span class="pg">9</span>
+</section>
+<section data-part="2" data-pname="기획 · PRD" class="s" style="gap:34px"><div class="sky" style="--p:0.360"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>2</b>기획 · PRD</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">사용자 문제와 해결 방안</p>
+    <h2 class="title">문제 네 가지, 도구 세 개</h2>
+  </div>
+  <table class="t" style="font-size:29px">
+    <tr><th style="width:31%">문제</th><th style="width:31%">근거</th><th>해결</th></tr>
+    <tr><td class="k">정산을 손으로 맞춘다</td><td>낙찰 내역을 시트에 “긁어서 붙여넣는” 중, 영수증도 시트를 복사해 카톡으로 <span class="mark m-ok">6·9</span></td><td class="ok"><span class="tx t2">② 정산</span> 낙찰 파일 하나로 품종별 손익 · 순이익 · 거래처 영수증</td></tr>
+    <tr><td class="k">가락 값을 따로 찾아본다</td><td>대전이 가락을 따라간다고 보고 매일 확인, 카톡으로 오면 “그게 편하죠” <span class="mark m-ok">12</span></td><td class="ok"><span class="tx t1">① 아침 시세</span> 가락 · 오정을 한 장의 카톡 글로</td></tr>
+    <tr><td class="k">홍보 글은 손이 많이 간다</td><td>AI로 쓴 글은 다 고쳐야 했고, 가격이 나가면 손해 <span class="mark m-ok">2·5·7</span></td><td class="ok"><span class="tx t3">③ 홍보 영상</span> 사진에서 읽은 것만, 가격은 빼고 15초 영상</td></tr>
+    <tr><td class="k">시간이 없다</td><td>새벽 3시 반 시작, 두세 번 누르면 되냐는 물음에 “네” <span class="mark m-ok">10·14</span></td><td class="ok">세 도구 모두 <span class="am">몇 번만 누르면</span> 끝, 처음엔 예시로 먼저</td></tr>
+  </table>
+  <span class="pg">10</span>
+</section>
+<section data-part="2" data-pname="기획 · PRD" class="s" style="gap:34px"><div class="sky" style="--p:0.400"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>2</b>기획 · PRD</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">제품 목표와 재는 방법</p>
+    <h2 class="title">성과는 추정하지 않고, 12/15 시장에서 잰다</h2>
+  </div>
+  <table class="t" style="font-size:28px">
+    <tr><th style="width:30%">목표</th><th style="width:22%">기준의 근거</th><th style="width:28%">지금 (12/14)</th><th>12/15에 재는 법</th></tr>
+    <tr><td class="k">정산: 낙찰 파일 넣기 한 번으로 순이익</td><td>지금은 손으로 정리 <span class="mark m-ok">6</span></td><td>예시 파일로 계산 · 검산 확인</td><td>실제 낙찰 내역으로 걸린 시간 <span class="mark m-un">미측정</span></td></tr>
+    <tr><td class="k">시세: 3시 반 일 시작 전에 준비</td><td>3시 반 시작 <span class="mark m-ok">10</span></td><td>화면에서 누르면 그 자리에서 글</td><td>상인 반응 · 쓰는 시각</td></tr>
+    <tr><td class="k">홍보 영상: 세 번 안에 한 편</td><td>“네” <span class="mark m-ok">14</span></td><td>휴대폰 웹에서 만들기 <span class="mark m-hyp">확인 전</span></td><td>누른 횟수 · 걸린 시간</td></tr>
+    <tr><td class="k">젊은 상인 5명 중 3명 이상 끝까지</td><td>5명쯤 <span class="mark m-ok">4</span> · 3명 <span class="mark m-hyp">가설</span></td><td>12/15 예정</td><td>현장 기록의 약속 칸</td></tr>
+    <tr><td class="k">영상에 가격 노출 0건 · 지어낸 숫자 0개</td><td>사장님 요청 · 원칙</td><td>0건 · 0개 <span class="mark m-ok">확인</span></td><td>결과물마다 출처와 맞춰 봄</td></tr>
+  </table>
+  <span class="pg">11</span>
+</section>
+<section data-part="2" data-pname="기획 · PRD" class="s" style="gap:34px"><div class="sky" style="--p:0.440"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>2</b>기획 · PRD</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">기능명세 · 수용 기준을 적은 39개</p>
+    <h2 class="title">39개 중 <span class="num flap" style="font-size:68px">27</span>개가 시연에서 됨</h2>
+  </div>
+  <div class="row" style="gap:64px;flex:1">
+    <div class="col grow" style="gap:22px">
+      <table class="t" style="font-size:34px">
+        <tr><th>도구</th><th>됨</th><th>확인 전</th><th>다음 단계</th><th>하지 않음</th></tr>
+        <tr><td class="k">아침 시세</td><td class="ok am">8</td><td>1</td><td>2</td><td>1</td></tr>
+        <tr><td class="k">정산</td><td class="ok am">8</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td class="k">홍보(입고) 영상</td><td class="ok am">8</td><td>2</td><td>1</td><td>1</td></tr>
+        <tr><td class="k">공통</td><td class="ok am">3</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td class="k">합계 39</td><td class="ok am">27</td><td>4</td><td>5</td><td>3</td></tr>
+      </table>
+      <p class="sm">“됨”은 실제 휴대폰 · 실제 자료로 확인한 것만 셉니다. 확인 전 4개는 12/15에 확인합니다.</p>
+    </div>
+    <div class="col" style="width:640px;gap:18px">
+      <p class="ev">다음에 만들 순서</p>
+      <div class="rule hot" style="padding-top:18px"><p class="mid">1. 농협 낙찰 내역 원본 그대로 계산</p></div>
+      <div class="rule" style="padding-top:18px"><p class="mid">2. 품종이 늘어도 합계가 맞게</p></div>
+      <div class="rule" style="padding-top:18px"><p class="mid">3. 새벽에 시세 글 저절로 준비</p></div>
+      <div class="rule" style="padding-top:18px"><p class="mid">4. 휴대폰에서 세 번 안에 영상</p></div>
+    </div>
+  </div>
+  <p class="src">출처: 기능명세 시트 (12/12 다시 셈), 사이트 발표 자료 화면</p><span class="pg">12</span>
+</section>
+<section data-part="3" data-pname="도구 세 개" class="s crate" data-part="3">
+  <div class="frame"></div>
+  <span class="part"><b>3</b>부</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">3</div>
+    <div class="col" style="gap:30px">
+      <h2 class="name">도구 세 개</h2>
+      <p class="line2">3:30 ① 아침 시세 → 오전 ③ 입고 영상 → 11시 ② 정산. 누가 어느 순서로, 어떤 원칙으로</p>
+    </div>
+  </div>
+  <span class="pg">13</span>
+</section>
+<section data-part="3" data-pname="도구 세 개" class="s t1" style="gap:34px"><div class="sky" style="--p:0.520"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>3</b>도구 세 개</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">① 아침 시세</p>
+    <h2 class="title">열면 시세, 한 번 누르면 카톡 글</h2>
+  </div>
+  <div class="legend"><span style="--c:var(--c-me)">상인</span><span style="--c:var(--c-site)">사이트</span><span style="--c:var(--c-data)">aT 공공 경매 기록</span></div>
+  <div class="flow">
+    <div class="step me"><p class="who">상인</p><p class="n">1</p><p class="what">사이트 열기</p><p class="how">아무것도 넣지 않는다</p></div><div class="arr">→</div>
+    <div class="step data"><p class="who">aT</p><p class="n">2</p><p class="what">가락 · 오정 경매 기록</p><p class="how">경매 중엔 3분마다 새로</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">사이트</p><p class="n">3</p><p class="what">같은 규격끼리 비교</p><p class="how">물량으로 평균, 전날과 ▲▼</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">사이트</p><p class="n">4</p><p class="what">카톡 글 만들기</p><p class="how">“경매가는 판매가가 아니에요” 함께</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">상인</p><p class="n">5</p><p class="what">카톡으로 보내기</p><p class="how">나에게 · 단톡방, 직접 고름</p></div>
+  </div>
+  <div class="exc" style="margin-top:auto">
+    <div class="ex"><p class="if">그날 기록이 아직 없으면</p><p class="then">“아직 기록 없음” 한 줄. 어제 값을 오늘처럼 보이지 않게</p></div>
+    <div class="ex"><p class="if">30상자보다 적거나 하루 60% 넘게 움직이면</p><p class="then">비교하지 않고 뺀다</p></div>
+    <div class="ex"><p class="if">같은 규격 가락 값이 없으면</p><p class="then">“—”로 비워 둔다. 다른 규격과 섞지 않음</p></div>
+  </div>
+  <span class="pg">14</span>
+</section>
+<section data-part="3" data-pname="도구 세 개" class="s t2" style="gap:34px"><div class="sky" style="--p:0.560"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>3</b>도구 세 개</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">② 정산</p>
+    <h2 class="title">파일 두 개 넣으면 순이익과 영수증</h2>
+  </div>
+  <div class="legend"><span style="--c:var(--c-me)">상인</span><span style="--c:var(--c-site)">사이트 (휴대폰 안에서 계산)</span><span style="--c:var(--c-ai)">AI (Claude, 고를 때만)</span></div>
+  <div class="flow">
+    <div class="step me"><p class="who">상인</p><p class="n">1</p><p class="what">파일 고르기</p><p class="how">낙찰 내역 + 판매 장부. 엑셀 · CSV · PDF</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">사이트</p><p class="n">2</p><p class="what">품종 · 규격 맞추기</p><p class="how">휴대폰에서만 읽고 저장 안 함</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">사이트</p><p class="n">3</p><p class="what">순이익 · 품종별 손익</p><p class="how">합계가 낙찰 내역과 같은지 검산</p></div><div class="arr">→</div>
+    <div class="step ai"><p class="who">AI · 선택</p><p class="n">4</p><p class="what">짚어 줄 것 설명</p><p class="how">손해 본 품종, 수량 안 맞는 줄</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">상인</p><p class="n">5</p><p class="what">거래처 영수증 카톡</p><p class="how">거래처마다 글이 나온다</p></div>
+  </div>
+  <div class="exc" style="margin-top:auto">
+    <div class="ex"><p class="if">품종 · 규격 글자가 다르면</p><p class="then">원가를 못 맞춘다 → 낙찰 내역과 같은 글자로 고쳐 다시</p></div>
+    <div class="ex"><p class="if">영수증 없는 운임 · 하차비</p><p class="then">기타 비용 칸, 영수증 사진은 AI가 나누고 상인이 확인해야 들어감</p></div>
+    <div class="ex"><p class="if">사진으로 만든 PDF</p><p class="then">못 읽는다고 알려 주고, 영수증 사진 칸으로 안내</p></div>
+  </div>
+  <span class="pg">15</span>
+</section>
+<section data-part="3" data-pname="도구 세 개" class="s t3" style="gap:34px"><div class="sky" style="--p:0.600"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>3</b>도구 세 개</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">③ 홍보 영상 · 보조</p>
+    <h2 class="title">사진 한 장으로 거래처에 오늘 입고 안내</h2>
+  </div>
+  <div class="legend"><span style="--c:var(--c-me)">상인</span><span style="--c:var(--c-site)">사이트</span><span style="--c:var(--c-ai)">AI (Claude)</span></div>
+  <div class="flow">
+    <div class="step me"><p class="who">상인</p><p class="n">1</p><p class="what">사진 1~4장</p><p class="how">물건 한 장, 상자 글씨 한 장</p></div><div class="arr">→</div>
+    <div class="step ai"><p class="who">AI</p><p class="n">2</p><p class="what">품목 · 산지 읽고 글</p><p class="how">사진에서 읽은 것만</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">상인</p><p class="n">3</p><p class="what">틀린 칸만 고치기</p><p class="how">가게 정보는 한 번 넣으면 기억</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">사이트</p><p class="n">4</p><p class="what">15초 영상 만들기</p><p class="how">가격은 넣지 않음</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">상인</p><p class="n">5</p><p class="what">거래처 그룹에 보내기</p><p class="how">단톡방은 상인이 직접 고름</p></div>
+  </div>
+  <div class="exc" style="margin-top:auto">
+    <div class="ex"><p class="if">산지를 확실히 못 읽으면</p><p class="then">지어내지 않고 칸을 비운다. 상인이 채우거나 뺀다</p></div>
+    <div class="ex"><p class="if">“경매에서 골라 온”</p><p class="then">실제로 경매에서 골라 온 물건일 때만 켠다</p></div>
+    <div class="ex"><p class="if">시범 코드가 없으면</p><p class="then">AI 없이 직접 써서 같은 영상을 만든다</p></div>
+  </div>
+  <span class="pg">16</span>
+</section>
+<section data-part="3" data-pname="도구 세 개" class="s"><div class="sky" style="--p:0.640"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>3</b>도구 세 개</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">만든 원칙</p>
+    <h2 class="title">새벽에 휴대폰을 열면, 설명 없이,<br>몇 번만 눌러, 틀리지 않은 숫자를</h2>
+  </div>
+  <div class="row princ" style="gap:28px;flex:1">
+    <div class="card grow"><p class="ev">1 · 열면 바로</p><p class="big">아무것도 넣지 않아도 시세</p>
+      <ul class="ticks" style="font-size:30px;margin-top:10px"><li>입력은 한 가지만 (사진 · 파일)</li><li>도구마다 “예시로 해 보기” 먼저</li><li>모든 화면 “← 뒤로”</li></ul><p class="sm" style="margin-top:auto">왜: 새벽 3시 반에 시작해 시간이 없다 <span class="mark m-ok">인터뷰 10·14</span></p></div>
+    <div class="card grow"><p class="ev">2 · 틀리지 않게</p><p class="big">지어낸 숫자 <span class="num flap">0개</span><br>영상 속 가격 <span class="num flap">0건</span></p>
+      <ul class="ticks" style="font-size:30px;margin-top:10px"><li>숫자는 aT 공공 경매 기록에서만</li><li>같은 규격끼리만, 없으면 “—”</li><li>AI는 숫자를 만들지 않는다</li></ul><p class="sm" style="margin-top:auto">왜: 시세 글은 카톡으로 그대로 퍼진다 · 0개 · 0건은 12/10~14 시험 결과물과 출처를 맞춰 본 값</p></div>
+    <div class="card grow"><p class="ev">3 · 새벽 도매시장</p><p class="big">어두운 하늘, 전광판 숫자</p>
+      <ul class="ticks" style="font-size:30px;margin-top:10px"><li>호박색은 숫자 · 주 버튼에만</li><li>카톡 노랑은 카톡 버튼에만</li><li>꾸밈 그래픽 · 튕기는 움직임 없음</li></ul><p class="sm" style="margin-top:auto">왜: 어두운 새벽 시장에서 휴대폰으로 본다</p></div>
+  </div>
+  <span class="pg">17</span>
+</section>
+<section data-part="4" data-pname="만든 과정" class="s crate" data-part="4">
+  <div class="frame"></div>
+  <span class="part"><b>4</b>부</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">4</div>
+    <div class="col" style="gap:30px">
+      <h2 class="name">만든 과정</h2>
+      <p class="line2">듣고, 만들고, 공격받고, 고쳤다</p>
+    </div>
+  </div>
+  <span class="pg">18</span>
+</section>
+<section data-part="4" data-pname="만든 과정" class="s" style="gap:40px"><div class="sky" style="--p:0.720"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>4</b>만든 과정</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">12/8 ~ 12/18</p>
+    <h2 class="title">열흘 동안 만든 순서</h2>
+  </div>
+  <div class="track proc" style="margin-top:26px">
+    <div class="stop"><p class="time flap">12/8</p><p class="mid">주제 발표</p><p class="sm">“부족한 것은 홍보”라고 봄</p></div>
+    <div class="stop hot"><p class="time flap">12/10</p><p class="mid">시장 인터뷰</p><p class="sm">청과 중도매인 인터뷰, 첫 시험물 (릴스 · 시세 카드 · 카톡 글)</p></div>
+    <div class="stop"><p class="time flap">12/11</p><p class="mid">기획 · 첫 사이트</p><p class="sm">PRD, 기능명세 31개, 유저플로우, 와이어프레임 4장</p></div>
+    <div class="stop"><p class="time flap">12/12</p><p class="mid">한 디자인 규칙</p><p class="sm">7개 화면을 공통 규칙 하나로, 기능 39개로 다시 셈</p></div>
+    <div class="stop hot"><p class="time flap">12/13</p><p class="mid">공격 · 방어 검토</p><p class="sm">AI 검토팀 1차, 새벽 시장 디자인</p></div>
+    <div class="stop"><p class="time flap">12/14</p><p class="mid">2차 검토 · 다듬기</p><p class="sm">글자 · 배치 다듬기, 발표 자료</p></div>
+    <div class="stop hot"><p class="time flap">12/15</p><p class="mid">시장에서 써 보기</p><p class="sm">상인이 직접, 걸린 시간 재기</p></div>
+  </div>
+  <div class="row" style="gap:24px;margin-top:auto">
+    <div class="card grow" style="padding:24px 30px"><p class="ev">12/17</p><p class="mid">최종 제출 (시연 영상 포함)</p></div>
+    <div class="card grow" style="padding:24px 30px"><p class="ev">12/18</p><p class="mid">오늘 발표</p></div>
+    <div class="card grow" style="padding:24px 30px"><p class="ev">기록</p><p class="mid">바꿀 때마다 이유와 화면 사진을 남김</p></div>
+  </div>
+  <p class="src">출처: 프로젝트 폴더의 기획 문서 · 기능명세(12/11) · 작업 기록(커밋 날짜) · 검토 보고서(reviews/공방_1213)</p>
+  <span class="pg">19</span>
+</section>
+<section data-part="4" data-pname="만든 과정" class="s" style="gap:34px"><div class="sky" style="--p:0.760"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>4</b>만든 과정</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">만드는 방식 · 사람이 정하고 AI가 만들고 AI가 공격한다</p>
+    <h2 class="title">듣고, 정하고, 만들고, 공격받고, 다시 잰다</h2>
+  </div>
+  <div class="legend"><span style="--c:var(--c-me)">6조 (사람)</span><span style="--c:var(--c-site)">AI가 만들기</span><span style="--c:var(--c-ai)">AI 검토팀</span></div>
+  <div class="flow">
+    <div class="step me"><p class="who">6조</p><p class="n">1</p><p class="what">듣기</p><p class="how">시장에서 인터뷰, 사장님 말을 그대로 적음</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">6조 + AI</p><p class="n">2</p><p class="what">정하기</p><p class="how">PRD, 기능마다 확인할 수 있는 기준</p></div><div class="arr">→</div>
+    <div class="step site"><p class="who">AI · 6조 확인</p><p class="n">3</p><p class="what">만들기</p><p class="how">사이트와 자동 시험 9개, 휴대폰으로 눌러 봄</p></div><div class="arr">→</div>
+    <div class="step ai"><p class="who">AI 검토팀</p><p class="n">4</p><p class="what">공격 · 방어</p><p class="how">서로 모르는 공격팀이 허점을 찾고, 방어팀이 고침</p></div><div class="arr">→</div>
+    <div class="step me"><p class="who">6조</p><p class="n">5</p><p class="what">다시 재고 고르기</p><p class="how">같은 가상 상인으로 전후를 재고, 사람이 고름</p></div>
+  </div>
+  <div class="row" style="gap:24px;margin-top:auto">
+    <div class="card grow" style="padding:26px 32px"><p class="ev">1차 검토 (12/13)</p><p class="mid">공격 4 · 방어 4 · 합치기 1, AI 9명</p><p class="sm">떠나는 상인 · 화면 보기 · 허점과 오류 · 돈이 드는 곳</p></div>
+    <div class="card grow" style="padding:26px 32px"><p class="ev">2차 검토 (12/14)</p><p class="mid">공격 6 · 방어 6 · 합치기 1 + 디자인 검토</p><p class="sm">처음 온 상인 · 다른 날 자료 · 숫자의 믿음 · 실제 휴대폰</p></div>
+    <div class="bar grow" style="padding:26px 32px;justify-content:center"><p class="mid">“됨”은 실제 휴대폰 · 실제 자료로 확인한 것만 센다</p></div>
+  </div>
+  <span class="pg">20</span>
+</section>
+<section data-part="4" data-pname="만든 과정" class="s" style="gap:34px"><div class="sky" style="--p:0.800"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>4</b>만든 과정</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">검토로 고친 것 · 가상 상인 1000명에게 같은 일을 시켜 전후 비교</p>
+    <h2 class="title">공격받은 곳을 고치고, 다시 쟀다</h2>
+  </div>
+  <div class="mgrid">
+    <div class="metric"><p class="v"><s>87.9%</s> → <b class="flap">92.1%</b></p><p class="l">하려던 일을 끝낸 상인 (1차)</p></div>
+    <div class="metric"><p class="v"><s>79.5%</s> → <b class="flap">92%</b></p><p class="l">시세 카톡 글 보내기 (1차)</p></div>
+    <div class="metric"><p class="v"><s>224자</s> → <b class="flap">0자</b></p><p class="l">첫 화면에서 14px보다 작은 글자 (1차) <span class="mark m-ok">확인</span></p></div>
+    <div class="metric"><p class="v"><s>14.5%</s> → <b class="flap">100%</b></p><p class="l">연휴 다음 날 열었을 때 성공 (2차, 200명)</p></div>
+    <div class="metric"><p class="v"><s>443명</s> → <b class="flap">0명</b></p><p class="l">찾은 품목이 서울 값으로 열림 (2차)</p></div>
+    <div class="metric weak"><p class="v"><s>11.1%</s> → <b class="flap">19.4%</b></p><p class="l">카톡 안내문 끝까지. 아직 가장 약한 곳 (1차)</p></div>
+  </div>
+  <div class="bar" style="padding:22px 32px"><p class="mid">가상 상인은 AI가 만든 모형이라 누르고 참는 행동은 <span style="color:#FFB547">가설</span>입니다. 실제 반응은 12/15 시장에서 잽니다.</p></div>
+  <p class="src">출처: reviews/공방_1213/수정방안.md (1차, 1000명 · 씨앗 1213), 2차/통합_2차.md (2차). 모두 사이트 사본과 가짜 응답으로 돌림.</p>
+  <span class="pg">21</span>
+</section>
+<section data-part="4" data-pname="만든 과정" class="s" style="gap:24px"><div class="sky" style="--p:0.840"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>4</b>만든 과정</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">도구 세 개 · 12/10 초판과 12/14 최종</p>
+    <h2 class="title">상인 손에 맞게 모양을 바꿨다</h2>
+  </div>
+  <div class="vs" style="row-gap:16px">
+    <span></span><p class="hd">초판 (12/10~11)</p><span></span><p class="hd">최종 (12/14)</p>
+    <p class="tool t1">아침 시세</p>
+    <div class="cell"><img src="../captures/시세카드_1210.png" alt=""><div class="d"><b>그림 카드 한 장</b><span>가락 · 오정 17줄을 이미지로. 휴대폰에서 글씨가 작고 고쳐 쓸 수 없다</span></div></div>
+    <p class="to t1">→</p>
+    <div class="cell now t1"><img src="../captures/발표교체_1214/5_카톡글_화면.jpg" alt=""><div class="d"><b>열면 시세, 한 번 눌러 카톡 글</b><span>경매 중 3분마다 새로. 글은 복사하거나 바로 보낸다</span></div></div>
+    <p class="tool t2">정산</p>
+    <div class="cell"><img src="../captures/정산시트_정산탭.png" alt="" style="object-position:left top"><div class="d"><b>구글 시트에 탭마다 붙여 넣기</b><span>낙찰 내역 · 출고 · 정산 탭. 컴퓨터에서 시트를 열어야 한다</span></div></div>
+    <p class="to t2">→</p>
+    <div class="cell now t2"><img src="../captures/발표교체_1214/6_정산_결과화면.jpg" alt=""><div class="d"><b>휴대폰에서 파일 두 개</b><span>엑셀 · CSV · PDF를 넣으면 순이익과 거래처 영수증</span></div></div>
+    <p class="tool t3">홍보 영상</p>
+    <div class="cell"><img src="../captures/릴스_표지.jpg" alt="" style="object-position:center 60%"><div class="d"><b>맥 프로그램으로 만든 릴스</b><span>사진 폴더를 맥에서 돌린다. 손님(소매)을 보고 만듦</span></div></div>
+    <p class="to t3">→</p>
+    <div class="cell now t3"><img src="../captures/발표교체_1214/3_홍보영상_표지_깨끗한그림.jpg" alt="" style="object-position:center 60%"><div class="d"><b>휴대폰 웹에서 사진 1~4장</b><span>거래처 그룹 단톡방에 보내는 오늘 입고 안내</span></div></div>
+  </div>
+  <p class="src">사이트 첫 화면도 12/11 → 12/14 네 번 바꿈: 첫 화면 길이 6,619 → 1,007px, 글자 크기 18 → 4가지, 아래 탭 5개 → 0 (모든 화면에 ← 뒤로)</p>
+  <span class="pg">22</span>
+</section>
+<section data-part="5" data-pname="시연 · 결과" class="s amber dock" style="justify-content:space-between">
+  <span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head" style="margin-top:20px">
+    <p class="kicker" style="color:var(--on-amber)">시연</p>
+    <h2 class="hero" style="font-size:110px">직접 보여 드리겠습니다</h2>
+  </div>
+  <div class="row" style="gap:56px">
+    <div class="grow" style="border-top:3px solid var(--on-amber);padding-top:24px"><p class="big">1 · 아침 시세</p><p class="txt" style="color:rgba(26,20,0,.75)">카톡 글 만들기 → 보내기</p></div>
+    <div class="grow" style="border-top:3px solid var(--on-amber);padding-top:24px"><p class="big">2 · 정산</p><p class="txt" style="color:rgba(26,20,0,.75)">예시 파일 → 순이익 · 영수증</p></div>
+    <div class="grow" style="border-top:3px solid var(--on-amber);padding-top:24px"><p class="big">3 · 홍보 영상</p><p class="txt" style="color:rgba(26,20,0,.75)">예시 사진 → 15초 영상</p></div>
+  </div>
+  <div class="col" style="gap:8px"><p class="big">ojeong-merchant-tools.vercel.app</p><p class="txt" style="color:rgba(26,20,0,.75)">인터넷이 안 되면 미리 녹화한 영상으로 보여 드립니다</p></div>
+  <span class="pg">23</span>
+</section>
+<section data-part="5" data-pname="시연 · 결과" class="s" style="gap:36px"><div class="sky" style="--p:0.920"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>5</b>결과</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">12/15 현장 · 상인이 직접 써 봤다</p>
+    <h2 class="title">정산 <span class="blank"></span>분이 <span class="blank"></span>분으로</h2>
+  </div>
+  <table class="t">
+    <tr><th style="width:24%">도구</th><th style="width:28%">목표</th><th style="width:24%">12/15 결과</th><th>지금 방식</th></tr>
+    <tr><td class="k">정산</td><td>낙찰 파일 넣기 1번</td><td><span class="blank"></span> 분</td><td>손으로 <span class="blank"></span> 분</td></tr>
+    <tr><td class="k">아침 시세</td><td>3시 반 전에 준비</td><td><span class="blank" style="min-width:220px"></span></td><td>손으로 찾아봄</td></tr>
+    <tr><td class="k">홍보 영상</td><td>3번 안에 끝내기</td><td><span class="blank"></span> 번</td><td>문자 하나 <span class="blank"></span> 분</td></tr>
+    <tr><td class="k">끝까지 쓴 상인</td><td>5명 중 3명 이상</td><td><span class="blank"></span> 명</td><td>—</td></tr>
+  </table>
+  <div class="qbox"><p class="sm">상인 한마디</p><p class="quote">“ <span class="blank" style="min-width:600px"></span> ”</p></div>
+  <p class="src">12/15 현장에서 잰 뒤 채웁니다. 못 잰 칸은 “미측정”으로 적습니다.</p><span class="pg">24</span>
+</section>
+<section data-part="5" data-pname="시연 · 결과" class="s"><div class="sky" style="--p:0.960"></div><div class="scene"></div><div class="haze"></div>
+  <span class="part"><b>5</b>결과</span><span class="tag">오늘 오정 · AX 6조</span>
+  <div class="head">
+    <p class="kicker">한계와 다음 단계</p>
+    <h2 class="title">아직 확인하지 못한 것부터 말씀드립니다</h2>
+  </div>
+  <div class="row" style="gap:80px;flex:1">
+    <div class="col grow" style="gap:0">
+      <p class="ev" style="margin-bottom:14px">가장 약한 고리</p>
+      <div class="rule" style="padding:18px 0;gap:4px"><p class="mid">대전 시세가 가락을 따라간다 <span class="mark m-hyp">가설</span></p><p class="sm">10경매일 기록으로 확인</p></div>
+      <div class="rule" style="padding:18px 0;gap:4px"><p class="mid">상인 5명 중 3명 이상이 끝까지 쓴다 <span class="mark m-hyp">가설</span></p><p class="sm">12/15 현장 기록으로 확인</p></div>
+      <div class="rule" style="padding:18px 0;gap:4px"><p class="mid">농협 원본 파일을 그대로 읽는다 <span class="mark m-un">미확인</span></p><p class="sm">원본을 아직 못 받아 봄</p></div>
+      <div class="rule" style="padding:18px 0;gap:4px"><p class="mid">사진 읽기는 틀릴 수 있다 <span class="mark m-ok">확인</span></p><p class="sm">참외를 달걀로 읽은 적 있음 → 상인이 확인 후 보냄</p></div>
+    </div>
+    <div class="col" style="width:660px;gap:0">
+      <p class="ev" style="margin-bottom:14px">다음에 만들 것 · 순서대로</p>
+      <div class="rule hot" style="padding:18px 0"><p class="mid">1. 농협 원본 그대로 계산</p></div>
+      <div class="rule" style="padding:18px 0"><p class="mid">2. 품종이 늘어도 합계가 맞게</p></div>
+      <div class="rule" style="padding:18px 0"><p class="mid">3. 새벽 3시 반 전 시세 글 자동 준비</p></div>
+      <div class="rule" style="padding:18px 0"><p class="mid">4. 휴대폰에서 3번 안에 영상까지</p></div>
+    </div>
+  </div>
+  <span class="pg">25</span>
+</section>
+<section data-part="5" data-pname="시연 · 결과" class="s dawn cover" style="flex-direction:row;align-items:center;gap:110px;--sun-size:1060px;--sun-r:-150px;--sun-b:-470px"><div class="sky" style="--p:1.000"></div><div class="scene"></div><div class="haze"></div>
+  <div class="board"><p>대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · 대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · </p></div>
+  <span class="tag">오늘 오정 · AX 6조</span>
+  <div class="col grow" style="gap:36px">
+    <p class="kicker">「오늘 오정」</p>
+    <h2 class="hero" style="font-size:112px">새벽 일 앞뒤로,<br>몇 번만 누르면</h2>
+    <p class="big" style="color:var(--ink2)">사장님의 답은 홍보가 아니라<br><span class="tx t2">정산</span>과 <span class="tx t1">시세</span>였습니다</p>
+    <p class="big" style="margin-top:20px">감사합니다</p>
+    <p class="txt dim">AX 과정 6조 · ojeong-merchant-tools.vercel.app</p>
+  </div>
+  <img class="phone" src="../captures/발표교체_1214/1_첫화면_휴대폰_화면비.png" alt="첫 화면">
+</section>
+</div>
+<div class="hud"><i></i></div>
+<button class="fs" type="button" aria-label="전체화면"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>전체화면</span></button>
+<div class="fsmsg" role="status"></div>
+<div class="help">→ · 스페이스 · 클릭: 다음 &nbsp; ←: 이전 &nbsp; F·왼쪽 아래 버튼: 전체화면 &nbsp; R: 이 장 다시</div>
+<script>
+(function(){
+  var deck=document.querySelector('.deck'), S=[].slice.call(deck.querySelectorAll(':scope>section.s'));
+  var Q=location.search, STILL=/still/.test(Q), reduce=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SL=/slow/.test(Q)?10:1;
+  if(STILL){S.forEach(function(x){x.classList.add('still');});document.querySelector('.help').remove();var fb=document.querySelector('.fs');if(fb)fb.remove();}
+  function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);deck.style.transform='scale('+k+') translate(-50%,-50%)';}
+  addEventListener('resize',fit);fit();
+
+  // 전광판 숫자: 글자판으로 나누기
+  deck.querySelectorAll('.flap').forEach(function(el){
+    var t=el.textContent;
+    el.innerHTML=t.split('').map(function(c){
+      if(c===' ')return ' ';
+      var cls=/\d/.test(c)?'tile':(c==='.'||c===','?'tile dot':'tile u');return '<span class="'+cls+'">'+c+'</span>';}).join('');
+  });
+  // 제목 줄 나누기, 들어오는 차례 정하기
+  S.forEach(function(sec){
+    sec.querySelectorAll('.title,.hero,.name').forEach(function(t){
+      t.innerHTML=t.innerHTML.split(/<br\s*\/?>/i).map(function(p,i){return '<span class="ln"><i style="--lt:'+(20+i*50)+'">'+p.trim()+'</i></span>';}).join('');
+    });
+    var SEL='.kicker,.big,.mid,.txt,.sm,.chips,.card,.rule,.step,.arr,.ex,.stop,.bar,table.t tr,.legend,.metric,.evo figure,.vs>*,.phone,.shot,.qbox,.ticks li,.stamp,.line2,.src,.ev';
+    var got=[];
+    sec.querySelectorAll(SEL).forEach(function(el){
+      for(var p=el.parentElement;p&&p!==sec;p=p.parentElement){if(got.indexOf(p)>=0)return;}
+      got.push(el);
+    });
+    var n=sec.querySelectorAll('.ln').length, base=n?80+n*50:30;
+    got.forEach(function(el,i){el.style.setProperty('--d',el.classList.contains('kicker')?0:base+Math.min(i,14)*35);el.classList.add('a');});
+  });
+  // 글자판이 빠르게 돌다가 왼쪽부터 멈춘다
+  function roll(sec,wait){
+    if(reduce)return;
+    sec.querySelectorAll('.flap').forEach(function(el){
+      var tiles=[].slice.call(el.querySelectorAll('.tile:not(.u):not(.dot)')), fin=tiles.map(function(t){return t.textContent;});
+      var row=el.closest('.a'), d=wait!=null?wait:(row?Number(row.style.getPropertyValue('--d'))||0:0)+(parseFloat(sec.style.getPropertyValue('--base'))||0), t0=null, last=0;
+      tiles.forEach(function(t){t.textContent='0';});
+      setTimeout(function(){requestAnimationFrame(function step(ts){t0=t0||ts;var e=ts-t0,done=true;
+        if(ts-last>45){last=ts;tiles.forEach(function(t,i){ if(e<220+i*90){done=false;t.textContent=String(Math.floor(Math.random()*10));} else t.textContent=fin[i];});}
+        else done=false;
+        if(e<220+tiles.length*90+60||!done)requestAnimationFrame(step); else tiles.forEach(function(t,i){t.textContent=fin[i];});});},d+80);
+    });
+  }
+
+  // 넘김: 가게 철문 셔터가 내려왔다가 올라간다
+  //  - 부가 바뀌는 장: 빨간 간판에 부 이름, 잠깐 멈춤
+  //  - 나머지: 파란 번호판에 장 번호, 짧게
+  var cur=-1, hud=document.querySelector('.hud i'), run=null;
+  var STRIPES=[['#D8332B',3],['#2F6CC0',8],['#E8B52A',13],['#D8332B',18],['#2F6CC0',23],['#E8B52A',28]];
+  function finish(){if(run)run.end();}
+  function shutter(prev,next,dir){
+    var big=true;
+    var DOWN=(big?330:250)*SL, HOLD=(big?320:90)*SL, UP=(big?520:430)*SL;
+    var ov=document.createElement('div');ov.className='shut';
+    var pn=next.dataset.part, plate='<div class="sign"><b>'+(pn==='0'?'오늘 오정':pn+'부 · '+next.dataset.pname)+'</b><small>오늘 오정</small></div>';
+    ov.innerHTML='<div class="cur">'+STRIPES.map(function(x){return '<i class="stripe" style="--c:'+x[0]+';top:'+(x[1]*30+60)+'px"></i>';}).join('')+
+      plate+'<div class="rail"></div></div><div class="box"></div>';
+    var cu=ov.querySelector('.cur'), anims=[];
+    // 내려온다: 무게가 실려 점점 빨라지다가 바닥에 '쿵'
+    anims.push(cu.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration:DOWN,easing:'cubic-bezier(.5,0,.95,.5)',fill:'forwards'}));
+    anims.push(ov.animate([{translate:'0 0'},{translate:'0 '+(big?7:4)+'px',offset:.3},{translate:'0 0'}],{duration:160*SL,delay:DOWN,easing:'ease-out'}));
+    anims.push(prev.animate([{filter:'brightness(1)'},{filter:'brightness(.55)'}],{duration:DOWN,easing:'ease-in',fill:'forwards'}));
+    var sg=ov.querySelector('.sign,.plate');
+    anims.push(sg.animate([{transform:'translateX(-50%) rotate(0deg)'},{transform:'translateX(-50%) rotate('+(big?-1.2:.8)+'deg)',offset:.4},{transform:'translateX(-50%) rotate(0deg)'}],{duration:260*SL,delay:DOWN,easing:'ease-out'}));
+    // 올라간다: 천천히 들리다가 휙 감긴다. 틈으로 가게 불빛이 샌다
+    anims.push(cu.animate([{transform:'translateY(0)'},{transform:'translateY(-100%)'}],{duration:UP,delay:DOWN+HOLD,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'}));
+    // 새 장은 불이 막 켜진 듯 살짝 어둡다가 밝아진다
+    deck.appendChild(ov);
+    var swapped=false;
+    function swap(){if(swapped)return;swapped=true;prev.classList.remove('cur','on','landed');next.classList.add('cur','on','landed');
+      anims.push(next.animate([{filter:'brightness(.6)'},{filter:'brightness(1)'}],{duration:UP+120*SL,delay:HOLD,easing:'ease-out',fill:'backwards'}));
+      roll(next,HOLD+UP*.35);}
+    var done=false, t1=setTimeout(swap,DOWN), tm=setTimeout(function(){run&&run.end();},DOWN+HOLD+UP+60);
+    run={swapAt:DOWN,swap:swap,end:function(){if(done)return;done=true;clearTimeout(t1);clearTimeout(tm);swap();anims.forEach(function(a){a.cancel();});ov.remove();run=null;}};
+  }
+  // 같은 부 안: 배경(경매동)은 그대로 두고 글만 바뀐다. 끊기지 않게 앞 장이 사라지는 동안 새 장이 이미 올라온다.
+  //  - 앞 장 글: 0.55초 동안 천천히 위로 떠오르며 흐려진다 (하늘 밝기도 함께 바뀐다)
+  //  - 새 장 글: 0.06초부터 제목, 이어서 칸들이 부드럽게 차례로
+  function fade(prev,next,dir){
+    var anims=[], plain=!prev.querySelector(':scope>.scene');
+    var bgs=[].slice.call(prev.querySelectorAll(':scope>.scene,:scope>.haze'));
+    prev.style.zIndex=4;
+    if(!plain){prev.style.background='transparent';bgs.forEach(function(x){x.style.visibility='hidden';});}
+    next.style.setProperty('--base',(60*SL)+'ms');
+    next.classList.add('cur','on');
+    anims.push(prev.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:.35,transform:'translateY(-10px)',filter:'blur(2px)',offset:.45},{opacity:0,transform:'translateY(-26px)',filter:'blur(8px)'}],{duration:560*SL,easing:'cubic-bezier(.33,0,.2,1)',fill:'forwards'}));
+    roll(next);
+    var done=false, tm=setTimeout(function(){run&&run.end();},580*SL);
+    run={swapAt:0,swap:function(){},end:function(){if(done)return;done=true;clearTimeout(tm);anims.forEach(function(a){a.cancel();});
+      prev.style.zIndex='';prev.style.background='';bgs.forEach(function(x){x.style.visibility='';});prev.classList.remove('cur','on','landed');run=null;}};
+  }
+  function show(n,dir){
+    n=Math.max(0,Math.min(S.length-1,n));if(n===cur)return;finish();
+    var prev=S[cur],next=S[n];cur=n;hud.style.width=((n+1)/S.length*100)+'%';history.replaceState(null,'','#'+(n+1));
+    next.classList.remove('on','landed');next.style.removeProperty('--base');void next.offsetWidth;
+    var hz=next.querySelector(':scope>.haze');if(hz)hz.style.animationDelay=(-(performance.now()%52000)/1000)+'s';
+    if(!prev||reduce){if(prev)prev.classList.remove('cur','on','landed');next.classList.add('cur','on');roll(next);return;}
+    if(prev.dataset.part!==next.dataset.part)shutter(prev,next,dir); else fade(prev,next,dir);
+  }
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(cur+1,1);}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(cur-1,-1);}
+    else if(e.key==='Home'){show(0,-1);}else if(e.key==='End'){show(S.length-1,1);}
+    else if(e.key==='f'||e.key==='F'){toggleFS();}
+    else if(e.key==='r'||e.key==='R'){var c=S[cur];c.classList.remove('on','landed');void c.offsetWidth;c.classList.add('on');roll(c);}
+  });
+  // 전체화면: 버튼(왼쪽 아래)과 F키. 공유 페이지처럼 막힌 곳에서는 안내만 띄운다
+  var fsb=document.querySelector('.fs'), fsm=document.querySelector('.fsmsg'), fst=0, idle=0;
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function say(t){if(!fsm)return;fsm.textContent=t;fsm.classList.add('on');clearTimeout(fst);fst=setTimeout(function(){fsm.classList.remove('on');},3800);}
+  function toggleFS(){
+    var d=document.documentElement;
+    try{
+      if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+      var r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);
+      var no=function(){say('여기서는 전체화면이 막혀 있어요. 브라우저 메뉴의 전체 화면(맥 ⌃⌘F, 윈도우 F11)을 써 주세요');};
+      if(r&&r.catch)r.catch(no);
+      setTimeout(function(){if(!fsEl())no();},800);
+    }catch(err){say('여기서는 전체화면이 막혀 있어요. 브라우저 메뉴의 전체 화면(맥 ⌃⌘F, 윈도우 F11)을 써 주세요');}
+  }
+  function fsLabel(){if(!fsb)return;var on=!!fsEl();fsb.querySelector('span').textContent=on?'전체화면 끝':'전체화면';fsb.setAttribute('aria-label',on?'전체화면 끝내기':'전체화면');}
+  document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
+  if(fsb){
+    fsb.addEventListener('click',function(e){e.stopPropagation();toggleFS();fsb.blur();});
+    // 마우스를 움직이면 보이고, 2.5초 가만히 있으면 숨는다 (발표 화면을 가리지 않게)
+    var wake=function(){fsb.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){fsb.classList.add('idle');},2500);};
+    addEventListener('mousemove',wake);wake();
+  }
+  addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.fs,.fsmsg'))return;show(e.clientX>innerWidth*.3?cur+1:cur-1,e.clientX>innerWidth*.3?1:-1);});
+  addEventListener('hashchange',function(){var n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==cur)show(n,n>cur?1:-1);});
+  var help=document.querySelector('.help');if(help)setTimeout(function(){help.classList.add('hide');},4000);
+  // 점검용: ?from=3&freeze=200 → 3장에서 다음 장으로 넘기다 200ms에서 멈춤
+  var fm=Q.match(/from=(\d+)&freeze=(\d+)/);
+  if(fm){show(+fm[1]-1,1);S[cur].classList.add('landed');show(+fm[1],1);var t=+fm[2];
+    if(run){run.end=function(){};if(t>=run.swapAt)run.swap();}
+    document.getAnimations().forEach(function(a){a.pause();a.currentTime=t;});}
+  else show((parseInt(location.hash.slice(1),10)||1)-1,1);
+})();
+
+</script>
+</body>
+</html>

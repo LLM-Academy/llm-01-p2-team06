@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>거래처 카톡 안내문 · 오정시장 상인 도구</title>
+<meta name="description" content="오늘 들어온 물건을 적으면 거래처에 카톡으로 보낼 입고 안내 이미지와 글을 만들어 줍니다.">
+<meta name="theme-color" content="#070B17">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles/site.css?v=14">
+</head>
+<body class="pg-card">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a><a class="toplink" href="guide.html#card">따라 하기</a></div>
+    <h1>거래처 카톡 안내문</h1>
+    <p>물건을 적으면 카톡으로 보낼 안내 이미지가 만들어져요.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-labelledby="h1">
+    <h2 id="h1"><span class="no">1</span>가게 정보</h2>
+    <div class="f"><label for="sName">가게 이름</label><input id="sName" type="text" autocomplete="organization" placeholder="예: ○○청과"></div>
+    <div class="two">
+      <div class="f"><label for="sRoom">호수</label><input id="sRoom" type="text" placeholder="예: 00호"></div>
+      <div class="f"><label for="sPhone">전화</label><input id="sPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
+    </div>
+    <div class="f"><label for="sNotes">가게 안내 <small>(실제로 하는 것만, / 로 나눔)</small></label><input id="sNotes" type="text" placeholder="예: 소량 구매 가능 / 배달 문의 환영"></div>
+    <label class="chk"><input id="remember" type="checkbox" checked><span>이 휴대폰에 기억하기<small>가게 정보와 마지막 물건 목록이 이 휴대폰에만 남아요. 홍보 영상과 같이 써요.</small></span></label>
+  </section>
+
+  <section class="card" aria-labelledby="h2">
+    <h2 id="h2"><span class="no">2</span>오늘 들어온 물건</h2>
+    <div class="f"><span class="lab" id="dayLab">언제 들어온 물건인가요?</span>
+      <div class="seg" role="radiogroup" aria-labelledby="dayLab">
+        <label><input type="radio" name="day" value="0" checked>오늘</label>
+        <label><input type="radio" name="day" value="1">내일</label>
+      </div>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="btns add">
+      <button class="b line" id="addRow" type="button">＋ 물건 한 줄 더</button>
+      <button class="b line" id="loadLast" type="button" hidden>지난번 목록 불러오기</button>
+    </div>
+    <datalist id="names"></datalist>
+    <div class="f"><label for="extra">거래처에 한마디 <small>(선택, 실제로 하는 것만)</small></label><input id="extra" type="text" maxlength="40" placeholder="예: 오전 10시까지 주문 주시면 오늘 보내 드려요"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h3">
+    <h2 id="h3"><span class="no">3</span>보내기</h2>
+    <div class="stage2"><canvas id="cv" width="1080" height="1350" aria-label="입고 안내 이미지 미리 보기"></canvas></div>
+    <div class="btns">
+      <button class="b kakao-b" id="share" type="button">이미지 카톡으로 보내기</button>
+      <a class="b line" id="save" download="입고안내.png" href="#">이미지 저장</a>
+      <button class="b line" id="copy" type="button">글로 복사 (카톡에 붙여 넣기)</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="txt" id="txt" aria-label="카톡 글 미리 보기"></div>
+    <p class="foot">이미지와 글은 이 휴대폰에서만 만들고 서버로 보내지 않아요. 경매 시세는 판매가가 아니니, 가격은 사장님이 정한 값만 적어 주세요.</p>
+  </section>
+</main>
+<script src="js/live-items.js?v=6"></script>
+<script src="js/card.js?v=7"></script>
+<script src="js/nav.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <!-- 도매시장 경매동 안에서 열린 끝을 내다본 모습: 지붕 트러스, 매달린 등, 기둥, 지평선의 청과 상자 더미, 바닥 안전선. 하늘은 발표 파일의 배경색이 맡는다. -->
+  <defs>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC27A" stop-opacity=".34"/>
+      <stop offset=".4" stop-color="#FFB060" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#FFB060" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121224"/>
+      <stop offset=".25" stop-color="#090B16"/>
+      <stop offset="1" stop-color="#04050B"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB08A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFB08A" stop-opacity=".22"/>
+    </linearGradient>
+    <pattern id="crate" width="96" height="40" patternUnits="userSpaceOnUse">
+      <rect width="96" height="40" fill="#07080F"/>
+      <rect x="2" y="2" width="92" height="3" fill="#2C2236" opacity=".9"/>
+      <rect x="2" y="14" width="92" height="2" fill="#15131F"/>
+      <rect x="2" y="26" width="92" height="2" fill="#15131F"/>
+      <rect x="34" y="7" width="28" height="6" rx="3" fill="#03040A"/>
+      <rect x="0" y="0" width="2" height="40" fill="#03040A"/><rect x="94" y="0" width="2" height="40" fill="#03040A"/>
+    </pattern>
+  </defs>
+
+  <!-- 바닥 -->
+  <rect x="0" y="958" width="1920" height="122" fill="url(#floor)"/>
+  <rect x="0" y="954" width="1920" height="5" fill="#FFC79A" opacity=".28"/>
+  <g stroke="#FFCC2E" stroke-opacity=".16" stroke-width="5" fill="none">
+    <path d="M960 958 L-700 1080"/><path d="M960 958 L340 1080"/><path d="M960 958 L1580 1080"/><path d="M960 958 L2620 1080"/>
+  </g>
+
+  <!-- 지평선의 청과 상자 더미: 높은 더미는 양 끝 여백에만, 가운데는 낮게 -->
+  <g>
+    <rect x="34" y="798" width="96" height="160" fill="url(#crate)"/>
+    <rect x="34" y="918" width="384" height="40" fill="url(#crate)"/>
+    <rect x="1790" y="758" width="96" height="200" fill="url(#crate)"/>
+    <rect x="1502" y="918" width="384" height="40" fill="url(#crate)"/>
+    <rect x="1694" y="878" width="96" height="40" fill="url(#crate)"/>
+    <rect x="30" y="956" width="400" height="6" fill="#05060C"/><rect x="1490" y="956" width="400" height="6" fill="#05060C"/>
+  </g>
+
+  <!-- 기둥 -->
+  <rect x="0" y="0" width="34" height="1080" fill="#04050B"/>
+  <rect x="34" y="92" width="3" height="866" fill="url(#rim)"/>
+  <rect x="1886" y="0" width="34" height="1080" fill="#04050B"/>
+  <rect x="1883" y="92" width="3" height="866" fill="url(#rim)"/>
+
+  <!-- 지붕과 트러스 -->
+  <rect x="0" y="0" width="1920" height="26" fill="#04050B"/>
+  <rect x="0" y="26" width="1920" height="6" fill="#06070E"/>
+  <rect x="0" y="86" width="1920" height="6" fill="#06070E"/>
+  <path fill="none" stroke="#06070E" stroke-width="5" d="M0 89 L60 29 L120 89 L180 29 L240 89 L300 29 L360 89 L420 29 L480 89 L540 29 L600 89 L660 29 L720 89 L780 29 L840 89 L900 29 L960 89 L1020 29 L1080 89 L1140 29 L1200 89 L1260 29 L1320 89 L1380 29 L1440 89 L1500 29 L1560 89 L1620 29 L1680 89 L1740 29 L1800 89 L1860 29 L1920 89"/>
+
+  <!-- 매달린 등 둘 (트러스 안에) -->
+  <g>
+    <ellipse cx="720" cy="70" rx="560" ry="380" fill="url(#lamp)"/>
+    <ellipse cx="1320" cy="70" rx="560" ry="380" fill="url(#lamp)"/>
+    <path d="M720 32 V48 M1320 32 V48" stroke="#06070E" stroke-width="3"/>
+    <path d="M702 48 H738 L758 64 H682 Z" fill="#0A0C16"/>
+    <path d="M1302 48 H1338 L1358 64 H1282 Z" fill="#0A0C16"/>
+    <ellipse cx="720" cy="65" rx="26" ry="3.5" fill="#FFD9A0"/>
+    <ellipse cx="1320" cy="65" rx="26" ry="3.5" fill="#FFD9A0"/>
+  </g>
+</svg>

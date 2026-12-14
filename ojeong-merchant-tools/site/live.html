@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실시간 경매 시세 · 오정시장 상인 도구</title>
+<meta name="description" content="오늘 가락·오정 경매 평균 낙찰가를 aT 실시간 기록에서 바로 가져와 보여 줍니다.">
+<meta name="theme-color" content="#070B17">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles/site.css?v=14">
+</head>
+<body class="pg-live">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a><a class="toplink" href="guide.html#sise">읽는 법</a></div>
+    <h1>실시간 경매 시세</h1>
+    <div class="status">
+      <span id="state"><span class="dot off" aria-hidden="true"></span>불러오는 중…</span>
+      <button class="refresh" id="again" type="button">지금 다시 가져오기</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="시장 고르기">
+      <button role="tab" id="t-ojeong" aria-selected="true" aria-controls="out" data-m="ojeong">오정 (대전)</button>
+      <button role="tab" id="t-garak" aria-selected="false" aria-controls="out" data-m="garak" tabindex="-1">가락 (서울)</button>
+    </div>
+    <div class="views" role="group" aria-label="보는 방법">
+      <button type="button" id="v-now" aria-pressed="true">오늘 실시간 평균</button>
+      <button type="button" id="v-size" aria-pressed="false">크기·등급별 값</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="share" aria-label="오늘 시세 카톡 글">
+    <button id="txMake" type="button">오늘 시세 카톡 글 만들기</button>
+    <div id="txBox" hidden>
+      <p class="txwhen" id="txWhen"></p>
+      <pre id="txText" tabindex="0" aria-label="카톡 글"></pre>
+      <div class="txbtns"><button id="txShare" type="button" hidden>카톡으로 보내기</button><button id="txCopy" type="button">글 복사</button></div>
+    </div>
+    <p id="txSay" role="status" aria-live="polite"></p>
+  </section>
+  <section class="find" aria-label="품목 찾기">
+    <label for="q">다른 품목 찾기</label>
+    <div class="findrow"><input id="q" type="search" placeholder="예: 대파, 청양고추" autocomplete="off" enterkeyhint="search" aria-controls="sugg"><button id="qgo" type="button">찾기</button></div>
+    <ul class="sugg" id="sugg" hidden aria-label="찾은 이름"></ul>
+    <div class="chips" id="chips"></div>
+  </section>
+  <div id="found" aria-live="polite"></div>
+  <p class="note" id="info">오늘 경매 기록을 aT에서 바로 가져와요. 경매 중에는 3분마다 저절로 새로 가져와요.</p>
+  <div id="out" role="tabpanel" aria-labelledby="t-ojeong"></div>
+  <p class="sr" id="say" role="status" aria-live="polite"></p>
+  <p class="foot">출처: 한국농수산식품유통공사(aT) 공공 실시간 경매 기록. 포장 하나(상자·봉지 등) 평균 낙찰가(물량으로 가중)이고, 경매가는 판매가가 아닙니다. 30상자보다 적거나 하루에 60% 넘게 움직이면 비교하지 않아요. 크기·등급별 값은 aT 정산 기록(농협가락(공) 거래는 빠짐)이고, 오정은 크기·등급 기록이 없어요.</p>
+</main>
+<script src="js/live-items.js?v=6"></script>
+<script src="js/item-alias.js?v=2"></script>
+<script src="js/live.js?v=13"></script>
+<script src="js/live-text.js?v=4"></script>
+<script src="js/nav.js?v=3"></script>
+</body>
+</html>

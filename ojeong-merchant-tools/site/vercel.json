@@ -1,0 +1,28 @@
+{
+  "regions": [
+    "icn1"
+  ],
+  "functions": {
+    "api/sise.js": {
+      "maxDuration": 60
+    },
+    "api/receipt.js": {
+      "maxDuration": 60
+    },
+    "api/reel.js": {
+      "maxDuration": 60
+    },
+    "api/settle-ai.js": {
+      "maxDuration": 60
+    },
+    "api/live.js": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/sise",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}
