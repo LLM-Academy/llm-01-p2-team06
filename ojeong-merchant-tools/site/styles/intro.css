@@ -114,10 +114,25 @@ html.intro-on body>:not(#intro){visibility:hidden}
 
 #intro.oi-leave{animation:oi-leave .6s var(--io) forwards}
 @keyframes oi-leave{to{opacity:0;filter:blur(10px);transform:scale(1.04)}}
+/* 12/16 움직임 줄이기: 장면은 그대로 차례로 보여 주되 (기능 소개를 못 보면 안 되니까)
+   날아오기·흐림·확대·굴림·반짝임은 빼고 나타났다 사라지기만 */
 @media (prefers-reduced-motion:reduce){
-  #intro *,#intro{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
-  #intro .oi-sc:not(.oi-last){display:none}
+  @keyframes oi-bandT{from{opacity:0}to{opacity:.5}}
+  @keyframes oi-bandB{from{opacity:0}to{opacity:.55}}
+  @keyframes oi-scOut{from{opacity:1}to{opacity:0}}
+  @keyframes oi-chIn{from{opacity:0}to{opacity:1}}
+  @keyframes oi-up{from{opacity:0}to{opacity:1}}
+  @keyframes oi-tile{from{opacity:0}to{opacity:1}}
+  @keyframes oi-roll{from,to{transform:translateY(calc(var(--n) * -1.16em))}}
+  @keyframes oi-leave{to{opacity:0}}
+  @keyframes oi-grain{}
+  @keyframes oi-drift{}
+  @keyframes oi-shine{}
+  @keyframes oi-btnSh{}
+  @keyframes oi-breathe{}
 }
+/* 12/16 화면이 실제로 보일 때부터 흐르게 (뒤쪽 탭에서 열면 멈춰 기다림) */
+#intro.oi-hold,#intro.oi-hold *{animation-play-state:paused!important}
 
 /* 사이트 공통 img{display:block} 때문에 딸기 그림 옆 글자가 내려가지 않게 */
 #intro .oi-nm img{display:inline-block}

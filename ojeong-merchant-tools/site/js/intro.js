@@ -1,7 +1,8 @@
 // 12/16 시작 화면 (시안/시작화면/intro.html 의 B 새벽 남색 + 주황 크롬을 사용자가 고름. docs/intent/ojeong-start-intro.md)
 // 사이트를 '새로 열 때'만 홈 위에 띄운다: 카톡 링크·홈 화면 아이콘으로 연 첫 장. 사이트 안에서 홈으로 돌아오면 안 뜬다.
 //   새로 열었는지 = 이 탭(창)에서 처음 연 페이지인지 (sessionStorage: 카톡 안 창·새 탭·앱 아이콘은 새로 시작).
-//   주소 끝 ?intro 는 늘 띄움 (발표용). 움직임 줄이기 설정이면 마지막 장면만.
+//   주소 끝 ?intro 는 늘 띄움 (발표용). 움직임 줄이기 설정이면 장면은 그대로, 나타났다 사라지기만.
+//   화면이 안 보이는 동안(뒤쪽 탭)은 멈춰 두었다가 보이면 처음부터 흐른다.
 // 홈 시세는 뒤에서 그대로 불러 두어, '시작하기'를 누르면 바로 보인다.
 (function () {
   var KEY = 'ojeong.introSeen', q = new URLSearchParams(location.search), force = q.has('intro');
@@ -45,6 +46,9 @@
       var u = document.createElement('span'); u.className = 'oi-u'; u.textContent = '원'; el.appendChild(u);
       el.setAttribute('aria-label', v + '원');
     });
+    // 보일 때만 흐르게: 숨은 동안 멈춤 (12/16 '오늘 오정만 떠요' — 늦게 보면 이미 끝 장면이었음)
+    function hold() { root.classList.toggle('oi-hold', document.visibilityState === 'hidden'); }
+    hold(); document.addEventListener('visibilitychange', hold);
     var done = false;
     function enter() {
       if (done) return; done = true;
