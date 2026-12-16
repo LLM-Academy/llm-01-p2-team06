@@ -122,7 +122,7 @@
   }
   $('times').addEventListener('click', function (e) {
     var b = e.target.closest('[data-time]'); if (!b) return;
-    cfg.time = b.getAttribute('data-time'); drawTime(); store(M.timeOf(cfg.time).label + '에 받기로 저장했어요.'); stale();
+    cfg.time = b.getAttribute('data-time'); drawTime(); store('받을 시간을 골라 두었어요: ' + M.timeOf(cfg.time).label + '. 그 시간에 저절로 보내 주는 건 아직 준비 중이에요.');   // 12/16 점검: 실제로 가지 않으니 '받기로 저장'이라 하지 않음 stale();
   });
   $('times').addEventListener('keydown', function (e) {
     if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].indexOf(e.key) < 0) return;
@@ -168,7 +168,7 @@
       var day = all.map(function (x) { return x.date; }).filter(Boolean).sort().pop() || '';
       fileName = '오정시세_' + (day ? day.slice(5).replace('-', '') : '') + '.png';
       var bad = all.filter(function (x) { return x.failed; }).map(function (x) { return x.name; });
-      $('pvh').innerHTML = '매일 <b>' + esc(t.label) + '</b>에 이런 그림으로 와요' + (bad.length ? '<br><span class="warn">' + esc(bad.join('·')) + ' 값은 aT에서 잠시 못 가져왔어요. 잠시 뒤 다시 눌러 주세요.</span>' : '');
+      $('pvh').innerHTML = '이런 그림이에요 · 고른 시간 <b>' + esc(t.label) + '</b> (자동으로 보내기는 준비 중, 지금은 직접 올려요)' + (bad.length ? '<br><span class="warn">' + esc(bad.join('·')) + ' 값은 aT에서 잠시 못 가져왔어요. 잠시 뒤 다시 눌러 주세요.</span>' : '');
       return new Promise(function (ok) { cv.toBlob(function (b) { ok({ b: b, cv: cv }); }, 'image/png'); });
     }).then(function (o) {
       blob = o.b;

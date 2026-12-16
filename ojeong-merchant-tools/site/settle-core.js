@@ -43,10 +43,23 @@
     return best ? { role: best, exact: bestLen >= 100 } : null;
   }
 
+  // 12/16 점검: '1만5천' '1.6만' '만육천' '4만'(돈), '5박스' '20상자'(수량)도 읽는다. 애매한 것('1만5')은 못 읽음(NaN)으로 둬 경고가 뜨게
+  var KDIG = { '영': 0, '공': 0, '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '륙': 6, '칠': 7, '팔': 8, '구': 9 };
   function parseNum(s) {
     var t = String(s == null ? '' : s).replace(/[,\s원₩]/g, '').replace(/^\((.*)\)$/, '-$1');
-    if (!/^-?\d+(\.\d+)?$/.test(t)) return NaN;
-    return Number(t);
+    if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+    var u = t.match(/^(-?\d+(?:\.\d+)?)(?:박스|상자|개|짝|팩|봉|망|단|통|송이)$/);
+    if (u) return Number(u[1]);
+    if (!/[만천백]/.test(t)) return NaN;
+    t = t.replace(/[영공일이삼사오육륙칠팔구]/g, function (c) { return KDIG[c]; });
+    var m = t.match(/^(-)?(?:(\d+(?:\.\d+)?)?(만))?(?:(\d+(?:\.\d+)?)?(천))?(?:(\d+)?(백))?(\d+)?$/);
+    if (!m || !(m[3] || m[5] || m[7])) return NaN;
+    var last = m[7] ? 2 : m[5] ? 3 : 4;   // 끝 단위 뒤에 붙은 숫자는 자리 수가 맞아야 함 (1만5000 O, 1만5 X)
+    if (m[8] && m[8].length !== last) return NaN;
+    var one = function (x, on) { return on ? (x == null || x === '' ? 1 : Number(x)) : 0; };
+    var v = one(m[2], m[3]) * 10000 + one(m[4], m[5]) * 1000 + one(m[6], m[7]) * 100 + (m[8] ? Number(m[8]) : 0);
+    v = Math.round(v * 100) / 100;
+    return m[1] ? -v : v;
   }
 
   function cleanCell(s) { return String(s == null ? '' : s).replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -263,9 +276,19 @@
   }
 
   // 전체 계산. sales: [{customer, variety, spec, qty, price, amount}], aliases: {판매열쇠: 낙찰묶음열쇠} (사람이 고른 것)
-  function settle(buyRows, sales, otherCost, aliases) {
+  function settle(buyRows, sales, otherCost, aliases, pending) {
     aliases = aliases || {};
     var G = groupBuys(buyRows);
+    // 판 것 한 줄이 낙찰 내역의 어느 품종·규격인지 (못 찾으면 null)
+    function findGroup(s) {
+      var sk = keyOf(s.variety, s.spec);
+      var gk = G.idx[sk] != null ? sk : (aliases[sk] && G.idx[aliases[sk]] != null ? aliases[sk] : null);
+      if (gk == null && !s.spec) {
+        var same = G.groups.filter(function (g) { return normVar(g.variety) === normVar(s.variety); });
+        if (same.length === 1) gk = same[0].key;
+      }
+      return gk;
+    }
     var unmatched = [], matchedAmt = 0, soldCost = 0, allSaleAmt = 0, customers = [], cidx = {};
     sales.forEach(function (s, i) {
       allSaleAmt += s.amount;
@@ -275,23 +298,26 @@
       c.lines.push(s); c.total += s.amount;
       c._keys.push(null);
       var sk = keyOf(s.variety, s.spec);
-      var gk = G.idx[sk] != null ? sk : (aliases[sk] && G.idx[aliases[sk]] != null ? aliases[sk] : null);
-      // 판 것에 규격을 안 적었고 낙찰 내역에 그 품종이 한 규격뿐이면 그것으로
-      if (gk == null && !s.spec) {
-        var same = G.groups.filter(function (g) { return normVar(g.variety) === normVar(s.variety); });
-        if (same.length === 1) gk = same[0].key;
-      }
+      // 판 것에 규격을 안 적었고 낙찰 내역에 그 품종이 한 규격뿐이면 그것으로 (findGroup)
+      var gk = findGroup(s);
       if (gk == null) { unmatched.push({ i: i, sale: s, key: sk, candidates: candidates(s, G.groups) }); c.unmatchedAmt += s.amount; return; }
       c._keys[c._keys.length - 1] = gk;
       var g = G.groups[G.idx[gk]];
       g.soldQty += s.qty; g.soldAmt += s.amount;
       matchedAmt += s.amount;
     });
+    // 12/16 점검: 단가를 아직 안 넣은 주문도 나간 물건이라 남은 수량에서 뺀다 (돈 계산에는 안 들어감)
+    (pending || []).forEach(function (p) {
+      if (!(p.qty > 0)) return;
+      var gk = findGroup(p); if (gk == null) return;
+      var g = G.groups[G.idx[gk]]; g.pendQty = (g.pendQty || 0) + p.qty;
+    });
     var boughtAmt = 0, over = [];
     G.groups.forEach(function (g) {
       g.avgCost = g.boughtQty ? g.boughtAmt / g.boughtQty : 0;
       g.soldCost = g.soldQty * g.avgCost;
-      g.remainQty = g.boughtQty - g.soldQty;
+      g.pendQty = g.pendQty || 0;
+      g.remainQty = g.boughtQty - g.soldQty - g.pendQty;
       g.margin = g.soldAmt - g.soldCost;
       boughtAmt += g.boughtAmt;
       soldCost += g.soldCost;
@@ -321,13 +347,16 @@
   function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
   function fmtQty(n) { return (Math.round(n * 100) / 100).toLocaleString('ko-KR'); }
 
-  function receipt(customer, dateLabel) {
+  function receipt(customer, dateLabel, pending) {
     var L = ['[영수증] ' + dateLabel + ' ' + customer.name];
+    pending = pending || [];
     customer.lines.forEach(function (s) {
       // 12/13 통합(D3 A3-10): 단가를 셀 수 없으면(수량 0) 'NaN원' 대신 수량·금액만
       L.push('- ' + s.variety + (s.spec ? ' ' + s.spec : '') + ' ' + (isFinite(s.price) && s.qty ? fmtQty(s.qty) + ' × ' + fmt(s.price) + '원 = ' : '수량 ' + fmtQty(s.qty) + ' · 금액 ') + fmt(s.amount) + '원');
     });
-    L.push('합계 ' + fmt(customer.total) + '원');
+    // 12/16 점검: 단가를 아직 안 넣은 줄도 빠뜨리지 않고 '단가 미정'으로 적는다
+    pending.forEach(function (p) { L.push('- ' + p.variety + (p.spec ? ' ' + p.spec : '') + ' ' + fmtQty(p.qty) + '상자 · 단가 미정'); });
+    L.push('합계 ' + fmt(customer.total) + '원' + (pending.length ? ' (단가 미정 ' + pending.length + '줄은 빼고)' : ''));
     return L.join('\n');
   }
 

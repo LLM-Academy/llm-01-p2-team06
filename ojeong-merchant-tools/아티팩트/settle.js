@@ -201,6 +201,27 @@
     tableReport(state.salePaste, 'sale', function (m) { state.saleMap = m; readSalePaste(); compute(); }).forEach(function (n) { box.appendChild(n); });
   }
 
+  // 12/16 점검: 단가를 아직 안 넣은 판 것 (수량은 있음). 남은 수량에서 빼고, 영수증 글에는 '단가 미정'으로
+  function pendingSales() {
+    var out = [];
+    state.sales.forEach(function (s) {
+      var q = S.parseNum(s.qty), p = S.parseNum(s.price);
+      if (!s.variety || !(q > 0) || isFinite(p)) return;
+      out.push({ customer: (s.customer || '').trim() || '(거래처 없음)', variety: s.variety, spec: s.spec, qty: q });
+    });
+    return out;
+  }
+  function pendingFor(name) { return pendingSales().filter(function (p) { return p.customer === name; }); }
+  // 12/16 점검: 붙여 넣은 표에서 못 읽어 빠진 줄 수 (순이익 바로 밑에 알림)
+  function skippedNow() {
+    return { buy: state.buy && !state.buy.missing.length ? state.buy.skipped.length : 0,
+      sale: state.salePaste && !state.salePaste.missing.length ? state.salePaste.skipped.length : 0 };
+  }
+  function skipNote() {
+    var k = skippedNow(); if (!k.buy && !k.sale) return null;
+    var t = [k.sale ? '판매표 ' + k.sale + '줄' : '', k.buy ? '낙찰 내역 ' + k.buy + '줄' : ''].filter(Boolean).join(', ');
+    return t + '을 못 읽어 순이익에서 빠졌어요. 위 붙여 넣은 칸의 "못 읽어서 뺀 줄 보기"에서 고쳐 주세요.';
+  }
   function allSales() {
     var out = [];
     state.sales.forEach(function (s) {
@@ -238,7 +259,7 @@
     }
     var other = S.parseNum($('other').value);
     var manual = isFinite(other) ? other : 0;
-    var r = S.settle(buy, sales, manual + rc.spent, state.aliases);
+    var r = S.settle(buy, sales, manual + rc.spent, state.aliases, pendingSales());
     var np = noPrice();
     if (window.SettleAI) window.SettleAI.update(S.aiFacts(r, { day: $('day').value, buy: state.buy, sale: state.salePaste && !state.salePaste.missing.length ? state.salePaste : null, noPrice: np }));
 
@@ -267,6 +288,7 @@
         h('div', null, h('span', null, rc.count ? '쓴 돈 (기타 비용 + 영수증)' : '기타 비용'), h('b', null, won(r.other))),
         // 2차 E3(B3-11): 순이익은 '판 것'만 센다. 남은 물건과 그 원가를 같은 칸에 보여 줘 '오늘 번 현금'으로 읽지 않게 (계산은 그대로, 표의 남은 수량 × 평균 단가를 더해 보여 주기만)
         left.qty > 0 ? h('div', null, h('span', null, '남은 물건 (순이익에 안 들어감)'), h('b', null, S.fmtQty(left.qty) + ' · 원가 ' + won(left.cost))) : null));
+      var sn = skipNote(); if (sn) box.appendChild(h('div', { class: 'note red' }, h('b', null, sn)));
       box.appendChild(h('p', { class: 'formula' }, '순이익 = 판 금액 − 판 것의 매입 원가 − ' + (rc.count ? '쓴 돈' : '기타 비용') + '. 매입 원가는 품종·규격별 평균 낙찰 단가 × 판 수량이에요.'));
     }
     if (rc.count) {
@@ -354,7 +376,7 @@
     if (!r.customers.length) box.appendChild(h('p', { class: 'empty' }, '2번에 판 것을 적으면 거래처마다 영수증 글이 생겨요.'));
     var label = dayLabel();
     r.customers.forEach(function (c) {
-      var text = S.receipt(c, label);
+      var text = S.receipt(c, label, pendingFor(c.name));
       var btn = h('button', { type: 'button', class: 'b2', 'aria-label': c.name + ' 영수증 복사', on: { click: function () { copy(text, btn, c.name); } } }, '복사');
       var cb = bad.filter(function (s) { return (s.customer.trim() || '(거래처 없음)') === c.name; }).length;
       box.appendChild(h('div', { class: 'cust' }, h('div', { class: 'top2' }, h('b', null, c.name + ' · ' + won(c.total)), btn),
@@ -595,6 +617,8 @@
     // 12/15 카톡·사진 정산 (settle-kakao.js): 마지막 계산 결과, 판 것 줄, 카톡에서 읽은 판 것 넣기, 단가 넣기, 모두 비우기
     last: function () { return last; },
     allSales: function () { return allSales(); },
+    pendingFor: function (name) { return pendingFor(name); },
+    skipNote: function () { return skipNote(); },
     dayLabel: function () { return dayLabel(); },
     sales: function () { return state.sales; },
     setKakao: function (list) {

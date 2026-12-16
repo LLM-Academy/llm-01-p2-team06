@@ -212,7 +212,7 @@
     photos = []; example = false; ta.value = ''; clear($('ktNotes'));
     $('ktCode').hidden = true; $('ktTrySay').textContent = '';
     if (U()) U().reset();
-    drawPhotos(); say('');
+    drawPhotos(); cards(); say('');
     if (!quiet) { say('모두 비웠어요. 새로 쓰면 돼요.'); $('kt').scrollIntoView({ behavior: smooth, block: 'start' }); }
   }
   $('ktNew').addEventListener('click', function () { reset(false); });
@@ -220,7 +220,65 @@
     var ui = U();
     return !!(ta.value.trim() || photos.length || (ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; }))));
   }
-  function newBtn() { $('ktNew').hidden = !hasAny(); }
+  function newBtn() { $('ktNew').hidden = !hasAny(); hnSteps(); }
+
+  // ---------- 12/15 한눈: 맨 위 '오늘 순이익' 칸 · 단계 막대 · 지난 정산 (시안/한눈_전체/settle.html) ----------
+  var hnDone = false;
+  function hnSteps() {
+    var bar = $('hnSteps'); if (!bar) return;
+    var st = [!!ta.value.trim(), photos.length > 0, hnDone];
+    Array.prototype.forEach.call(bar.children, function (b, i) { b.classList.toggle('on', st[i]); });
+    Array.prototype.forEach.call($('hnStepl').children, function (b, i) { b.classList.toggle('on', st[i]); });
+  }
+  function hnHero(L, r, noPrice) {
+    var box = $('hnHero'); if (!box) return;
+    hnDone = !!(L && !L.buyOnly);
+    var big = $('hnNet'), sub = $('hnNetSub'), io = clear($('hnIO')), warn = $('hnWarn');
+    $('hnNetT').textContent = hnDone && r.profit < 0 ? '오늘 손해' : '오늘 순이익';
+    box.classList.toggle('neg', hnDone && r.profit < 0);
+    if (hnDone) {
+      big.textContent = S.fmt(r.profit); big.classList.remove('wait');
+      sub.textContent = example ? '만든 예시로 계산했어요 (실제 장사 숫자 아님)' : '';
+      io.appendChild(h('div', null, h('em', null, '판 돈'), h('b', { class: 'num' }, won(r.soldAmt))));
+      io.appendChild(h('div', null, h('em', null, '판 것 원가'), h('b', { class: 'num' }, '− ' + won(r.soldCost))));
+      if (r.other) io.appendChild(h('div', null, h('em', null, '쓴 돈'), h('b', { class: 'num' }, '− ' + won(r.other))));
+      io.hidden = false;
+      warn.hidden = !noPrice.length;
+      if (noPrice.length) warn.textContent = '단가가 없는 ' + noPrice.length + '줄은 아직 안 들어갔어요';
+      if (!example) hnSave(r.profit);
+    } else {
+      big.textContent = '아직 몰라요'; big.classList.add('wait');
+      sub.textContent = L && L.buyOnly ? '판 것 카톡을 넣으면 나와요.' : '① 판 것 ② 산 것을 넣고 아래 "AI로 읽고 순이익 보기"를 눌러요.';
+      io.hidden = true; warn.hidden = true;
+    }
+    hnSteps();
+  }
+  // 지난 정산: 순이익 숫자만 날짜별로 이 휴대폰(localStorage)에 남긴다. 예시는 남기지 않음
+  var LOGK = 'ojeong.settleLog';
+  function hnLog() { try { var o = JSON.parse(localStorage.getItem(LOGK) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function hnDay() { var v = $('day') && $('day').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function hnSave(profit) {
+    if (!isFinite(profit)) return;
+    var o = hnLog(); o[hnDay()] = Math.round(profit);
+    var keys = Object.keys(o).sort(); while (keys.length > 60) delete o[keys.shift()];
+    try { localStorage.setItem(LOGK, JSON.stringify(o)); } catch (e) {}
+    hnWeek();
+  }
+  function hnShort(n) { var a = Math.abs(n), t = a >= 10000 ? (Math.round(a / 1000) / 10).toString().replace(/\.0$/, '') + '만' : S.fmt(a); return (n < 0 ? '−' : '') + t; }
+  function hnWeek() {
+    var box = $('hnWeek'); if (!box) return;
+    var o = hnLog(), today = new Date(), out = clear(box), any = false;
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var v = o[k]; if (v != null) any = true;
+      out.appendChild(h('div', { class: (i === 0 ? 'today ' : '') + (v != null ? 'has' + (v < 0 ? ' neg' : '') : '') },
+        '일월화수목금토'[d.getDay()], h('b', null, String(d.getDate())), h('small', null, v != null ? hnShort(v) : '—')));
+    }
+    $('hnWeekSay').textContent = any ? '정산한 날만 순이익이 붙어요. 숫자는 이 휴대폰에만 남아요.' : '아직 기록이 없어요. 정산하면 그날 순이익이 여기 붙어요 (예시는 안 남겨요).';
+    $('hnWeekClear').hidden = !any;
+  }
+  if ($('hnWeekClear')) $('hnWeekClear').addEventListener('click', function () { try { localStorage.removeItem(LOGK); } catch (e) {} hnWeek(); });
 
   // ---------- 결과 그림 카드 (숫자는 settle-core.js 결과 그대로) ----------
   function nm(v, s) { return v + (s ? ' ' + s : ''); }
@@ -229,10 +287,11 @@
     var L = ui.last(), raw = ui.sales();
     var lines = raw.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return x.s.variety && isFinite(S.parseNum(x.s.qty)); });
     newBtn();
-    if (!L && !lines.length) { box.hidden = true; return; }
+    if (!L && !lines.length) { box.hidden = true; hnHero(null, null, []); return; }
     box.hidden = false;
     var r = L ? L.r : S.settle([], ui.allSales(), 0, {});
     var noPrice = lines.filter(function (x) { return !isFinite(S.parseNum(x.s.price)); });
+    hnHero(L, r, noPrice);
 
     // 1) 큰 숫자 카드
     if (!L) {
@@ -249,6 +308,8 @@
           h('div', null, h('span', null, '판 것 원가'), h('b', null, '− ' + won(r.soldCost))),
           h('div', null, h('span', null, '쓴 돈'), h('b', null, '− ' + won(r.other))))));
     }
+    var sn = L && !L.buyOnly && ui.skipNote ? ui.skipNote() : null;
+    if (sn) box.appendChild(h('p', { class: 'kc-warn' }, sn));
     if (noPrice.length) box.appendChild(h('p', { class: 'kc-warn' }, '단가가 없는 ' + noPrice.length + '줄은 아직 순이익에 안 들어갔어요. 거래처 카드에서 단가를 넣어 주세요.'));
     if (L && r.unmatched.length) box.appendChild(h('p', { class: 'kc-warn' }, '산 것에 없는 품목 ' + r.unmatched.length + '줄 (' + won(r.unmatchedAmt) + ')은 빠졌어요. ',
       h('button', { type: 'button', class: 'linkish', on: { click: openMore } }, '같은 품목 고르기 →')));
@@ -271,20 +332,29 @@
         g.lines.forEach(function (x) {
           var s = x.s, q = S.parseNum(s.qty), p = S.parseNum(s.price);
           var right;
-          if (isFinite(p)) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)));
+          // 12/16 점검: 넣은 단가는 '고치기'로 다시 넣을 수 있게
+          if (isFinite(p)) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)), ' ',
+            h('button', { type: 'button', class: 'linkish', 'aria-label': g.name + ' ' + s.variety + ' 단가 고치기', on: { click: function () { ui.setPrice(x.i, ''); } } }, '고치기'));
           else {
             var inp = h('input', { class: 't', inputmode: 'numeric', autocomplete: 'off', placeholder: '한 상자 단가', 'aria-label': g.name + ' ' + s.variety + ' 단가 (원)' });
-            var put = function () { var v = inp.value.replace(/[^0-9]/g, ''); if (v) ui.setPrice(x.i, v); };
+            var msg = h('small', { class: 'kc-perr', role: 'alert' });
+            // 12/16 점검: '1만5천'을 15원으로 읽던 것 → 만·천도 읽고, 못 읽으면 숫자로 적어 달라고
+            var put = function () {
+              var raw = inp.value.trim(); if (!raw) return;
+              var v = S.parseNum(raw);
+              if (!isFinite(v) || v <= 0) { msg.textContent = '"' + raw + '"을 못 읽었어요. 16000처럼 숫자로 적어 주세요.'; inp.focus(); return; }
+              ui.setPrice(x.i, String(Math.round(v)));
+            };
             inp.addEventListener('change', put);
             inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); put(); } });
-            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · 단가를 넣어 주세요'), inp, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'));
+            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · 단가를 넣어 주세요'), inp, msg, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'));
           }
-          ul.appendChild(h('li', null, h('span', { class: 'pic', 'aria-hidden': 'true' }, pic(s.variety)), h('span', { class: 'it' }, h('b', null, nm(s.variety, s.spec)),
+          ul.appendChild(h('li', null, (window.ItemPic ? ItemPic.node(s.variety, 'pic') : h('span', { class: 'pic', 'aria-hidden': 'true' }, pic(s.variety))), h('span', { class: 'it' }, h('b', null, nm(s.variety, s.spec)),
             s.said ? h('q', null, s.said) : null), right));
         });
         card.appendChild(ul);
         if (c && c.total) {
-          var txt = S.receipt(c, dl);
+          var txt = S.receipt(c, dl, ui.pendingFor ? ui.pendingFor(g.name) : []);
           var cb = h('button', { type: 'button', class: 'b2', on: { click: function () { copyText(txt, cb); } } }, '영수증 글 복사');
           card.appendChild(h('footer', null, h('div', null, h('span', null, '합계 '), h('b', { class: 'num' }, won(c.total)),
             L && c.matchedAmt ? h('small', { class: c.margin < 0 ? 'neg' : null }, (c.margin < 0 ? ' · 손해 ' : ' · 남은 돈 ') + won(Math.abs(c.margin))) : null), cb));
@@ -303,7 +373,7 @@
         var bar = h('div', { class: 'bar', role: 'img', 'aria-label': '산 ' + S.fmtQty(g.boughtQty) + ' 가운데 판 ' + S.fmtQty(g.soldQty) }, h('i', { style: 'width:' + Math.round(sold * 100) + '%' }));
         var tail = L.buyOnly ? h('p', { class: 'kc-be' }, '본전 단가 ', h('b', { class: 'num' }, won(g.avgCost * (1 + L.beRate))))
           : h('p', { class: 'kc-m' + (g.margin < 0 ? ' neg' : '') }, g.margin < 0 ? '손해 ' : '남음 ', h('b', { class: 'num' }, (g.margin < 0 ? '− ' : '+ ') + won(Math.abs(g.margin))));
-        ig.appendChild(h('article', { class: 'kc-item' }, h('span', { class: 'pic big', 'aria-hidden': 'true' }, pic(g.variety + ' ' + (g.item || ''))),
+        ig.appendChild(h('article', { class: 'kc-item' }, (window.ItemPic ? ItemPic.node(g.variety + ' ' + (g.item || ''), 'pic big') : h('span', { class: 'pic big', 'aria-hidden': 'true' }, pic(g.variety + ' ' + (g.item || '')))),
           h('div', { class: 'body' }, h('b', null, g.variety), h('small', null, g.spec || ''),
             bar,
             h('p', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(g.soldQty) + ' · ', g.remainQty < 0 ? h('b', { class: 'neg' }, S.fmtQty(-g.remainQty) + ' 더 팖') : h('b', null, '남은 ' + S.fmtQty(g.remainQty))),
@@ -331,4 +401,5 @@
   });
   drawPhotos();
   cards();
+  hnWeek();
 })();

@@ -308,6 +308,8 @@
           h('div', null, h('span', null, '판 것 원가'), h('b', null, '− ' + won(r.soldCost))),
           h('div', null, h('span', null, '쓴 돈'), h('b', null, '− ' + won(r.other))))));
     }
+    var sn = L && !L.buyOnly && ui.skipNote ? ui.skipNote() : null;
+    if (sn) box.appendChild(h('p', { class: 'kc-warn' }, sn));
     if (noPrice.length) box.appendChild(h('p', { class: 'kc-warn' }, '단가가 없는 ' + noPrice.length + '줄은 아직 순이익에 안 들어갔어요. 거래처 카드에서 단가를 넣어 주세요.'));
     if (L && r.unmatched.length) box.appendChild(h('p', { class: 'kc-warn' }, '산 것에 없는 품목 ' + r.unmatched.length + '줄 (' + won(r.unmatchedAmt) + ')은 빠졌어요. ',
       h('button', { type: 'button', class: 'linkish', on: { click: openMore } }, '같은 품목 고르기 →')));
@@ -330,20 +332,29 @@
         g.lines.forEach(function (x) {
           var s = x.s, q = S.parseNum(s.qty), p = S.parseNum(s.price);
           var right;
-          if (isFinite(p)) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)));
+          // 12/16 점검: 넣은 단가는 '고치기'로 다시 넣을 수 있게
+          if (isFinite(p)) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)), ' ',
+            h('button', { type: 'button', class: 'linkish', 'aria-label': g.name + ' ' + s.variety + ' 단가 고치기', on: { click: function () { ui.setPrice(x.i, ''); } } }, '고치기'));
           else {
             var inp = h('input', { class: 't', inputmode: 'numeric', autocomplete: 'off', placeholder: '한 상자 단가', 'aria-label': g.name + ' ' + s.variety + ' 단가 (원)' });
-            var put = function () { var v = inp.value.replace(/[^0-9]/g, ''); if (v) ui.setPrice(x.i, v); };
+            var msg = h('small', { class: 'kc-perr', role: 'alert' });
+            // 12/16 점검: '1만5천'을 15원으로 읽던 것 → 만·천도 읽고, 못 읽으면 숫자로 적어 달라고
+            var put = function () {
+              var raw = inp.value.trim(); if (!raw) return;
+              var v = S.parseNum(raw);
+              if (!isFinite(v) || v <= 0) { msg.textContent = '"' + raw + '"을 못 읽었어요. 16000처럼 숫자로 적어 주세요.'; inp.focus(); return; }
+              ui.setPrice(x.i, String(Math.round(v)));
+            };
             inp.addEventListener('change', put);
             inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); put(); } });
-            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · 단가를 넣어 주세요'), inp, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'));
+            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · 단가를 넣어 주세요'), inp, msg, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'));
           }
           ul.appendChild(h('li', null, (window.ItemPic ? ItemPic.node(s.variety, 'pic') : h('span', { class: 'pic', 'aria-hidden': 'true' }, pic(s.variety))), h('span', { class: 'it' }, h('b', null, nm(s.variety, s.spec)),
             s.said ? h('q', null, s.said) : null), right));
         });
         card.appendChild(ul);
         if (c && c.total) {
-          var txt = S.receipt(c, dl);
+          var txt = S.receipt(c, dl, ui.pendingFor ? ui.pendingFor(g.name) : []);
           var cb = h('button', { type: 'button', class: 'b2', on: { click: function () { copyText(txt, cb); } } }, '영수증 글 복사');
           card.appendChild(h('footer', null, h('div', null, h('span', null, '합계 '), h('b', { class: 'num' }, won(c.total)),
             L && c.matchedAmt ? h('small', { class: c.margin < 0 ? 'neg' : null }, (c.margin < 0 ? ' · 손해 ' : ' · 남은 돈 ') + won(Math.abs(c.margin))) : null), cb));

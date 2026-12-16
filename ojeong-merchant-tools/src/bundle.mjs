@@ -21,6 +21,8 @@ for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card
 for (const f of ['home2', 'menubar', 'theme-c', 'theme-kraft', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));
 // 12/16 한눈 7화면: 정산 맨 위 순이익 칸은 site/settle-kakao.js 에 있다 (아티팩트 쪽은 옛것이라 덮어씀)
 cpSync(join(site, 'settle-kakao.js'), join(out, 'settle-kakao.js'));
+// 12/16 점검 5개: 정산 계산·화면도 site 쪽이 원본 (아티팩트 쪽 사본이 옛것이면 고친 게 배포에 빠짐)
+for (const f of ['settle-core.js', 'settle.js']) cpSync(join(site, f), join(out, f));
 for (const f of ['pretendard-500', 'pretendard-700']) cpSync(join(site, 'fonts', f + '.woff2'), join(out, 'fonts', f + '.woff2'));
 for (const f of readdirSync(join(site, 'assets', 'art'))) if (/^(fruit-|c-bg-market|home-dawn-market|sheet-|settle-.*-warm|home-.*-warm)/.test(f) && f.endsWith('.webp')) cpSync(join(site, 'assets', 'art', f), join(out, 'assets', 'art', f));
 // 12/15 정산 화면 「구글 시트로 장부를 쓰면」: 복사할 시트 스크립트는 시트자동/정산자동.gs 를 원본으로

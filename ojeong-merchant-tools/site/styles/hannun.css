@@ -307,3 +307,6 @@ html.t-light body{background:#F2F4F6;color:var(--ink)}
   .pg-settle .grid>*,.pg-settle .grid>.try,.pg-settle .grid>details.oldin{grid-column:1}
   .pg-settle .grid>.result{grid-column:2;grid-row:1 / span 6}
 }
+
+/* 12/16 점검: 카톡 카드 단가 칸에서 못 읽은 값 안내 */
+.kc-perr:not(:empty){display:block;flex-basis:100%;margin-top:4px;font-size:var(--fs-sm);font-weight:700;color:var(--warn-ink)}
