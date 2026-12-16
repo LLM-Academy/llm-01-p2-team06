@@ -100,8 +100,10 @@
     </div>
     <label class="chk"><input id="auction" type="checkbox" checked><span>경매에서 직접 골라 온 물건이에요<small>사실일 때만 켜 주세요.</small></span></label>
     <details class="more" id="memoMore">
-      <summary>AI에게 한마디 더 하기 <small>(선택)</small></summary>
-      <div class="f"><label for="memo">사장님 한마디</label><input id="memo" type="text" maxlength="120" placeholder="예: 오늘 물량 넉넉해요, 상자째 보내 드려요"></div>
+      <summary>영상에 넣고 싶은 말 적기 <small>(선택)</small></summary>
+      <!-- 12/16: 'AI에게 한마디 더 하기'가 무슨 칸인지 처음 보는 사람이 헷갈려서, 하는 일을 그대로 적음 -->
+      <div class="f"><label for="memo">사진만으로는 모르는 사실</label><input id="memo" type="text" maxlength="120" placeholder="예: 오늘 물량 넉넉해요, 상자째 보내 드려요" aria-describedby="memoHint">
+        <span class="hint" id="memoHint">적은 말은 <b>AI에게 글 맡기기</b>를 누를 때 AI가 영상 자막과 카톡 글에 넣어요. 사실인 것만 적어 주세요.</span></div>
     </details>
     <div class="f" id="codeBox" hidden><label for="code">시범 코드</label><input id="code" type="text" autocomplete="off"><span class="hint" id="codeWhy"></span><span class="hint">담당자에게 받은 코드예요. 없으면 <b>AI 없이 직접 쓰기</b>로 만들어요.</span></div>
     <div class="btns">
