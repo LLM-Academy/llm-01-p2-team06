@@ -69,11 +69,11 @@
         '<div class="oi-bar"><div class="oi-bl">서울 가락<b>15,491<small>원</small></b></div><div class="oi-tr"><i style="--w:100%;--c:#8B95A1;--d:8.75s"></i></div><span class="oi-pc oi-up">▲ 전날보다 43%</span></div>' +
         '<p class="oi-gap oi-fu" style="--d:9.8s">같은 상자, 가락이 2,416원 높았어요</p>' +
         '<p class="oi-src oi-fu" style="--d:10s">' + SRC + '</p></div>') +
-    // 4 사진 한 장 → 홍보 영상 (만든 예시 영상의 사진·첫 장면)
-    sc(4, '', kick('03', '홍보 영상', 11.45) + tt(['사진 한 장이', '<em>홍보 영상</em>으로'], 11.55) +
+    // 4 사진 두 장 → 홍보 영상 (예시 영상은 딸기 사진 2장으로 만듦. 보이는 사진은 그 첫 장, 다음은 영상 첫 장면)
+    sc(4, '', kick('03', '홍보 영상', 11.45) + tt(['사진 두 장이', '<em>홍보 영상</em>으로'], 11.55) +
       '<div class="oi-stage4"><div class="oi-frame oi-wp" style="--d:11.9s;--m:12.95s">' +
         '<img src="assets/photo-strawberry-1-720.webp" alt=""><img class="oi-poster" src="assets/reel-strawberry-poster-540.webp" alt="">' +
-        '<span class="oi-tag" style="animation:oi-off .3s linear 12.95s forwards">사진 1장</span>' +
+        '<span class="oi-tag" style="animation:oi-off .3s linear 12.95s forwards">사진 2장</span>' +
         '<span class="oi-tag oi-t2 oi-fu2" style="--d:13.45s">홍보 영상</span>' +
         '<span class="oi-play oi-fu2" style="--d:13.45s"><i style="--d:13.45s"></i></span></div></div>' +
       '<p class="oi-sub" style="--d:13.6s;text-align:center">글자·음악 넣은 세로 영상으로 만들어요</p>') +
