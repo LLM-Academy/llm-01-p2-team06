@@ -1,3 +1,4 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
 /* 오정시장 상인 도구 · 공통 스타일 (7개 화면이 이 파일 하나만 씀, 12/12 리디자인 → 12/13 A6 새벽)
    규칙은 디자인규칙.md 에 적어 둠. 원본은 site/styles/site.css, 아티팩트/styles/site.css 는 src/sync-artifact.mjs 로 복사
    색 대비: 본문 4.5:1 이상, 테두리·포커스 3:1 이상 (UI_점검표.md) */
@@ -134,7 +135,7 @@ button,input,select,textarea{font:inherit;font-size:var(--fs-md)}
 .toplink:active{color:var(--ink)}
 .top h1{font-size:var(--fs-xl);letter-spacing:-.03em}
 .top h1+p,.top .lead{margin-top:var(--s2);font-size:var(--fs-sm);color:var(--ink-2);max-width:40em;line-height:1.6}
-@media (min-width:900px){.top{background-position:0 60px}.top .row{min-height:60px;margin-bottom:var(--s5)}}
+@media (min-width:900px) and (max-width:1px){.top{background-position:0 60px}.top .row{min-height:60px;margin-bottom:var(--s5)}}
 
 /* '예시로 해 보기' 칸 (영상·정산 화면 맨 위): 누르면 준비된 예시 자료로 결과가 바로 나옴 */
 .try{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r-md);background:rgba(255,194,74,.08);box-shadow:inset 0 0 0 1.5px rgba(255,194,74,.5)}
@@ -144,7 +145,7 @@ button,input,select,textarea{font:inherit;font-size:var(--fs-md)}
 .try .mine{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s1);font-size:var(--fs-sm);font-weight:700;color:var(--ink);text-underline-offset:3px}
 .btn-amber{background:var(--amber);color:var(--on-plum)}
 .btn-kakao{background:var(--kakao);color:#191600}
-@media (min-width:900px){.try .btn{width:auto;min-width:280px}}
+@media (min-width:900px) and (max-width:1px){.try .btn{width:auto;min-width:280px}}
 
 /* 공통 칸: 밤 위 옅은 면, 옅은 테두리, 12px 모서리, 16px 안쪽 */
 .box{background:var(--surface);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--line);padding:var(--s4)}
@@ -154,7 +155,7 @@ footer.site{padding:var(--s6) 0 calc(var(--s7) + 40px);font-size:var(--fs-xs);co
 footer.site p+p{margin-top:var(--s1)}
 footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:44px}   /* D2 A2-15 */
 
-@media (min-width:900px){.wrap{--wrap:min(1120px,100% - 64px)}}
+@media (min-width:900px) and (max-width:1px){.wrap{--wrap:min(1120px,100% - 64px)}}
 
 /* ================= 화면별 (body.pg-이름) ================= */
 
@@ -189,7 +190,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-live .empty,.pg-live .err{padding:18px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:var(--fs-md)}
 .pg-live .err{box-shadow:inset 0 0 0 1.5px var(--up)}
 .pg-live .grid{display:grid;gap:12px}
-@media (min-width:900px){.pg-live .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media (min-width:900px) and (max-width:1px){.pg-live .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .pg-live .item{background:var(--surface);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .pg-live .item h2{font-size:var(--fs-lg);padding:10px 16px;background:var(--lilac-2);display:flex;justify-content:space-between;align-items:baseline}
 .pg-live .item h2 small{font-size:var(--fs-xs);font-weight:500;color:var(--ink-2)}
@@ -411,8 +412,8 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-settle .howlink{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:700;font-size:var(--fs-sm);color:var(--accent);text-underline-offset:3px}
 .pg-settle .grid{display:grid;gap:var(--s3);padding:var(--s1) 0 var(--s6);grid-template-columns:minmax(0,1fr)}
 .pg-settle .grid > *{min-width:0}
-@media (min-width:900px){.pg-settle .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}}
-@media (min-width:900px){.pg-settle .result{position:sticky;top:16px}}
+@media (min-width:900px) and (max-width:1px){.pg-settle .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}}
+@media (min-width:900px) and (max-width:1px){.pg-settle .result{position:sticky;top:16px}}
 .pg-settle .card{background:var(--surface);border-radius:var(--r-md);padding:var(--s4);box-shadow:inset 0 0 0 1px var(--line)}
 .pg-settle .card + .card{margin-top:var(--s3)}
 .pg-settle .step{display:flex;align-items:center;gap:10px}
@@ -578,8 +579,8 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 
 /* ----- guide ----- */
 .pg-guide .pick{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
-@media (min-width:700px){.pg-guide .pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.pg-guide .pick{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:1px){.pg-guide .pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px) and (max-width:1px){.pg-guide .pick{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .pg-guide .pick a{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:8px 14px;border-radius:var(--r-md);background:var(--surface);text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
 .pg-guide .pick a:active{background:var(--lilac-2)}
 .pg-guide .pick i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--plum);color:var(--on-plum);font-size:var(--fs-sm);display:grid;place-items:center;font-style:normal;font-weight:700}
@@ -611,7 +612,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-guide .shot img{width:100%;height:auto;border-radius:var(--r-md);box-shadow:0 0 0 1px var(--line)}
 .pg-guide .shot figcaption{margin-top:8px;font-size:var(--fs-sm);color:var(--ink-2)}
 .pg-guide .two{display:grid;gap:12px;margin-top:10px}
-@media (min-width:700px){.pg-guide .two{grid-template-columns:1fr 1fr}}
+@media (min-width:700px) and (max-width:1px){.pg-guide .two{grid-template-columns:1fr 1fr}}
 .pg-guide .two div{padding:12px 14px;border-radius:var(--r-sm);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 .pg-guide .two>div>b{display:block;margin-bottom:4px}
 .pg-guide .two ol{margin:0;padding-left:20px;font-size:var(--fs-sm);line-height:1.8}
@@ -643,7 +644,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-about .block{margin-top:var(--s6);padding:var(--s5) 0 0;border-top:1px solid var(--line);scroll-margin-top:16px}
 .pg-about .block>p,.pg-about .block .p{margin-top:12px;color:var(--ink-2);max-width:36em}
 .pg-about .problems{list-style:none;padding:0;margin:var(--s4) 0 0;display:grid;gap:var(--s2)}
-@media (min-width:900px){.pg-about .problems{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px) and (max-width:1px){.pg-about .problems{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pg-about .problems li{background:var(--surface);border-radius:var(--r-md);padding:var(--s4);box-shadow:inset 0 0 0 1px var(--line)}
 .pg-about .problems b{display:block;font-size:var(--fs-lg);margin-bottom:6px}
 .pg-about .problems span{color:var(--ink-2);font-size:var(--fs-sm)}
@@ -677,25 +678,25 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-about .flowbox img{min-width:720px;width:100%}
 .pg-about .flowtext{margin-top:12px;font-size:var(--fs-sm);color:var(--ink-2)}
 .pg-about .wires{display:grid;gap:var(--s4);margin-top:var(--s4)}
-@media (min-width:900px){.pg-about .wires{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px) and (max-width:1px){.pg-about .wires{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pg-about .wires figure{margin:0}
 .pg-about .wires img{background:#F7F5FB;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--line)}
 .pg-about .wires figcaption{margin-top:8px;font-size:var(--fs-sm);color:var(--ink-2)}
 .pg-about .two{display:grid;gap:var(--s5)}
-@media (min-width:900px){.pg-about .two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px) and (max-width:1px){.pg-about .two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pg-about .plain{margin:16px 0 0;padding:0 0 0 1.1em}
 .pg-about .plain li{margin-bottom:10px}
 .pg-about .timeline{list-style:none;margin:var(--s4) 0 0;padding:0 0 0 22px;border-left:3px solid var(--plum);display:grid;gap:18px}
-@media (min-width:900px){.pg-about .timeline{grid-template-columns:repeat(6,minmax(0,1fr));border-left:0;border-top:3px solid var(--plum);padding:0;gap:0}}
+@media (min-width:900px) and (max-width:1px){.pg-about .timeline{grid-template-columns:repeat(6,minmax(0,1fr));border-left:0;border-top:3px solid var(--plum);padding:0;gap:0}}
 .pg-about .timeline li{position:relative;font-size:var(--fs-sm)}
 .pg-about .timeline li::before{content:"";position:absolute;left:-31px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 3px var(--plum)}
-@media (min-width:900px){.pg-about .timeline li{padding:16px 10px 0 0}}
-@media (min-width:900px){.pg-about .timeline li::before{left:0;top:-9px}}
+@media (min-width:900px) and (max-width:1px){.pg-about .timeline li{padding:16px 10px 0 0}}
+@media (min-width:900px) and (max-width:1px){.pg-about .timeline li::before{left:0;top:-9px}}
 .pg-about .timeline li.big::before{background:var(--amber)}
 .pg-about .timeline b{display:block;font-size:var(--fs-lg);letter-spacing:-.02em}
 
 /* 넓은 화면: 칸 사이만 조금 넓게 */
-@media (min-width:900px){:is(.pg-guide,.pg-about) .block{margin-top:var(--s7);padding-top:var(--s6)}}
+@media (min-width:900px) and (max-width:1px){:is(.pg-guide,.pg-about) .block{margin-top:var(--s7);padding-top:var(--s6)}}
 .pg-about .sub{margin-top:var(--s6);font-size:var(--fs-lg)}
 .pg-about .h-sm{font-size:var(--fs-lg)}
 
@@ -824,7 +825,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 /* 12/13 2차 E5(B5-4·B5-5): 크게 확대한 휴대폰(폭 300 이하)·가로 화면(높이 500 이하, 폭 600 이상)은
    시장 이름 줄을 숨기고 머리 칸 여백을 줄여 숫자를 첫 화면 쪽으로 올린다. 날짜 줄(어느 날 기록인지)과
    제목 아래 품목 찾기 칸(12/12 사용자 결정)은 그대로 둔다. 아래 노란 버튼·카톡 화면 버튼은 한 줄 높이(48px)로 */
-@media (max-width:300px),(max-height:500px) and (min-width:600px){
+@media (max-width:300px),(max-height:500px) and (min-width:600px) and (max-width:1px){
   .pg-index .where{display:none}
   .pg-index .hbar .wrap{min-height:40px}
   .pg-index .head{padding:var(--s2) 0 var(--s2)}
@@ -844,12 +845,12 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
   .pg-index .cta .lt{display:none}
 }
 /* 가로 화면은 폭이 넓으니 노란 버튼을 오른쪽 아래 반쪽으로. 표는 왼쪽에 두어 버튼이 오른쪽 끝 값 칸을 덮지 않게 */
-@media (max-height:500px) and (min-width:600px){
+@media (max-height:500px) and (min-width:600px) and (max-width:1px){
   .pg-index .cta{left:auto;width:min(360px,45vw);background:none}
   .pg-index .hgrid{padding-right:calc(min(360px,45vw) + 4px)}
 }
 
-@media (min-width:900px) and (min-height:501px){   /* 12/13 2차 E5(B5-5): 키 낮은 가로 휴대폰은 휴대폰 배치 그대로 */
+@media (min-width:900px) and (max-width:1px) and (min-height:501px){   /* 12/13 2차 E5(B5-5): 키 낮은 가로 휴대폰은 휴대폰 배치 그대로 */
   .pg-index{padding-bottom:0}
   .pg-index .hbar .wrap{min-height:60px}
   .pg-index .hgrid{grid-template-columns:minmax(0,1fr) 340px;column-gap:var(--s6);grid-template-areas:"head side" "find side" "sise side";align-items:start}
@@ -893,7 +894,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-reel .tocard{margin-top:var(--s3)}
 /* 잠긴 버튼: 한 모양 (라일락 바탕 + 보조 글자) */
 .btn:disabled,.pg-settle :is(.b1,.b2):disabled,:is(.pg-reel,.pg-card) .b:is([disabled],[aria-disabled=true]),.pg-live :is(.refresh,#txMake,.findrow button):disabled{background:var(--lilac-2);color:var(--ink-2);box-shadow:none;opacity:1;cursor:not-allowed}
-@media (min-width:900px){:is(.pg-reel,.pg-card) .wrap{--wrap:min(760px,100% - 64px)}}
+@media (min-width:900px) and (max-width:1px){:is(.pg-reel,.pg-card) .wrap{--wrap:min(760px,100% - 64px)}}
 
 /* 12/14 2차 공방 추천안 (통합_2차.md 3장) */
 /* ① 홍보 영상 칸 안 '안내문만 만들기' 링크: 안내문 성공 35% → 84% */
@@ -908,7 +909,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-index .board.noga .row.head{grid-template-areas:"name oj"}
 .pg-index .board.noga .ga,.pg-index .board.noga .gam{display:none}
 /* ④ 크게 확대한 휴대폰·가로 화면은 찾기 칸을 표 아래로 */
-@media (max-width:300px),(max-height:500px) and (min-width:600px){.pg-index .hgrid{grid-template-areas:"head" "sise" "find" "side"}.pg-index .find{padding-top:var(--s3)}}
+@media (max-width:300px),(max-height:500px) and (min-width:600px) and (max-width:1px){.pg-index .hgrid{grid-template-areas:"head" "sise" "find" "side"}.pg-index .find{padding-top:var(--s3)}}
 
 /* ===== 12/14 디자인 검토 반영 (reviews/공방_1213/2차/디자인검토_아트디렉터.md) =====
    원칙: 호박 '채움'은 화면당 주 버튼 + 전광판 숫자만. 고른 칸은 흰 16%, 번호는 호박 테두리. 카톡 보내기만 카톡 노랑. */
@@ -942,7 +943,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-live .findrow button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .pg-live .item .p{font-size:22px}
 .pg-live .item .p small{font-family:"Pretendard",sans-serif;font-weight:500;font-size:.65em;color:var(--ink-2);margin-left:1px}
-@media (min-width:900px){.pg-live #txMake{max-width:360px}}
+@media (min-width:900px) and (max-width:1px){.pg-live #txMake{max-width:360px}}
 
 /* 1. 영상 예시: 사진은 한 비율로 */
 .try .tphotos img{height:auto;aspect-ratio:4/5;object-fit:cover}
@@ -958,7 +959,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-about .wires img{background:#F4F2EC;aspect-ratio:4/3;object-fit:cover;object-position:top;width:100%}
 
 /* 10. 넓은 화면 */
-@media (min-width:900px){
+@media (min-width:900px) and (max-width:1px){
   .pg-guide :is(header.top,main,footer.site).wrap,.pg-guide header.top .wrap{--wrap:min(760px,100% - 64px)}
   .pg-guide .pick{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pg-settle .grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
@@ -1057,7 +1058,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-index .board .bstate{border-bottom:0}
 @media (max-width:340px){.pg-index .srow{grid-template-columns:1fr;grid-template-areas:"sn" "sp" "mv" "sx"}.pg-index .mv{align-items:flex-start;text-align:left}}
 
-@media (min-width:900px) and (min-height:501px){
+@media (min-width:900px) and (max-width:1px) and (min-height:501px){
   .pg-index .hgrid{grid-template-areas:"hero hero" "head side" "find side" "sise side"}
   .pg-index .hero{padding-top:40px}
   .pg-index .big3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1172,8 +1173,8 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-settle details.oldin>summary{justify-content:flex-start;text-decoration:underline;text-underline-offset:3px}
 .pg-settle details.oldin>summary::after{margin-left:var(--s2)}
 .pg-settle details.oldin[open]>summary{margin-bottom:var(--s2)}
-@media (min-width:700px){.pg-settle .kc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:900px){.pg-settle .kc-grid{grid-template-columns:1fr}.pg-settle .kc-grid.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:1px){.pg-settle .kc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px) and (max-width:1px){.pg-settle .kc-grid{grid-template-columns:1fr}.pg-settle .kc-grid.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ===== 12/15 시세 알림 맞추기 (docs/intent/ojeong-sise-alert-settings.md) =====
    alert.html: ① 품목 고르기 ② 받을 시간 ③ 표 그림 미리 보기. 첫 화면·시세 화면 맨 위 '내 품목' 칸(.mine, js/my-items.js) */
@@ -1202,8 +1203,8 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 @media (max-width:340px){.mine .mrow{grid-template-columns:1fr;grid-template-areas:"mn" "mp" "mv"}.mine .mv{align-items:flex-start;text-align:left}}
 .pg-index .mine{grid-area:mine}
 .pg-index .hgrid{grid-template-areas:"mine" "hero" "head" "find" "sise" "side"}
-@media (min-width:900px){.mine .mrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s2)}}
-@media (min-width:900px) and (min-height:501px){
+@media (min-width:900px) and (max-width:1px){.mine .mrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s2)}}
+@media (min-width:900px) and (max-width:1px) and (min-height:501px){
   .pg-index .hgrid{grid-template-areas:"mine mine" "hero hero" "head side" "find side" "sise side"}
   .pg-index .side{grid-row:3 / span 3}
   .pg-index .mine{margin-top:var(--s5)}
@@ -1246,7 +1247,7 @@ footer.site a{font-weight:700;display:inline-flex;align-items:center;min-height:
 .pg-alert .sugg button span{font-size:var(--fs-xs);color:var(--ink-2);white-space:nowrap}
 .pg-alert .sugg .nohit{padding:12px 14px;font-size:var(--fs-sm);color:var(--ink-2);line-height:1.6}
 .pg-alert .times{display:grid;gap:8px}
-@media (min-width:600px){.pg-alert .times{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:600px) and (max-width:1px){.pg-alert .times{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pg-alert .times button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:10px 14px 10px 50px;border-radius:var(--r-md);border:0;background:var(--field);box-shadow:inset 0 0 0 1.5px var(--line-strong);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pg-alert .times button::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-2)}
 .pg-alert .times button[aria-checked="true"]{background:rgba(255,194,74,.10);box-shadow:inset 0 0 0 2px var(--amber)}

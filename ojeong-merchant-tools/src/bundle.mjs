@@ -18,7 +18,7 @@ for (const f of ['vercel.json', 'package.json', 'package-lock.json', '.vercelign
 // 12/15: 알림 화면 alert·my-items, 표 그림 sise-pic
 for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'guide-swipe', 'intro']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
 // 12/15 한눈 홈 · 아래 메뉴판 · 화면별 새 스타일과 그림 (12/15 배포 때 빠져 있던 것들)
-for (const f of ['home2', 'menubar', 'theme-c', 'theme-kraft', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));
+for (const f of ['home2', 'menubar', 'theme-c', 'theme-kraft', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro', 'desk']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));
 // 12/16 한눈 7화면: 정산 맨 위 순이익 칸은 site/settle-kakao.js 에 있다 (아티팩트 쪽은 옛것이라 덮어씀)
 cpSync(join(site, 'settle-kakao.js'), join(out, 'settle-kakao.js'));
 // 12/16 점검 5개: 정산 계산·화면도 site 쪽이 원본 (아티팩트 쪽 사본이 옛것이면 고친 게 배포에 빠짐)

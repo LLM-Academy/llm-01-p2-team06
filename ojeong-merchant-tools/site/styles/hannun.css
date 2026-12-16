@@ -1,3 +1,4 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
 /* 12/15 '한눈' 밝은 결 — 홈 말고 다른 화면 7개(시세·정산·시세 알림·영상·안내문·따라 하기·소개)에 겁니다.
    사용자가 고른 시안: 시안/한눈_전체/*.html (참고 앱 모음: 시안/참고앱2/가져올점.md)
    홈(styles/home2.css)과 같은 색: 밝은 회색 바탕 · 흰 카드 · 주황은 가장 중요한 버튼에만 · 오름 빨강 · 내림 파랑.
@@ -303,7 +304,7 @@ html.t-light body{background:#F2F4F6;color:var(--ink)}
 
 /* 12/16 정산 넓은 화면(900px+): 따라 내려오는 '오늘 정산' 칸이 아래 칸(엑셀 파일로 넣기·구글 시트)을 덮던 문제.
    오른쪽 줄에는 '오늘 정산'만 두고 나머지는 모두 왼쪽 줄에 쌓는다 (오른쪽 칸이 따라와도 겹칠 것이 없음) */
-@media (min-width:900px){
+@media (min-width:900px) and (max-width:1px){
   .pg-settle .grid>*,.pg-settle .grid>.try,.pg-settle .grid>details.oldin{grid-column:1}
   .pg-settle .grid>.result{grid-column:2;grid-row:1 / span 6}
 }

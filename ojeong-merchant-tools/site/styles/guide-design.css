@@ -1,3 +1,4 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
 .pg-guide .guide-intro {
   display: grid;
   align-content: center;
@@ -134,7 +135,7 @@
   color: var(--ink-2);
 }
 
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width:1px) {
   .pg-guide .guide-intro {
     min-height: 156px;
     padding-inline: var(--s5);
@@ -145,7 +146,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (max-width:1px) {
   .pg-guide .guide-topics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -256,10 +257,10 @@
 .pg-guide .gv-dots i.on { width: 18px; background: #EE6A12; }
 .pg-guide .gv-dots span { margin-left: 6px; }
 
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width:1px) {
   .pg-guide .gv-steps:not(.gv-swipe) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1000px) and (max-width:1px) {
   .pg-guide .gv-steps:not(.gv-swipe) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pg-guide .gv-swipe { grid-auto-columns: 320px; }
 }
