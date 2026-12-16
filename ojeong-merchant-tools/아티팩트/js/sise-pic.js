@@ -201,8 +201,8 @@
   function fromTable(t, opts) {
     opts = opts || {};
     var names = myNames(), anyMine = false;
-    // 오정 상인이 보는 그림이라 오정을 위에, 가락은 아래에 (글은 가락이 위)
-    var secs = t.sections.slice().sort(function (a, b) { return (a.market === 'ojeong' ? 0 : 1) - (b.market === 'ojeong' ? 0 : 1); });
+    // 12/16 사용자: 모든 시세는 가락이 먼저 → 그림도 글처럼 가락을 위에, 오정은 아래에
+    var secs = t.sections.slice().sort(function (a, b) { return (a.market === 'garak' ? 0 : 1) - (b.market === 'garak' ? 0 : 1); });
     var cut = '';
     var sections = secs.map(function (s) {
       var mine = [], rest = [];

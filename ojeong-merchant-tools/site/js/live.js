@@ -7,7 +7,7 @@
   // 12/14 디자인 검토 1-3: 가격 숫자는 크게, '원'은 작게
   var wonP = function (v) { return v == null ? '-' : Math.round(v).toLocaleString('ko-KR') + '<small>원</small>'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var data = null, pick = 'ojeong', timer = null, busyFetch = false;   // 12/14 디자인 검토 8: 첫 화면처럼 오정 먼저
+  var data = null, pick = 'garak', timer = null, busyFetch = false;   // 12/16 사용자: 모든 시세는 가락이 먼저 (전: 12/14 디자인 검토 8 오정 먼저)
   var view = 'now', size = null, sizeBusy = false;   // 크기·등급별 값 (가락 aT 정산 기록)
   var EVERY = 180000, RETRY = 60000, RETRY_MAX = 5, WAIT_MS = 32000, STALE_MS = 10 * 60 * 1000;
   var lastAt = 0, retries = 0, stale = '';   // stale: 받아 둔 기록을 두고 새로 못 받았을 때 그 시각 (2차 E4 B4-1)
@@ -419,15 +419,15 @@
     var x = found.x, d = found.data, close = '<button type="button" class="fclose" id="fclose" aria-label="찾은 품목 닫기">✕</button>';
     // 2차 E1(B1-2): 어느 시장 값인지 '가락(서울)'·'오정(대전)'으로 (탭 버튼은 찾은 품목으로 내려오면 화면 밖)
     var head = '<p class="ftitle"><b>찾은 품목</b> ' + esc(nameOf(x)) + ' · ' + (pick === 'garak' ? '가락(서울)' : '오정(대전)') + close + '</p>';
-    // 첫 화면에서 고르고 왔으면 오정 값부터. 오늘 오정에 이 품목 기록이 없을 때만 가락으로 넘기고 그렇다고 적는다
+    // 첫 화면에서 고르고 왔으면 가락 값부터(12/16). 오늘 가락에 이 품목 기록이 없을 때만 오정으로 넘기고 그렇다고 적는다
     if (d && d.ok && found.auto) {
       found.auto = false;
       var oj0 = d.markets.ojeong, ga0 = d.markets.garak;
       var ojHas = oj0.items.some(function (it) { return it.rows.length; }), gaHas = ga0.items.some(function (it) { return it.rows.length; });
-      var ojFail = failedOf(oj0).length || (oj0.errors && oj0.errors.length);
-      if (!ojHas && !ojFail && gaHas && pick === 'ojeong') { found.fell = true; select($('t-garak')); return; }
+      var gaFail = failedOf(ga0).length || (ga0.errors && ga0.errors.length);
+      if (!gaHas && !gaFail && ojHas && pick === 'garak') { found.fell = true; select($('t-ojeong')); return; }
     }
-    if (found.fell && pick === 'garak') head += '<p class="fnote fwarn">' + (found.today && d && d.date !== found.today ? '' : '오늘 ') + '오정(대전)엔 이 품목 기록이 없어 가락(서울) 값을 보여 드려요.</p>';
+    if (found.fell && pick === 'ojeong') head += '<p class="fnote fwarn">' + (found.today && d && d.date !== found.today ? '' : '오늘 ') + '가락(서울)엔 이 품목 기록이 없어 오정(대전) 값을 보여 드려요.</p>';
     if (!d) { box.innerHTML = head + '<div class="empty">' + (found.looking ? '오늘(' + esc(dayOf(found.looking)) + ') 기록이 없어 지난 장날 ' : '') + esc(x[1]) + ' 기록을 aT에서 가져오는 중… (10초쯤 걸려요)</div>'; return; }
     if (!d.ok) { box.innerHTML = head + '<div class="err">' + esc(plain(d.why)) + '</div>'; return; }
     var m = d.markets[pick], it = m.items[0] || { kw: x[1], rows: [] };
@@ -455,14 +455,14 @@
   });
   drawChips();
 
-  // 시장 탭 (12/16: 가락 탭이 왼쪽. 처음 골라진 탭은 그대로 오정. 첫 화면 '가락 전체' 링크는 #garak)
+  // 시장 탭 (12/16: 가락 탭이 왼쪽이고 처음 골라진 탭도 가락. 첫 화면 품목(#item=)·#ojeong 으로 오면 오정)
   var tabs = [$('t-garak'), $('t-ojeong')], chose = /^#(ojeong|garak|item=)/.test(location.hash), autoDone = false;
-  // 2차 E2(B2-13): 처음 열 때 오정에 오늘 값이 없고 가락에만 있으면 가락 탭을 먼저 (한 번만, 사장님이 고른 탭은 안 바꿈)
+  // 2차 E2(B2-13)·12/16: 처음 열 때 가락에 오늘 값이 없고 오정에만 있으면 오정 탭을 먼저 (한 번만, 사장님이 고른 탭은 안 바꿈)
   function autoTab() {
     if (autoDone || chose || !data || !data.ok) return;
     autoDone = true;
     var has = function (k) { return data.markets[k].items.some(function (it) { return it.rows.length; }); };
-    if (pick === 'ojeong' && !has('ojeong') && has('garak')) select($('t-garak'));
+    if (pick === 'garak' && !has('garak') && has('ojeong')) select($('t-ojeong'));
   }
   function select(t, focus) {
     tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -476,10 +476,10 @@
     });
   });
   // 첫 화면 '품목 찾기'에서 고르고 오면 (live.html#item=키) 그 품목을 바로 찾아 보여 준다
-  // 2차 E1(B1-2): 첫 화면은 오정 값이 주인공이라, 고르고 온 품목도 오정 탭으로 연다 (오정 기록이 없으면 drawFound가 가락으로)
+  // 12/16: 첫 화면도 가락이 주인공이라, 고르고 온 품목도 가락 탭으로 연다 (가락 기록이 없으면 drawFound가 오정으로)
   var fromHome = /^#item=(.+)$/.exec(location.hash);
-  if (location.hash === '#ojeong' || fromHome) select($('t-ojeong'));
-  if (location.hash === '#garak' || /size/.test(location.hash)) select($('t-garak'));
+  if (location.hash === '#ojeong') select($('t-ojeong'));
+  if (location.hash === '#garak' || fromHome || /size/.test(location.hash)) select($('t-garak'));
   if (fromHome) { try { pickItem(decodeURIComponent(fromHome[1])); if (found) found.auto = true; } catch (e) { /* 잘못된 주소 */ } }
   if (/size/.test(location.hash)) setView('size');
   // 12/15 알림 설정: 맨 위 '내 품목' 칸 (js/my-items.js). 누르면 아래 '찾은 품목'으로 그 품목 자세히 (위 data-key 처리)

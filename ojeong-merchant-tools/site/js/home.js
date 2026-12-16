@@ -1,4 +1,6 @@
-// 첫 화면 (12/13 A6 새벽): 열자마자 오늘 오정 시세 + 같은 규격 가락 값, 카톡 글 한 번, 품목 찾기.
+// 첫 화면 (12/13 A6 새벽): 열자마자 오늘 시세 + 같은 규격 다른 시장 값, 카톡 글 한 번, 품목 찾기.
+// 12/16 사용자: 홈도 가락 먼저 (시안/가락먼저/). 큰 숫자 = 가락, 줄 아래 = 같은 규격 오정. 새벽에 오정 경매 전에도 오늘 값이 보이게.
+//   (아래 주석의 '오정 줄'·'가락 값'은 이제 MAIN·SUB 시장 줄로 읽는다. 내 품목 값만 my-items.js 그대로 오정에서 받고 같은 가락 줄로 바꿔 보여 줌)
 // 12/15: 카톡 글 버튼 → '오늘 시세 표 그림' (줄글은 작은 '글로 복사'로 남김)
 // 숫자는 /api/live 그대로 쓴다 (계산은 서버 api/_lib/sise-core.js, 여기서는 고르고 늘어놓기만).
 //   오정 줄 = 품목마다 물량 많은 2줄 (카톡 글과 같은 줄), 순서 = 카톡 글처럼 내린 것 → 오른 것 → 비슷 → 비교 못 함.
@@ -20,6 +22,13 @@
   var MIN_QTY = 30, PER_ITEM = 2, BACK_DAYS = 6, WAIT_MS = 32000, STALE_MS = 10 * 60 * 1000;
   var ORDER = { down: 0, up: 1, flat: 2, same: 2, none: 3 };
   var WEEK = '일월화수목금토';
+  // 12/16 시안: 홈도 가락 먼저. MAIN = 큰 숫자로 보여 줄 시장, SUB = 줄 아래 같은 규격으로 붙일 시장
+  var MAIN = 'garak', SUB = 'ojeong', MK = '가락', SK = '오정';
+  // 예시(js/sise-sample.js, 시세를 못 받았을 때)는 오정 줄 + 같은 규격 가락 값이라 그때만 이름을 거꾸로
+  function mk() { return shown && shown.sample ? '오정' : MK; }
+  function sk() { return shown && shown.sample ? '가락' : SK; }
+  // 가락 포장 이름 중 긴 것('0.5kg 접시용기 트래이')은 보이는 글만 줄인다 (자료·카톡 글은 그대로)
+  function unitTxt(u) { return String(u == null ? '' : u).replace(/\s*트래이$/, ''); }
   var shown = null;      // { date, label, sample, rows, ojeongAsOf, garakAsOf, failedOj, failedGa, prevDate }
   var lastReal = null;   // 마지막으로 그린 실제(예시 아닌) 기록 (2차 E4 B4-1: 다시 받기가 실패해도 이걸 그대로 둔다)
   var text = null, textFor = null, textWhy = '';
@@ -55,7 +64,7 @@
     return null;
   }
   function rowsOf(d) {
-    var oj = d.markets.ojeong, ga = d.markets.garak, out = [];
+    var oj = d.markets[MAIN], ga = d.markets[SUB], out = [];
     oj.items.forEach(function (it) {
       it.rows.slice(0, PER_ITEM).forEach(function (r) {
         var g = garakOf(ga, it.kw, r);
@@ -103,9 +112,9 @@
   function detail(r) {
     var m = moveOf(r), h = '<dl><dt>' + (r.prevOther ? '전날(' + esc(r.prevOther) + ')' : '전날') + ' 평균</dt><dd>' + (r.prev != null ? won(r.prev) + '원' : '기록 없음') + '</dd>';
     if (m.k === 'up' || m.k === 'down') h += '<dt>전날보다</dt><dd class="' + m.k + '">' + (m.d > 0 ? '+' : '−') + won(Math.abs(m.d)) + '원' + (r.pct != null ? ' (' + r.pct + '%)' : '') + '</dd>';
-    if (r.garak != null) h += '<dt>가락 (같은 규격)</dt><dd>' + won(r.garak) + '원</dd>';
+    if (r.garak != null) h += '<dt>' + sk() + ' (같은 규격)</dt><dd>' + won(r.garak) + '원</dd>';
     if (r.qty) h += '<dt>물량</dt><dd>평소의 ' + esc(r.qty) + '</dd>';
-    if (r.garak != null && r.price != null) { var g = Math.round(r.price) - Math.round(r.garak); h += '<p class="hint">' + (g ? '오정이 가락보다 <em>' + won(Math.abs(g)) + '원 ' + (g < 0 ? '낮아요' : '높아요') + '</em>' : '오정과 가락이 <em>같아요</em>') + '</p>'; }
+    if (r.garak != null && r.price != null) { var g = Math.round(r.price) - Math.round(r.garak); h += '<p class="hint">' + (g ? mk() + '이 ' + sk() + '보다 <em>' + won(Math.abs(g)) + '원 ' + (g < 0 ? '낮아요' : '높아요') + '</em>' : mk() + '과 ' + sk() + '이 <em>같아요</em>') + '</p>'; }
     if (r.key) h += '<a class="go" href="live.html#item=' + encodeURIComponent(r.key) + '">이 품목 시세 자세히 →</a>';
     return h + '</dl>';
   }
@@ -115,7 +124,7 @@
       '<span class="t-rn"><small>' + esc(r.item) + '</small><b style="font-size:16px;color:var(--ink-2)">' + esc(r.why) + '</b></span></div></div>';
     var id = 'tx' + (++rowSeq), past = r.pastLabel ? ' · ' + r.pastLabel : '';
     return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><button type="button" class="t-rb" aria-expanded="false" aria-controls="' + id + '" data-k="' + esc(r.item + '|' + r.unit) + '">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
-      '<span class="t-rn"><small>' + esc(r.item) + ' · ' + esc(String(r.unit).replace(/\s*상자$/, '')) + past + '</small><b class="num">' + W(r.price) + '</b></span>' + spark(r) +
+      '<span class="t-rn"><small>' + esc(r.item) + ' · ' + esc(unitTxt(r.unit).replace(/\s*상자$/, '')) + past + '</small><b class="num">' + W(r.price) + '</b></span>' + spark(r) +
       '<span class="t-rc">' + tagHtml(r) + '<small>' + subTxt(r) + '</small></span></button>' +
       '<div class="t-rx" id="' + id + '"><div>' + detail(r) + '</div></div></div>';
   }
@@ -154,7 +163,7 @@
     var el = $('say'), useMine = got.length > 0, L = useMine ? got : shown ? shown.rows : null;
     if (!L) return;
     var u = 0, d = 0; L.forEach(function (r) { var k = moveOf(r).k; if (k === 'up') u++; else if (k === 'down') d++; });
-    var n = L.length, who = useMine ? '내 품목 ' + n + '개 중' : '오정 시세 ' + n + '개 중';
+    var n = L.length, who = useMine ? '내 품목 ' + n + '개 중' : mk() + ' 시세 ' + n + '개 중';
     var tail = u && d ? '<span class="up">' + u + '개 올랐고</span> <span class="down">' + d + '개 내렸어요</span>'
       : u ? '<span class="up">' + u + '개 올랐어요</span>' : d ? '<span class="down">' + d + '개 내렸어요</span>' : '전날보다 크게 바뀐 게 없어요';
     el.innerHTML = (n ? who + '<br>' + tail : '오늘 보여 드릴 시세가 없어요') + (shown && shown.sample ? '<small>12/11 실제 기록으로 만든 예시예요</small>' : '');
@@ -197,8 +206,8 @@
     else order.sort(function (a, b) { var f = function (n) { return Math.max.apply(null, G[n].map(function (r) { return sortMode === 1 ? sv(r) : -sv(r); })); }; return f(b) - f(a); });
     $('rows').innerHTML = order.map(function (n, i) {
       return '<div class="t-grp' + (i >= CUT ? ' extra' : '') + '"><div class="t-gh">' + (window.ItemPic ? ItemPic.html(n) : '') + '<b>' + esc(n) + '</b></div>' + G[n].map(function (r) {
-        return '<div class="t-sz"><div class="l1"><span>' + esc(r.unit) + '</span><b class="num">' + W(r.price) + '</b>' + tagHtml(r) + '</div>' +
-          '<div class="l2">' + prevTxt(r) + (r.prev != null ? '원' : '') + (r.garak != null ? ' · 가락 ' + won(r.garak) + '원' : '') + (r.qty ? ' · 물량 ' + esc(r.qty) : '') + '</div></div>';
+        return '<div class="t-sz"><div class="l1"><span>' + esc(unitTxt(r.unit)) + '</span><b class="num">' + W(r.price) + '</b>' + tagHtml(r) + '</div>' +
+          '<div class="l2">' + prevTxt(r) + (r.prev != null ? '원' : '') + (r.garak != null ? ' · ' + sk() + ' ' + won(r.garak) + '원' : '') + (r.qty ? ' · 물량 ' + esc(r.qty) : '') + '</div></div>';
       }).join('') + '</div>';
     }).join('');
     $('board').classList.toggle('noga', shown.rows.every(function (r) { return r.garak == null; }));
@@ -235,6 +244,8 @@
   function show(s, why) {
     shown = s;
     if (!s.sample) lastReal = s;
+    $('all-t').textContent = mk() + ' 전체 시세';
+    $('subNote').textContent = sk() === '오정' ? '오정은 같은 규격 대전 값' : '가락은 같은 규격 서울 값';
     $('when').textContent = s.sample ? '예시' : '';   // 12/14: 날짜는 제목 아래 줄에만 (두 번 나오지 않게). 예시일 때만 머리에 '예시'
     var at = [];
     if (s.garakAsOf) at.push('가락 ' + s.garakAsOf);   // 12/16: 가락 먼저 (시세 화면 탭·카드와 같은 순서)
@@ -256,8 +267,8 @@
     band(!!s.sample, s.sample ? why || '' : '');
     // 못 가져온 품목 (12/13 통합: D1 A1-6 · D2 A2-2 · D3 A3-2 · D4 A4-3)
     var oj = s.failedOj || [], ga = s.failedGa || [], parts = [];
-    if (oj.length) parts.push('오정 ' + oj.join('·'));
-    if (ga.length) parts.push('가락 ' + ga.join('·'));
+    if (oj.length) parts.push(MK + ' ' + oj.join('·'));
+    if (ga.length && MAIN !== 'garak') parts.push('가락 ' + ga.join('·'));
     $('miss').hidden = !parts.length;
     $('missText').textContent = parts.length ? parts.join(', ') + ' 값은 이번에 aT에서 못 가져왔어요. 기록이 없는 게 아니에요.' : '';
     drawRows();
@@ -319,7 +330,7 @@
     return navigator.onLine === false ? '인터넷 연결이 안 돼요.' : '인터넷이나 시세 서버 연결이 안 돼요.';
   }
   function get(date) { return fetchJson('api/live' + (date ? '?date=' + date : '')); }
-  function hasRows(d) { return d && d.ok && d.markets.ojeong.items.some(function (it) { return it.rows.length; }); }
+  function hasRows(d) { return d && d.ok && d.markets[MAIN].items.some(function (it) { return it.rows.length; }); }
   function load() {
     if (inArtifact) { useSample('미리 보기 화면이라 예시를 보여 드려요.'); return; }
     if (loading) return;
@@ -333,22 +344,22 @@
     get(null).then(function step(d) {
       if (!d.ok) { var e = new Error(d.why || '가져오지 못함'); e.server = true; throw e; }
       if (!today) { today = d.date; todayGarak = d.markets.garak.items.some(function (it) { return it.rows.length; }); }
-      var foj = failedOf(d.markets.ojeong), fga = failedOf(d.markets.garak);
+      var foj = failedOf(d.markets[MAIN]), fga = failedOf(d.markets.garak);
       if (hasRows(d)) {
         var m = d.markets;
         failed = false; loadedAt = Date.now();
         text = null; textFor = null; textWhy = ''; table = null;   // 다시 가져왔으면 글도 늘 새로 (2차 E2 B2-2: 자정·일요일을 넘겨 지난 장날 값을 다시 받아도)
         var sun = new Date(today + 'T00:00:00Z').getUTCDay() === 0;
-        show({ date: d.date, label: label(d.date), rows: rowsOf(d), ojeongAsOf: hm(m.ojeong.asOf), garakAsOf: hm(m.garak.asOf), prevDate: m.ojeong.prevDate,
+        show({ date: d.date, label: label(d.date), rows: rowsOf(d), ojeongAsOf: hm(m.ojeong.asOf), garakAsOf: hm(m.garak.asOf), prevDate: m[MAIN].prevDate,
           failedOj: d.date === today ? foj : [], failedGa: d.date === today ? fga : [] },
-          d.date === today ? '' : (sun ? '일요일이라 오정 기록이 없어요' : '오늘(' + label(today) + ') 오정 기록이 아직 없어요'));
+          d.date === today ? '' : (sun && MAIN === 'ojeong' ? '일요일이라 ' + MK + ' 기록이 없어요' : '오늘(' + label(today) + ') ' + MK + ' 기록이 아직 없어요'));
         return;
       }
       // 오늘 오정 품목을 aT에서 못 가져온 것이면 지난 날로 거슬러 가지 않는다 (D3 A3-3)
       if (d.date === today && foj.length) { var e2 = new Error('LIMIT ' + foj.join(',')); e2.server = true; throw e2; }
       var back = Math.round((Date.parse(today) - Date.parse(d.date)) / 864e5) + 1;
-      if (back > BACK_DAYS) { failed = false; loadedAt = Date.now(); band(false); state('최근 ' + (BACK_DAYS + 1) + '일 동안 오정 경매 기록이 없어요. 쉬는 날이거나 아직 aT에 안 올라왔어요.', false, true); $('asof').textContent = label(today) + ' · 기록 없음'; $('when').textContent = label(today); return; }
-      if (back === 1 && !refreshing) state('오늘(' + label(today) + ') 오정 기록이 아직 없어 지난 장날 기록을 찾는 중이에요…');
+      if (back > BACK_DAYS) { failed = false; loadedAt = Date.now(); band(false); state('최근 ' + (BACK_DAYS + 1) + '일 동안 ' + MK + ' 경매 기록이 없어요. 쉬는 날이거나 아직 aT에 안 올라왔어요.', false, true); $('asof').textContent = label(today) + ' · 기록 없음'; $('when').textContent = label(today); return; }
+      if (back === 1 && !refreshing) state('오늘(' + label(today) + ') ' + MK + ' 기록이 아직 없어 지난 장날 기록을 찾는 중이에요…');
       return get(addDays(today, -back)).then(step);
     }).catch(function (e) {
       if (lastReal && loadedAt) { today = today || prevToday; keepOld(whyOf(e)); }
@@ -584,6 +595,14 @@
     if (!r) return { empty: true, key: res.key, item: res.name, why: res.failed ? '잠시 못 가져왔어요' : '오늘 오정 기록 없음' };
     var o = { key: res.key, item: r.name, unit: r.unit, price: r.price, prev: r.prev, kind: r.kind, pct: r.pct == null ? null : Math.abs(roundEven(r.pct)), wild: r.wild,
       pastLabel: res.date && res.today && res.date !== res.today ? window.MyItems.label(res.date) : '' };
+    if (MAIN === 'garak' && shown && !shown.sample && shown.date === res.date) {
+      var same = null, first = null;
+      shown.rows.forEach(function (x) { if (x.item === o.item) { if (!first) first = x; if (x.unit === o.unit) same = x; } });
+      var g = same || first;
+      if (g) return { key: res.key, item: g.item, unit: g.unit, price: g.price, prev: g.prev, kind: g.kind, pct: g.pct, wild: g.wild, prevOther: g.prevOther, qty: g.qty,
+        garak: same ? o.price : g.garak, pastLabel: o.pastLabel };
+      return o;
+    }
     if (shown && !shown.sample && shown.date === res.date) shown.rows.forEach(function (x) { if (x.item === o.item && x.unit === o.unit) { o.garak = x.garak; o.qty = x.qty; } });
     return o;
   }
