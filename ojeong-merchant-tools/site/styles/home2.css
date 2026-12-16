@@ -32,6 +32,11 @@ html.t-light body{background:#F2F4F6;color:var(--ink)}
 .t-hico svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .t-hico .when{font-size:13px;font-weight:700;color:var(--amber)}
 .t-hico .when:empty{display:none}
+/* 12/16 시작 화면 다시보기: 연한 주황 알약 (주황 꽉 찬 버튼은 시세 카드 하나에만) */
+.t-hico .t-replay{width:auto;height:34px;display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 9px;margin:0 4px 0 6px;border-radius:999px;background:var(--t-a-soft);color:var(--t-a);font:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;transition:background-color .2s var(--t-ease)}
+.t-hico .t-replay svg{width:15px;height:15px;fill:currentColor;stroke:none}
+.t-hico .t-replay:hover{background:#FFE4CF}
+.t-hico .t-replay:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .t-status{display:flex;align-items:center;gap:7px;margin:0 auto;padding:0 20px 8px;max-width:600px;font-size:13px;line-height:1.4;color:var(--t-ink3)}
 .t-status i{flex:none;width:7px;height:7px;border-radius:50%;background:#1F9D55;box-shadow:0 0 0 3px rgba(31,157,85,.16)}
 .t-status .asof.warn{color:var(--amber);font-weight:700}

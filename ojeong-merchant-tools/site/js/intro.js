@@ -8,6 +8,7 @@
 //   주소 끝 ?intro 는 늘 띄움 (발표용). 움직임 줄이기 설정이면 장면은 그대로, 나타났다 사라지기만.
 //   화면이 안 보이는 동안(뒤쪽 탭)은 멈춰 두었다가 보이면 이어서 흐른다.
 // 홈 시세는 뒤에서 그대로 불러 두어, '시작하기'를 누르면 바로 보인다.
+// 12/16: 홈 오른쪽 위 '영상 다시보기'(#introReplay)를 누르면 언제든 1장면부터 다시 띄운다. 닫으면 초점은 그 버튼으로.
 (function () {
   var KEY = 'ojeong.introSeen', q = new URLSearchParams(location.search), force = q.has('intro');
   var seen = false;
@@ -15,9 +16,9 @@
   var inArtifact = /claude|anthropic|usercontent/.test(location.hostname);
   var internal = false;   // 다른 화면에서 '홈'을 눌러 온 것 (같은 사이트에서 넘어옴)
   try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { internal = false; }
-  if (!force && (seen || internal || location.hash || inArtifact)) return;
+  var auto = force || !(seen || internal || location.hash || inArtifact);   // 저절로 띄울지 (안 띄워도 다시보기 버튼은 씀)
   var html = document.documentElement;
-  html.classList.add('intro-on');
+  if (auto) html.classList.add('intro-on');
 
   // 장면 시작 시각(초). 진행 막대도 이 값으로 채움
   var IN = [0, 3.8, 7.8, 11.4, 15.2, 18.6, 22.4, 26.0, 29.6], LAST = 2.4;
@@ -116,7 +117,7 @@
     '<p class="oi-hint" style="--d:.9s">언제든 눌러 바로 시작할 수 있어요</p>' +
     '</div></div>';
 
-  function build() {
+  function build(back) {
     var box = document.createElement('div'); box.innerHTML = MARKUP;
     var root = box.firstElementChild; document.body.insertBefore(root, document.body.firstChild);
     // 한 글자씩 (장면 8 제목, 장면 9 이름). em 안 글자도 나눔
@@ -174,13 +175,19 @@
     function hold() { root.classList.toggle('oi-hold', document.visibilityState === 'hidden'); }
     hold(); document.addEventListener('visibilitychange', hold);
     var done = false;
+    function esc(e) { if (e.key === 'Escape') enter(); }
     function enter() {
       if (done) return; done = true;
+      document.removeEventListener('visibilitychange', hold); document.removeEventListener('keydown', esc);
       root.classList.add('oi-leave');
-      setTimeout(function () { root.remove(); html.classList.remove('intro-on'); var h = document.querySelector('.brand'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 600);
+      setTimeout(function () {
+        root.remove(); html.classList.remove('intro-on');
+        var h = back || document.querySelector('.brand');
+        if (h) { if (!back) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      }, 600);
     }
     root.querySelector('#introGo').addEventListener('click', enter);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') enter(); });
+    document.addEventListener('keydown', esc);
     root.querySelector('#introGo').focus({ preventScroll: true });   // 시작하기는 처음부터 아래에 고정, 처음 초점도 여기
     // 확인용: ?intro&introT=밀리초 로 그 순간에 멈춤 (녹화 도구는 window.seek 로 넘김)
     if (q.has('introT')) document.fonts.ready.then(function () {
@@ -188,5 +195,13 @@
       window.seek(Number(q.get('introT'))); window.READY = true;
     });
   }
-  if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+  function replay(e) {
+    if (document.getElementById('intro')) return;   // 이미 떠 있거나 닫히는 중
+    html.classList.add('intro-on'); build(e && e.currentTarget);
+  }
+  function ready() {
+    var b = document.getElementById('introReplay'); if (b) b.addEventListener('click', replay);
+    if (auto) build();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

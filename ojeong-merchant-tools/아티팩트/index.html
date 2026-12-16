@@ -13,11 +13,11 @@
 <meta name="theme-color" content="#F2F4F6">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles/site.css?v=22">
-<link rel="stylesheet" href="styles/home2.css?v=2">
+<link rel="stylesheet" href="styles/home2.css?v=3">
 <!-- 12/16 시작 화면 v2(9장면 약 31초): 새로 열 때만 홈 위에 뜨는 기능 소개 (js/intro.js). 먼저 읽어 홈이 번쩍 보이지 않게 head 안에 둠 -->
 <link rel="preload" href="fonts/paperlogy-8.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/intro.css?v=5">
-<script src="js/intro.js?v=5"></script>
+<script src="js/intro.js?v=6"></script>
 </head>
 <body class="pg-index">
 
@@ -27,6 +27,8 @@
   <header class="t-head">
     <div class="t-hrow"><div class="brand">오늘 <b>오정</b></div>
       <div class="t-hico"><span class="when" id="when"></span>
+        <!-- 12/16: 처음 열 때 뜨는 시작 화면(기능 소개)을 다시 보는 버튼. js/intro.js -->
+        <button type="button" class="t-replay" id="introReplay" aria-label="소개 영상 다시보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6c0 .6.6.9 1.1.6l9-5.8c.5-.3.5-.9 0-1.2l-9-5.8c-.5-.3-1.1 0-1.1.6z"/></svg><span>영상 다시보기</span></button>
         <a href="https://ojeong-merchant-tools.vercel.app/alert.html" target="_blank" rel="noopener" aria-label="시세 알림 · 내 품목"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></a>
         <button type="button" class="t-menu" aria-label="메뉴 더보기" aria-haspopup="dialog" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>
     <p class="t-status"><i aria-hidden="true"></i><span class="asof" id="asof">aT 경매 기록을 가져오는 중…</span></p>
