@@ -34,7 +34,7 @@
     for (var i = 0; i < all.length; i++) if (all[i].id === ref) { x = all[i]; break; }
     if (!x) return { name: ref, line: '' };
     if (ref[0] === 'P') return { name: x.name, line: '산 ' + q(x.boughtQty) + ' · 판 ' + q(x.soldQty) + ' · 남은 ' + q(x.remainQty) + ' · 판 금액 ' + won(x.soldAmt) + ' · 원가 ' + won(x.soldCost) + ' · 판매 − 원가 ' + signWon(x.margin), neg: x.margin < 0 };
-    if (ref[0] === 'C') return { name: x.name, line: '판 금액 ' + won(x.soldAmt) + ' · 원가 ' + won(x.cost) + ' · 남은 돈 ' + signWon(x.margin) + (x.matchedAmt ? ' (' + x.rate + '%)' : '') + (x.unmatchedAmt ? ' · 품종 글자가 달라 원가를 못 맞춘 ' + won(x.unmatchedAmt) + ' 빼고 셈' : ''), neg: x.margin < 0 };
+    if (ref[0] === 'C') return { name: x.name, line: '판 금액 ' + won(x.soldAmt) + ' · 원가 ' + won(x.cost) + ' · 이익 ' + signWon(x.margin) + (x.matchedAmt ? ' (' + x.rate + '%)' : '') + (x.unmatchedAmt ? ' · 품종 글자가 달라 원가를 못 맞춘 ' + won(x.unmatchedAmt) + ' 빼고 셈' : ''), neg: x.margin < 0 };
     return { name: x.what, line: x.text };
   }
 

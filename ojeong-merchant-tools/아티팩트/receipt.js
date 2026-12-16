@@ -17,7 +17,11 @@
 
   var fmt = function (n) { return Math.round(n).toLocaleString('ko-KR'); };
   var won = function (n) { return fmt(n) + '원'; };
-  function num(s) { var t = String(s == null ? '' : s).replace(/[^0-9]/g, ''); return t ? Number(t) : 0; }
+  // 12/16 QA: 정산 단가 칸과 같은 읽기('2만2천' → 22000). 못 읽으면 예전처럼 숫자만 모은다
+  function num(s) {
+    if (window.Settle && Settle.parseNum) { var v = Settle.parseNum(s); if (isFinite(v) && v >= 0) return Math.round(v); }
+    var t = String(s == null ? '' : s).replace(/[^0-9]/g, ''); return t ? Number(t) : 0;
+  }
   function h(tag, attrs) {
     var el = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {

@@ -114,7 +114,7 @@
     if (r.empty) return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><div class="t-rb" style="cursor:default">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
       '<span class="t-rn"><small>' + esc(r.item) + '</small><b style="font-size:16px;color:var(--ink-2)">' + esc(r.why) + '</b></span></div></div>';
     var id = 'tx' + (++rowSeq), past = r.pastLabel ? ' · ' + r.pastLabel : '';
-    return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><button type="button" class="t-rb" aria-expanded="false" aria-controls="' + id + '">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
+    return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><button type="button" class="t-rb" aria-expanded="false" aria-controls="' + id + '" data-k="' + esc(r.item + '|' + r.unit) + '">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
       '<span class="t-rn"><small>' + esc(r.item) + ' · ' + esc(String(r.unit).replace(/\s*상자$/, '')) + past + '</small><b class="num">' + W(r.price) + '</b></span>' + spark(r) +
       '<span class="t-rc">' + tagHtml(r) + '<small>' + subTxt(r) + '</small></span></button>' +
       '<div class="t-rx" id="' + id + '"><div>' + detail(r) + '</div></div></div>';
@@ -135,7 +135,12 @@
     if (tab === 'mine' && !mine) { box.innerHTML = '<div class="t-empty">내 품목을 고르면 여기에 먼저 보여요.<br><a href="alert.html">내 품목 고르기</a></div>'; return; }
     if (!L || (tab === 'mine' && mine.loading)) { box.innerHTML = skel(3); return; }
     if (!L.length) { box.innerHTML = '<p class="t-empty">' + (tab === 'up' ? '오늘 전날보다 오른 품목이 없어요.' : '오늘 전날보다 내린 품목이 없어요.') + '</p>'; return; }
+    // 12/16 QA: 3분 새로 받기에도 펼쳐 둔 줄은 펼친 채로
+    var openK = Array.prototype.map.call(box.querySelectorAll('.t-rb[aria-expanded="true"]'), function (b) { return b.getAttribute('data-k'); });
     box.innerHTML = L.map(function (r, i) { return topRow(r, i, anim && !reduce); }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.t-rb[data-k]'), function (b) {
+      if (openK.indexOf(b.getAttribute('data-k')) >= 0) { b.setAttribute('aria-expanded', 'true'); b.parentNode.classList.add('open'); }
+    });
   }
   $('top').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.t-rb[aria-expanded]');
@@ -198,8 +203,9 @@
     }).join('');
     $('board').classList.toggle('noga', shown.rows.every(function (r) { return r.garak == null; }));
     var more = $('moreRows');
+    var keepOpen = refreshing && !$('board').classList.contains('cut');   // 12/16 QA: 3분 새로 받기가 '모두 보기'를 접지 않게
     more.hidden = order.length <= CUT;
-    setMore(false, order.length);
+    setMore(keepOpen && !more.hidden, order.length);
   }
   function setMore(open, n) {
     $('board').classList.toggle('cut', !open);
@@ -207,7 +213,7 @@
     $('moreRows').setAttribute('aria-expanded', open);
   }
   $('moreRows').addEventListener('click', function () { setMore($('board').classList.contains('cut')); });
-  var drawnOnce = false;
+  var drawnOnce = false, refreshing = false;
   function drawRows() {
     if (mineRaw) mineFromRaw();   // 오정 전체 표가 새로 오면 내 품목 줄의 가락 값·물량도 다시 맞춘다
     if (!tab) setTab(mine ? 'mine' : 'up', !drawnOnce); else drawTop(!drawnOnce);
@@ -319,6 +325,7 @@
     if (loading) return;
     loading = true;
     var prevToday = today;
+    refreshing = !!(lastReal && loadedAt);
     today = null;
     if (failed) $('bandWhy').textContent = '다시 가져오는 중이에요…';
     // 2차 E4(B4-6): 처음 열 때 15초 넘게 걸리면 아직 기다리는 중이라고 바꿔 적는다
@@ -341,12 +348,12 @@
       if (d.date === today && foj.length) { var e2 = new Error('LIMIT ' + foj.join(',')); e2.server = true; throw e2; }
       var back = Math.round((Date.parse(today) - Date.parse(d.date)) / 864e5) + 1;
       if (back > BACK_DAYS) { failed = false; loadedAt = Date.now(); band(false); state('최근 ' + (BACK_DAYS + 1) + '일 동안 오정 경매 기록이 없어요. 쉬는 날이거나 아직 aT에 안 올라왔어요.', false, true); $('asof').textContent = label(today) + ' · 기록 없음'; $('when').textContent = label(today); return; }
-      if (back === 1) state('오늘(' + label(today) + ') 오정 기록이 아직 없어 지난 장날 기록을 찾는 중이에요…');
+      if (back === 1 && !refreshing) state('오늘(' + label(today) + ') 오정 기록이 아직 없어 지난 장날 기록을 찾는 중이에요…');
       return get(addDays(today, -back)).then(step);
     }).catch(function (e) {
       if (lastReal && loadedAt) { today = today || prevToday; keepOld(whyOf(e)); }
       else useSample(whyOf(e));
-    }).then(function () { loading = false; });
+    }).then(function () { loading = false; refreshing = false; });
   }
   $('again').addEventListener('click', function () { load(); });
   $('missAgain').addEventListener('click', function () { load(); });

@@ -142,7 +142,7 @@
     }
     var item = (s.item || '').trim(), title = item || '새로 들어왔어요';
     var day = s.day || '';
-    var origin = (s.origin || '').trim().replace(/산$/, '');
+    var origin = (s.origin || '').trim().replace(/^(.{2,})산$/, '$1');   // 12/16 QA: '나주산'→'나주', '논산'·'부산'은 그대로
     var market = '오정농수산물도매시장';
     var shopName = (store.name || '').trim(), room = (store.room || '').trim();
 

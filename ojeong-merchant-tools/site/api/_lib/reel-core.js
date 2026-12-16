@@ -97,7 +97,7 @@ export function cleanScript(raw, n) {
     const c = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v))) : 0.5);
     return f ? { x: c(f.x), y: c(f.y) } : { x: 0.5, y: 0.5 };
   });
-  const origin = keep(raw.origin, 12).replace(/산$/, '');
+  const origin = keep(raw.origin, 12).replace(/^(.{2,})산$/, '$1');   // 12/16 QA: 논산·부산은 그대로
   const out = {
     readable: raw.readable === true,
     problem: raw.readable === true ? '' : plainText(raw.problem, 80) || '사진에서 농산물을 찾지 못했어요. 다시 찍어 주세요',

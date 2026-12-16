@@ -369,7 +369,7 @@
     var s = script(), st = store();
     if (ai && ai.caption && factsNow() === aiFacts) return ai.caption;
     var lines = [];
-    var what = [s.origin ? s.origin.replace(/산$/, '') : '', s.item || '물건'].filter(Boolean).join(' ');
+    var what = [s.origin ? s.origin.replace(/^(.{2,})산$/, '$1') : '', s.item || '물건'].filter(Boolean).join(' ');
     var last = what.charCodeAt(what.length - 1), batchim = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28;
     lines.push([s.day ? s.day : '새로', s.auction ? '경매에서 골라 온' : '들어온', what].join(' ') + (batchim ? '이에요.' : '예요.'));
     if (s.looks) lines.push(s.looks);

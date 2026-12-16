@@ -122,7 +122,7 @@
   }
   $('times').addEventListener('click', function (e) {
     var b = e.target.closest('[data-time]'); if (!b) return;
-    cfg.time = b.getAttribute('data-time'); drawTime(); store('받을 시간을 골라 두었어요: ' + M.timeOf(cfg.time).label + '. 그 시간에 저절로 보내 주는 건 아직 준비 중이에요.');   // 12/16 점검: 실제로 가지 않으니 '받기로 저장'이라 하지 않음 stale();
+    cfg.time = b.getAttribute('data-time'); drawTime(); store('받을 시간을 골라 두었어요: ' + M.timeOf(cfg.time).label + '. 그 시간에 저절로 보내 주는 건 아직 준비 중이에요.'); stale();   // 12/16 점검: 실제로 가지 않으니 '받기로 저장'이라 하지 않음 (QA: stale()이 주석에 들어갔던 것 꺼냄)
   });
   $('times').addEventListener('keydown', function (e) {
     if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].indexOf(e.key) < 0) return;

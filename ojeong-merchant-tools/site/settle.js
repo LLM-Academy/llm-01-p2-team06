@@ -382,7 +382,7 @@
       box.appendChild(h('div', { class: 'cust' }, h('div', { class: 'top2' }, h('b', null, c.name + ' · ' + won(c.total)), btn),
         cb ? h('p', { class: 'note red' }, '숫자로 못 읽은 줄 ' + cb + '개가 이 영수증에서 빠졌어요.') : null, h('pre', null, text)));
     });
-    if (r.customers.length) box.appendChild(h('p', { class: 'hint' }, '복사한 뒤 카톡에서 그 거래처에 직접 붙여 보내세요. 이 화면은 아무것도 보내지 않아요.'));
+    if (r.customers.length) box.appendChild(h('p', { class: 'hint' }, '복사한 뒤 카톡에서 그 거래처에 직접 붙여 보내세요. 거래처에게 저절로 보내지는 않아요.'));
     exportSection(box);
   }
 
@@ -391,11 +391,11 @@
     var rest = r.groups.filter(function (g) { return Math.abs(g.remainQty) > 1e-9; })
       .sort(function (a, b) { return b.remainQty - a.remainQty; });
     var done = r.groups.filter(function (g) { return Math.abs(g.remainQty) <= 1e-9; });
-    box.appendChild(h('h3', null, '품종별 남은 상자 (산 · 판 · 남음)'));
+    box.appendChild(h('h3', null, '품종별 남은 상자 (산 · 판 · 남은)'));
     var nm = function (g) { return g.variety + (g.spec ? ' ' + g.spec : ''); };
     if (rest.length) box.appendChild(h('ul', { class: 'left' }, rest.map(function (g) {
-      var tail = g.remainQty > 0 ? h('b', null, '남음 ' + S.fmtQty(g.remainQty)) : h('b', { class: 'neg' }, '산 것보다 ' + S.fmtQty(-g.remainQty) + ' 더 팖');
-      return h('li', null, h('span', null, nm(g)), h('span', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(g.soldQty) + ' · '), tail,
+      var tail = g.remainQty > 0 ? h('b', null, '남은 ' + S.fmtQty(g.remainQty)) : h('b', { class: 'neg' }, '산 것보다 ' + S.fmtQty(-g.remainQty) + ' 더 팖');
+      return h('li', null, h('span', null, nm(g)), h('span', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(g.soldQty + (g.pendQty || 0)) + (g.pendQty ? '(단가 미정 ' + S.fmtQty(g.pendQty) + ')' : '') + ' · '), tail,
         g.remainQty > 0 ? h('span', { class: 'qn' }, ' (원가 ' + won(g.remainQty * g.avgCost) + ')') : null);
     })));
     if (done.length) box.appendChild(h('p', { class: 'ok', style: 'margin-top:8px;font-size:14.5px' }, '✓ 다 팔린 것 ' + done.length + '가지: ' + done.map(nm).join(', ')));
@@ -496,7 +496,7 @@
         function (e) { btn.textContent = t; say(e.message); alert(e.message); });
     } } }, '오늘 정산 엑셀로 받기');
     box.appendChild(h('h3', null, '오늘 정산 저장'));
-    box.appendChild(h('p', { class: 'hint' }, '이 화면은 아무것도 저장하지 않아서 닫으면 결과가 사라져요. 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
+    box.appendChild(h('p', { class: 'hint' }, '날짜별 순이익 숫자만 이 휴대폰에 남고, 나머지 결과는 닫으면 사라져요. 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
     box.appendChild(h('div', { class: 'btns' }, btn));
   }
   function exportXlsx(X) {
@@ -541,7 +541,7 @@
   function loadSample() {
     $('buyText').value = SAMPLE_BUY; state.buyMap = null; readBuy();
     state.sales = SAMPLE_SALES.map(function (x) { return { customer: x[0], key: S.keyOf(x[1], x[2]), variety: x[1], spec: x[2], qty: x[3], price: x[4] }; });
-    $('other').value = '150,000'; $('day').value = '2026-12-09';
+    $('other').value = '150,000'; $('day').value = '2026-12-09'; $('day').dataset.ex = '1';   // 12/16 최종 QA: 예시 날짜 표시 → 순이익 기록에 안 남김
     $('moreBox').open = true;   // 12/14: 접어 둔 기타 비용 칸도 예시 값이 보이게
     renderSales(); compute();
   }
@@ -559,7 +559,7 @@
   $('buyText').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { state.buyMap = null; readBuy(); renderSales(); compute(); }, 250); });
   $('saleText').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { state.saleMap = null; readSalePaste(); compute(); }, 250); });
   $('other').addEventListener('input', compute);
-  $('day').addEventListener('input', compute);
+  $('day').addEventListener('input', function () { delete $('day').dataset.ex; compute(); });
   $('addSale').addEventListener('click', function () {
     var last = state.sales[state.sales.length - 1];
     var s = newSale(); if (last) s.customer = last.customer;   // 같은 거래처를 이어 적기 쉽게
@@ -633,7 +633,7 @@
       hideUndo(); if (FU) FU.clear(); if (AI) AI.clear(); if (R) R.clear();
       $('buyText').value = ''; $('saleText').value = ''; $('other').value = '';
       state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null, sise: null };
-      var d = new Date(); $('day').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var d = new Date(); $('day').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); delete $('day').dataset.ex;
       dirty = false;
       readBuy(); readSalePaste(); renderSales(); compute();
     },

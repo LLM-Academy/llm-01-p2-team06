@@ -18,7 +18,7 @@ const ok = (name) => { n++; console.log('통과', name); };
 const D = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };   // 시트가 주는 날짜
 
 // ── 날짜 탭 12.12 (머리줄 칸 이름은 사본 그대로, 칸 위치도 같게) ──
-const HEAD = ['', '출하자', '원산지', '품종', '규격/등급.과수', '수량', '단가(원)', '', '', '', '관저', '관저 추가', '도마', '송촌', '먹도', '아빠', '293번(정완)', '대청188번'];
+const HEAD = ['', '출하자', '원산지', '품종', '규격/등급.과수', '수량', '단가(원)', '', '', '', '관저', '관저 추가', '도마', '송촌', '먹도', '기타칸', '293번', '대청188번'];
 const lot = (sh, v, sp, q, c, out) => { const r = ['12.11', sh, '가게안', v, sp, q, c, '', '', '']; for (let i = 10; i < 18; i++) r.push(out[i] || ''); return r; };
 const daily = [HEAD,
   lot('갑', '허니파인', '7수', 30, 10000, { 10: 10, 13: 20 }),
@@ -28,7 +28,10 @@ const daily = [HEAD,
   lot('무', '바나나', '15P', 118, 10000, { 10: 30, 12: 25, 13: 53, 17: 10 }),
   ['', '', '', '', '', '', '', '', 0, ''],
 ];
-const settings = { map: S.DEFAULT_MAP.map((r) => [r[0], r[1]]), countItems: S.DEFAULT_COUNT_ITEMS };
+// 시험용 짝 (12/16: 공개 스크립트의 DEFAULT_MAP 은 본보기로 바꿨으므로 시험이 따로 가짐)
+const MAP = [['관저', '자명문'], ['관저추가', '자명문'], ['도마', '백구'], ['송촌', '정직한(송촌점)'], ['송촌추가', '정직한(송촌점)'], ['먹도', '먹거리도마'],
+  ['대청188번', '대청188번'], ['대청188', '대청188번'], ['대청137번', '대청137번'], ['구룡', '구룡상회'], ['기타칸', ''], ['293번', ''], ['먹도로스', '']];
+const settings = { map: MAP, countItems: S.DEFAULT_COUNT_ITEMS };
 
 { // 날짜 · 탭 이름
   assert.equal(S.dateFromTabName('12.12', new Date(2026, 11, 15)), '2026-12-12');
@@ -52,7 +55,7 @@ const g = S.groupForCustomers(parsed, settings);
   deq(g.tabs['정직한(송촌점)'].map((x) => x.qty), [20, 30, 62, 450, 53]);
   deq(g.tabs['먹거리도마'].map((x) => x.qty), [7, 18]);
   deq(g.tabs['대청188번'].map((x) => x.qty), [10]);
-  deq(JSON.parse(JSON.stringify(g.skipped)), { '아빠': 3 });
+  deq(JSON.parse(JSON.stringify(g.skipped)), { '기타칸': 3 });
   ok('거래처 칸 → 탭으로 모으기 (관저+관저추가 합침, 아보카도 상자→개, 모르는 칸은 건너뜀)');
 }
 

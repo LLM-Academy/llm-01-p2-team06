@@ -89,7 +89,7 @@
     var html = '';
     rows.forEach(function (r, i) {
       var q = QTY.map(function (v) {
-        return '<label><input type="radio" name="q' + i + '" value="' + v + '"' + (r.qty === v ? ' checked' : '') + ' data-i="' + i + '" data-k="qty">' + (v || '말 안 함') + '</label>';
+        return '<label><input type="radio" name="q' + i + '" value="' + v + '"' + (r.qty === v ? ' checked' : '') + ' data-i="' + i + '" data-k="qty">' + (v || '물량 안 적기') + '</label>';
       }).join('');
       html += '<div class="rowc"><span class="rno">물건 ' + (i + 1) + '</span>' +
         (rows.length > 1 ? '<button type="button" class="del" data-del="' + i + '" aria-label="물건 ' + (i + 1) + ' 지우기">✕</button>' : '') +

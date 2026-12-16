@@ -127,7 +127,7 @@
     if (!c || !c.items.length) { box.hidden = true; return []; }
     box.hidden = false;
     var list = box.querySelector('.mrows'), when = box.querySelector('.mwhen');
-    if (when) when.textContent = '알림 ' + timeOf(c.time).short + ' · 오정 새벽 경매 평균';
+    if (when) when.textContent = '고른 시간 ' + timeOf(c.time).short + ' · 오정 새벽 경매 평균';
     list.innerHTML = c.items.map(function (k) {
       var x = byKey(k);
       return '<div class="mrow wait"><span class="mn"><b>' + esc(x ? x[1] : k) + '</b><small>가져오는 중…</small></span></div>';

@@ -6,13 +6,13 @@
 html.t-light{
   --night:#F2F4F6; --bg:#F2F4F6; --surface:#fff; --field:#F2F4F6;
   --lilac:#E5E8EB; --lilac-2:#F2F4F6;
-  --amber:#C2410C; --plum:#EE6A12; --plum-2:#D95D0B; --on-plum:#fff;
+  --amber:#C2410C; --plum:#C84F0A; --plum-2:#B4470A; --on-plum:#fff;
   --ink:#191F28; --ink-2:#4E5968; --on-dark:#191F28; --on-dark-2:#4E5968;
   --accent:#C2410C; --lime:#EE6A12; --focus:#EE6A12;
   --line:#E5E8EB; --line-strong:#8B95A1;
   --warn-bg:#FFF4E8; --warn-line:#F5B57A; --warn-ink:#9A3412; --bad-bg:#FDECEE;
   --up:#E42939; --down:#2F6FDB; --up-dark:#E42939; --down-dark:#2F6FDB;
-  --t-ink3:#6B7684; --t-ink4:#B0B8C1; --t-a:#EE6A12; --t-a-soft:#FFF1E6;
+  --t-ink3:#6B7684; --t-ink4:#B0B8C1; --t-a:#C84F0A; --t-a-soft:#FFF1E6;
   --t-up-soft:#FDECEE; --t-down-soft:#EAF2FE;
   --t-ease:cubic-bezier(.16,1,.3,1);
   color-scheme:light; background:#F2F4F6;

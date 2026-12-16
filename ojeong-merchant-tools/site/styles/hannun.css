@@ -7,13 +7,13 @@
 html.t-light{
   --night:#F2F4F6; --bg:#F2F4F6; --surface:#fff; --field:#F2F4F6;
   --lilac:#E5E8EB; --lilac-2:#F2F4F6; --wash:transparent;
-  --amber:#C2410C; --plum:#EE6A12; --plum-2:#D95D0B; --on-plum:#fff;
+  --amber:#C2410C; --plum:#C84F0A; --plum-2:#B4470A; --on-plum:#fff;
   --ink:#191F28; --ink-2:#4E5968; --on-dark:#191F28; --on-dark-2:#4E5968;
   --accent:#C2410C; --lime:#EE6A12; --focus:#EE6A12;
   --line:#E5E8EB; --line-strong:#B0B8C1;
   --warn-bg:#FFF4E8; --warn-line:#F5B57A; --warn-ink:#9A3412; --bad-bg:#FDECEE; --good:#1F9D55;
   --up:#E42939; --down:#2F6FDB; --up-dark:#E42939; --down-dark:#2F6FDB;
-  --h-ink3:#6B7684; --h-ink4:#B0B8C1; --h-a:#EE6A12; --h-a-soft:#FFF1E6;
+  --h-ink3:#6B7684; --h-ink4:#B0B8C1; --h-a:#C84F0A; --h-a-soft:#FFF1E6;
   --h-up-soft:#FDECEE; --h-down-soft:#EAF2FE; --h-ok:#1F9D55; --h-ok-soft:#E8F5EC;
   --h-ease:cubic-bezier(.16,1,.3,1);
   --r-lg:20px;
@@ -310,3 +310,7 @@ html.t-light body{background:#F2F4F6;color:var(--ink)}
 
 /* 12/16 점검: 카톡 카드 단가 칸에서 못 읽은 값 안내 */
 .kc-perr:not(:empty){display:block;flex-basis:100%;margin-top:4px;font-size:var(--fs-sm);font-weight:700;color:var(--warn-ink)}
+
+/* 12/16 최종 QA: 숫자 표 첫 칸(품종 이름)이 남색 바탕에 검은 글씨라 안 보이던 것 (1.0:1 → 밝은 바탕) */
+.pg-settle .scroll td:first-child{background:var(--surface);color:var(--ink)}
+.pg-settle .scroll th:first-child,.pg-settle .scroll tfoot td:first-child{background:var(--lilac-2);color:var(--ink)}

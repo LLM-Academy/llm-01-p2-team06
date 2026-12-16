@@ -182,7 +182,7 @@
       })).join('\n');
       ui.setBuy(tsv);
       var d = buys.map(function (b) { return b.date; }).filter(Boolean)[0];
-      if (d) ui.setDay(d);
+      if (d) { if (example) $('day').dataset.ex = '1'; else delete $('day').dataset.ex; ui.setDay(d); }   // 12/16 최종 QA: 예시 날짜는 기록에 안 남김
     } else ui.setBuy('');
     ui.setKakao(sales.map(function (s) {
       var b = s.buy >= 0 ? buys[s.buy] : null;
@@ -259,6 +259,7 @@
   function hnDay() { var v = $('day') && $('day').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function hnSave(profit) {
     if (!isFinite(profit)) return;
+    if ($('day') && $('day').dataset.ex) return;   // 12/16 최종 QA: 예시 날짜(12/9)로 계산한 숫자는 남기지 않음 (예시 뒤 새로 쓰기·글 고치기 등)
     var o = hnLog(); o[hnDay()] = Math.round(profit);
     var keys = Object.keys(o).sort(); while (keys.length > 60) delete o[keys.shift()];
     try { localStorage.setItem(LOGK, JSON.stringify(o)); } catch (e) {}
@@ -357,7 +358,7 @@
           var txt = S.receipt(c, dl, ui.pendingFor ? ui.pendingFor(g.name) : []);
           var cb = h('button', { type: 'button', class: 'b2', on: { click: function () { copyText(txt, cb); } } }, '영수증 글 복사');
           card.appendChild(h('footer', null, h('div', null, h('span', null, '합계 '), h('b', { class: 'num' }, won(c.total)),
-            L && c.matchedAmt ? h('small', { class: c.margin < 0 ? 'neg' : null }, (c.margin < 0 ? ' · 손해 ' : ' · 남은 돈 ') + won(Math.abs(c.margin))) : null), cb));
+            L && c.matchedAmt ? h('small', { class: c.margin < 0 ? 'neg' : null }, (c.margin < 0 ? ' · 손해 ' : ' · 이익 ') + won(Math.abs(c.margin))) : null), cb));
         }
         grid.appendChild(card);
       });
@@ -369,14 +370,16 @@
       box.appendChild(h('h3', { class: 'kc-h' }, '품목별 · ' + r.groups.length + '가지'));
       var ig = h('div', { class: 'kc-grid items' });
       r.groups.forEach(function (g) {
-        var sold = Math.max(0, Math.min(1, g.boughtQty ? g.soldQty / g.boughtQty : 0));
-        var bar = h('div', { class: 'bar', role: 'img', 'aria-label': '산 ' + S.fmtQty(g.boughtQty) + ' 가운데 판 ' + S.fmtQty(g.soldQty) }, h('i', { style: 'width:' + Math.round(sold * 100) + '%' }));
+        // 12/16 최종 QA: 단가 미정으로 판 것도 '판'에 넣어 산 − 판 = 남은 이 맞게 ('산 20 · 판 16(단가 미정 10) · 남은 4')
+        var pend = g.pendQty || 0, soldAll = g.soldQty + pend;
+        var sold = Math.max(0, Math.min(1, g.boughtQty ? soldAll / g.boughtQty : 0));
+        var bar = h('div', { class: 'bar', role: 'img', 'aria-label': '산 ' + S.fmtQty(g.boughtQty) + ' 가운데 판 ' + S.fmtQty(soldAll) }, h('i', { style: 'width:' + Math.round(sold * 100) + '%' }));
         var tail = L.buyOnly ? h('p', { class: 'kc-be' }, '본전 단가 ', h('b', { class: 'num' }, won(g.avgCost * (1 + L.beRate))))
-          : h('p', { class: 'kc-m' + (g.margin < 0 ? ' neg' : '') }, g.margin < 0 ? '손해 ' : '남음 ', h('b', { class: 'num' }, (g.margin < 0 ? '− ' : '+ ') + won(Math.abs(g.margin))));
+          : h('p', { class: 'kc-m' + (g.margin < 0 ? ' neg' : '') }, g.margin < 0 ? '손해 ' : '이익 ', h('b', { class: 'num' }, (g.margin < 0 ? '− ' : '+ ') + won(Math.abs(g.margin))));
         ig.appendChild(h('article', { class: 'kc-item' }, (window.ItemPic ? ItemPic.node(g.variety + ' ' + (g.item || ''), 'pic big') : h('span', { class: 'pic big', 'aria-hidden': 'true' }, pic(g.variety + ' ' + (g.item || '')))),
           h('div', { class: 'body' }, h('b', null, g.variety), h('small', null, g.spec || ''),
             bar,
-            h('p', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(g.soldQty) + ' · ', g.remainQty < 0 ? h('b', { class: 'neg' }, S.fmtQty(-g.remainQty) + ' 더 팖') : h('b', null, '남은 ' + S.fmtQty(g.remainQty))),
+            h('p', { class: 'qn' }, '산 ' + S.fmtQty(g.boughtQty) + ' · 판 ' + S.fmtQty(soldAll) + (pend ? '(단가 미정 ' + S.fmtQty(pend) + ')' : '') + ' · ', g.remainQty < 0 ? h('b', { class: 'neg' }, S.fmtQty(-g.remainQty) + ' 더 팖') : h('b', null, '남은 ' + S.fmtQty(g.remainQty))),
             h('p', { class: 'qn' }, '평균 낙찰가 ' + won(g.avgCost)), tail)));
       });
       box.appendChild(ig);

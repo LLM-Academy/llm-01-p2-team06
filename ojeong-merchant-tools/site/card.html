@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/site.css?v=15">
 <link rel="stylesheet" href="styles/card-design.css?v=1">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
-<link rel="stylesheet" href="styles/hannun.css?v=10">
+<link rel="stylesheet" href="styles/hannun.css?v=11">
 </head>
 <body class="pg-card">
 <header class="top">
@@ -30,7 +30,7 @@
 <main class="wrap">
   <section class="card notice-editor" id="items" aria-labelledby="h2">
     <h2 id="h2"><span class="no" aria-hidden="true">1</span>입고 품목 입력</h2>
-    <div class="f"><span class="lab" id="dayLab">언제 들어온 물건인가요?</span>
+    <div class="f"><span class="lab" id="dayLab">언제 들어오는 물건인가요?</span>
       <div class="seg" role="radiogroup" aria-labelledby="dayLab">
         <label><input type="radio" name="day" value="0" checked>오늘</label>
         <label><input type="radio" name="day" value="1">내일</label>
@@ -43,14 +43,14 @@
     </div>
     <datalist id="names"></datalist>
     <details class="notice-store">
-      <summary>가게 정보 · 거래처에 한마디 <small>선택</small></summary>
+      <summary>가게 정보 · 안내문에 넣을 말 <small>선택</small></summary>
       <div class="f"><label for="sName">가게 이름</label><input id="sName" type="text" autocomplete="organization" placeholder="예: ○○청과"></div>
       <div class="two">
         <div class="f"><label for="sRoom">호수</label><input id="sRoom" type="text" placeholder="예: 00호"></div>
         <div class="f"><label for="sPhone">전화</label><input id="sPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
       </div>
       <div class="f"><label for="sNotes">가게 안내 <small>(실제로 하는 것만, / 로 나눔)</small></label><input id="sNotes" type="text" placeholder="예: 소량 구매 가능 / 배달 문의 환영"></div>
-      <div class="f"><label for="extra">거래처에 한마디</label><input id="extra" type="text" maxlength="40" placeholder="예: 오전 10시까지 주문 주시면 오늘 보내 드려요"></div>
+      <div class="f"><label for="extra">안내문 맨 아래에 넣을 말</label><input id="extra" type="text" maxlength="40" placeholder="예: 오전 10시까지 주문 주시면 오늘 보내 드려요"></div>
       <label class="chk"><input id="remember" type="checkbox" checked><span>이 휴대폰에 기억하기<small>가게 정보와 마지막 물건 목록이 이 휴대폰에만 남아요. 가게 정보는 홍보 영상과 같이 써요.</small></span></label>
     </details>
     <a class="b main notice-next" href="#preview">안내문 미리 보기 <span aria-hidden="true">↓</span></a>
@@ -79,7 +79,7 @@
   </section>
 </main>
 <script src="js/live-items.js?v=6"></script>
-<script src="js/card.js?v=9"></script>
+<script src="js/card.js?v=10"></script>
 <script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=3"></script>
 <script src="js/menubar.js?v=1"></script>

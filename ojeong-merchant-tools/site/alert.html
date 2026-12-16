@@ -10,21 +10,21 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles/site.css?v=19">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
-<link rel="stylesheet" href="styles/hannun.css?v=10">
+<link rel="stylesheet" href="styles/hannun.css?v=11">
 </head>
 <body class="pg-alert">
 <header class="top">
   <div class="wrap">
     <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a></div>
     <h1>시세 알림 맞추기</h1>
-    <p class="lead">내 품목과 받을 시간을 고르면, 시세가 <b>표 그림</b>으로 어떻게 오는지 바로 보여 드려요.</p>
+    <p class="lead">내 품목과 받을 시간을 고르면, 시세 <b>표 그림</b>을 바로 만들어 보여 드려요. 정한 시간에 저절로 보내기는 <b>아직 준비 중</b>이라, 지금은 만든 그림을 직접 올려요.</p>
   </div>
 </header>
 
 <main class="wrap">
   <!-- 12/15 한눈: 알림이 오면 이렇게 보여요 (문장 미리 보기). js/alert.js hnBubble -->
   <section class="hn-noti" id="hnBub" aria-label="알림 미리 보기">
-    <p class="hn-notih">이렇게 와요 · 미리 보기</p>
+    <p class="hn-notih">알림 모양 미리 보기 (보내기는 준비 중)</p>
     <div class="hn-bub"><span class="hn-app" aria-hidden="true">오정</span><div><b id="hnBubT">오늘 오정</b><p id="hnBubL"></p></div></div>
     <p class="hn-notic" id="hnBubCap"></p>
   </section>
@@ -46,7 +46,7 @@
   </section>
 
   <section class="step" aria-labelledby="s3-t">
-    <h2 id="s3-t"><span class="no" aria-hidden="true">3</span>이렇게 와요</h2>
+    <h2 id="s3-t"><span class="no" aria-hidden="true">3</span>표 그림 만들기</h2>
     <button class="btn btn-solid big" id="make" type="button">표 그림 미리 보기</button>
     <p class="saved" id="saved" role="status" aria-live="polite"></p>
     <div class="pv" id="pv" hidden>
@@ -68,9 +68,9 @@
 <script src="js/live-items.js?v=6"></script>
 <script src="js/item-alias.js?v=2"></script>
 <script src="js/item-pic.js?v=1"></script>
-<script src="js/my-items.js?v=2"></script>
+<script src="js/my-items.js?v=3"></script>
 <script src="js/sise-pic.js?v=1"></script>
-<script src="js/alert.js?v=4"></script>
+<script src="js/alert.js?v=5"></script>
 <script src="js/nav.js?v=3"></script>
 <script src="js/menubar.js?v=1"></script>
 </body>
