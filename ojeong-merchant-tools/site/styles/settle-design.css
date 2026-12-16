@@ -141,3 +141,11 @@
       var(--night);
   }
 }
+
+/* 12/16 팀 피드백 2·3·5: 시범 코드 안내, 쓴 돈 넣기, 남은 물건 한 줄 */
+.pg-settle .kt-codenote{margin:0 0 var(--s3);padding:var(--s3);border-radius:var(--r-sm);background:var(--lilac-2,#F2F4F6);font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}
+.pg-settle .kt-codenote b{color:var(--ink)}
+.pg-settle .kt-codenote .linkish{min-height:32px;margin-left:2px}
+.pg-settle .kc-three .kc-add{display:inline;min-height:32px;margin-left:4px;font-size:var(--fs-xs);color:var(--ink-2)}
+.pg-settle .kc-left,.pg-settle .hn-left{margin:var(--s2) 0 0;font-size:var(--fs-sm);color:var(--ink-2)}
+.pg-settle .hn-io .hn-left{grid-column:1/-1;flex-basis:100%}

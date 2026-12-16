@@ -167,7 +167,14 @@
   $('ktCodeGo').addEventListener('click', function () {
     code = $('ktCodeIn').value.trim(); if (!code) return;
     if (window.Receipts && window.Receipts.code) window.Receipts.code(code);   // 영수증 칸도 같은 코드
-    $('ktCode').hidden = true; go();
+    $('ktCode').hidden = true;
+    if ($('ktCodeHas')) $('ktCodeHas').textContent = '코드를 넣었어요';
+    // 12/16 팀 피드백 2: 맨 위 '코드 넣기'로 먼저 넣은 경우 → 글·사진이 아직 없으면 기억만 하고 안내
+    if (!ta.value.trim() && !photos.length) { say('시범 코드를 넣었어요. 판 것 카톡 글과 산 것 사진을 넣고 "AI로 읽고 순이익 보기"를 눌러 주세요.'); ta.focus(); return; }
+    go();
+  });
+  if ($('ktCodeHas')) $('ktCodeHas').addEventListener('click', function () {
+    $('ktCode').hidden = false; $('ktCodeWhy').textContent = '받은 시범 코드를 넣어 주세요'; $('ktCodeIn').focus();
   });
   $('ktCodeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ktCodeGo').click(); } });
 
@@ -198,7 +205,16 @@
   }
 
   // ---------- 예시로 해 보기 · 새로 쓰기 ----------
+  // 12/16 팀 피드백 1: 내가 적은 글·넣은 사진이 있을 때만 지우기 전에 묻는다 (예시 그대로면 묻지 않음)
+  function mine() {
+    var ui = U(), t = ta.value.trim();
+    if (t && !(example && ta.value === EX_TEXT)) return true;
+    if (photos.some(function (p) { return !p.sample; })) return true;
+    return !example && !!(ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; })));
+  }
+  function okWipe(q) { return !mine() || window.confirm(q); }
   $('ktTry').addEventListener('click', function () {
+    if (!okWipe('적은 글이 지워지고 예시로 바뀌어요. 바꿀까요?')) return;
     reset(true);
     example = true;
     ta.value = EX_TEXT;
@@ -209,13 +225,14 @@
   });
   function reset(quiet) {
     photos.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); });
-    photos = []; example = false; ta.value = ''; clear($('ktNotes'));
+    photos = []; example = false; ta.value = ''; clear($('ktNotes')); editing = {};
     $('ktCode').hidden = true; $('ktTrySay').textContent = '';
     if (U()) U().reset();
     drawPhotos(); cards(); say('');
     if (!quiet) { say('모두 비웠어요. 새로 쓰면 돼요.'); $('kt').scrollIntoView({ behavior: smooth, block: 'start' }); }
   }
-  $('ktNew').addEventListener('click', function () { reset(false); });
+  function wipe() { if (okWipe('적은 글이 모두 지워져요. 새로 쓸까요?')) reset(false); }
+  $('ktNew').addEventListener('click', wipe);
   function hasAny() {
     var ui = U();
     return !!(ta.value.trim() || photos.length || (ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; }))));
@@ -242,6 +259,7 @@
       io.appendChild(h('div', null, h('em', null, '판 돈'), h('b', { class: 'num' }, won(r.soldAmt))));
       io.appendChild(h('div', null, h('em', null, '판 것 원가'), h('b', { class: 'num' }, '− ' + won(r.soldCost))));
       if (r.other) io.appendChild(h('div', null, h('em', null, '쓴 돈'), h('b', { class: 'num' }, '− ' + won(r.other))));
+      var lt = leftText(r); if (lt) io.appendChild(h('p', { class: 'hn-left' }, lt));
       io.hidden = false;
       warn.hidden = !noPrice.length;
       if (noPrice.length) warn.textContent = '단가가 없는 ' + noPrice.length + '줄은 아직 안 들어갔어요';
@@ -283,6 +301,8 @@
 
   // ---------- 결과 그림 카드 (숫자는 settle-core.js 결과 그대로) ----------
   function nm(v, s) { return v + (s ? ' ' + s : ''); }
+  var editing = {};   // 12/16 팀 피드백 4: '고치기'를 누른 줄 (넣기 전까지 순이익은 원래 단가로)
+  function focusEdit(i) { setTimeout(function () { var el = document.querySelector('input[data-edit="' + i + '"]'); if (el) { el.focus(); el.select(); } }, 30); }
   function cards() {
     var box = clear($('ktCards')), ui = U(); if (!ui) return;
     var L = ui.last(), raw = ui.sales();
@@ -307,7 +327,8 @@
         h('div', { class: 'kc-three' },
           h('div', null, h('span', null, '판 돈'), h('b', null, won(r.soldAmt))),
           h('div', null, h('span', null, '판 것 원가'), h('b', null, '− ' + won(r.soldCost))),
-          h('div', null, h('span', null, '쓴 돈'), h('b', null, '− ' + won(r.other))))));
+          h('div', null, h('span', null, '쓴 돈 ', h('button', { type: 'button', class: 'linkish kc-add', 'aria-label': r.other ? '쓴 돈 고치기' : '쓴 돈 넣기', on: { click: openOther } }, r.other ? '고치기' : '+ 넣기')), h('b', null, '− ' + won(r.other)))),
+        leftLine(r)));
     }
     var sn = L && !L.buyOnly && ui.skipNote ? ui.skipNote() : null;
     if (sn) box.appendChild(h('p', { class: 'kc-warn' }, sn));
@@ -334,21 +355,25 @@
           var s = x.s, q = S.parseNum(s.qty), p = S.parseNum(s.price);
           var right;
           // 12/16 점검: 넣은 단가는 '고치기'로 다시 넣을 수 있게
-          if (isFinite(p)) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)), ' ',
-            h('button', { type: 'button', class: 'linkish', 'aria-label': g.name + ' ' + s.variety + ' 단가 고치기', on: { click: function () { ui.setPrice(x.i, ''); } } }, '고치기'));
+          var ed = isFinite(p) && editing[x.i];
+          if (isFinite(p) && !ed) right = h('span', { class: 'amt' }, S.fmtQty(q) + ' × ' + S.fmt(p) + ' = ', h('b', null, won(q * p)), ' ',
+            h('button', { type: 'button', class: 'linkish', 'aria-label': g.name + ' ' + s.variety + ' 단가 고치기', on: { click: function () { editing[x.i] = true; cards(); focusEdit(x.i); } } }, '고치기'));
           else {
-            var inp = h('input', { class: 't', inputmode: 'numeric', autocomplete: 'off', placeholder: '한 상자 단가', 'aria-label': g.name + ' ' + s.variety + ' 단가 (원)' });
+            var inp = h('input', { class: 't', inputmode: 'numeric', autocomplete: 'off', placeholder: '한 상자 단가', 'aria-label': g.name + ' ' + s.variety + ' 단가 (원)', 'data-edit': String(x.i) });
+            if (ed) inp.value = String(Math.round(p));
             var msg = h('small', { class: 'kc-perr', role: 'alert' });
             // 12/16 점검: '1만5천'을 15원으로 읽던 것 → 만·천도 읽고, 못 읽으면 숫자로 적어 달라고
             var put = function () {
               var raw = inp.value.trim(); if (!raw) return;
               var v = S.parseNum(raw);
               if (!isFinite(v) || v <= 0) { msg.textContent = '"' + raw + '"을 못 읽었어요. 16000처럼 숫자로 적어 주세요.'; inp.focus(); return; }
+              delete editing[x.i];
               ui.setPrice(x.i, String(Math.round(v)));
             };
             inp.addEventListener('change', put);
             inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); put(); } });
-            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · 단가를 넣어 주세요'), inp, msg, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'));
+            right = h('span', { class: 'needp' }, h('span', { class: 'nq' }, S.fmtQty(q) + '상자 · ' + (ed ? '단가를 고쳐 주세요' : '단가를 넣어 주세요')), inp, msg, h('button', { type: 'button', class: 'b2', on: { click: put } }, '넣기'),
+              ed ? h('button', { type: 'button', class: 'linkish', on: { click: function () { delete editing[x.i]; cards(); } } }, '그대로 두기') : null);
           }
           ul.appendChild(h('li', null, (window.ItemPic ? ItemPic.node(s.variety, 'pic') : h('span', { class: 'pic', 'aria-hidden': 'true' }, pic(s.variety))), h('span', { class: 'it' }, h('b', null, nm(s.variety, s.spec)),
             s.said ? h('q', null, s.said) : null), right));
@@ -386,7 +411,20 @@
     }
     box.appendChild(h('div', { class: 'kc-end' },
       h('button', { type: 'button', class: 'linkish', on: { click: openMore } }, '숫자 표 · 엑셀로 받기 · 오정 평균과 비교 →'),
-      h('button', { type: 'button', class: 'btn btn-line', on: { click: function () { reset(false); } } }, '새로 쓰기')));
+      h('button', { type: 'button', class: 'btn btn-line', on: { click: wipe } }, '새로 쓰기')));
+  }
+  // 12/16 팀 피드백 5: 남은 물건은 순이익에서 안 뺐다는 한 줄 (숫자는 settle.js '남은 물건' 칸과 같은 셈)
+  function leftOf(r) {
+    return r.groups.reduce(function (a, g) { if (g.remainQty > 0) { a.qty += g.remainQty; a.cost += g.remainQty * g.avgCost; if (!/상자/.test(g.spec || '')) a.box = false; } return a; }, { qty: 0, cost: 0, box: true });
+  }
+  function leftText(r) { var l = leftOf(r); return l.qty > 0 ? '남은 물건 ' + S.fmtQty(l.qty) + (l.box ? '상자' : '개') + '(원가 ' + won(l.cost) + ')는 순이익에서 안 뺐어요' : ''; }
+  function leftLine(r) { var t = leftText(r); return t ? h('p', { class: 'kc-left' }, t) : null; }
+  // 12/16 팀 피드백 3: '쓴 돈 + 넣기' → 맨 아래 접힌 '기타 비용' 칸을 펼쳐 바로 적게
+  function openOther() {
+    var o = $('oldIn'), m = $('moreBox'), inp = $('other'); if (!inp) return;
+    if (o) o.open = true; if (m) m.open = true;
+    inp.scrollIntoView({ behavior: smooth, block: 'center' });
+    setTimeout(function () { inp.focus(); }, 250);
   }
   function countCust(lines) { var o = {}; lines.forEach(function (x) { o[(x.s.customer || '').trim() || '(거래처 없음)'] = 1; }); return Object.keys(o).length; }
   function openMore() { var d = $('resMore'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: smooth, block: 'start' }); }
