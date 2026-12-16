@@ -23,7 +23,7 @@ html.intro-on body>:not(#intro){visibility:hidden}
 @keyframes oi-prog{to{transform:scaleX(1)}}
 
 /* 장면 자리: 진행 막대 아래 ~ 시작하기 위 */
-#intro .oi-sc{position:absolute;z-index:3;left:0;right:0;top:calc(44px + env(safe-area-inset-top));bottom:calc(126px + env(safe-area-inset-bottom));
+#intro .oi-sc{position:absolute;z-index:3;left:0;right:0;top:calc(44px + env(safe-area-inset-top));bottom:calc(140px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;justify-content:center;padding:0 24px;opacity:0;
   animation:oi-on .01s linear var(--in) both, oi-scOut .65s var(--io) var(--out) forwards}   /* 12/16 재확인: 빠르게 사라지면 빈 화면이 생겨, 천천히 흐려지며 다음 장면과 겹치게 */
 #intro .oi-sc.oi-last{animation:oi-on .01s linear var(--in) both}
@@ -205,12 +205,18 @@ html.intro-on body>:not(#intro){visibility:hidden}
 #intro .oi-feats span{font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);opacity:0;animation:oi-fu .8s var(--ez) calc(var(--d) + var(--i) * 90ms) both}
 
 /* 시작하기: 처음부터 아래에 고정 */
-#intro .oi-go{position:absolute;z-index:8;left:20px;right:20px;bottom:calc(44px + env(safe-area-inset-bottom));height:58px;border:0;border-radius:16px;background:var(--acc);color:#fff;
+#intro .oi-go{position:absolute;z-index:8;left:20px;right:20px;bottom:calc(58px + env(safe-area-inset-bottom));height:58px;border:0;border-radius:16px;background:var(--acc);color:#fff;
   font:800 18px/1 "Pretendard",sans-serif;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 10px 26px rgba(200,79,10,.28);opacity:0;animation:oi-fu .9s var(--ez) var(--d) both}
 #intro .oi-go svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #intro .oi-go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#intro .oi-hint{position:absolute;z-index:8;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--ink3);opacity:0;animation:oi-on .8s var(--ez) var(--d) both}
+/* 12/16 처음 온 사람: 시작하기 아래 회색 버튼 → 따라 하기 */
+#intro .oi-tut{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));min-height:44px;padding:0 14px;border-radius:12px;
+  display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14.5px;font-weight:500;color:var(--ink3);text-decoration:none;opacity:0;animation:oi-on .8s var(--ez) var(--d) both}
+#intro .oi-tut b{font-weight:700;color:var(--ink2)}
+#intro .oi-tut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#intro .oi-tut:active{background:rgba(25,31,40,.05)}
+#intro .oi-tut:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 /* 키가 작은 휴대폰(SE 등): 장면을 조금 줄여 넣음 */
 @media (max-height:740px){

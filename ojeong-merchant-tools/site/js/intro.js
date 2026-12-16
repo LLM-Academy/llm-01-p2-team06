@@ -114,7 +114,8 @@
       '<p class="oi-src oi-fu" style="--d:31.05s">대전 오정 농수산물도매시장 중도매인을 위한 도구</p>' +
       '<div class="oi-feats" style="--d:31.25s"><span style="--i:0">시세</span><span style="--i:1">영상</span><span style="--i:2">정산</span><span style="--i:3">알림</span></div></div>') +
     '<button type="button" class="oi-go" id="introGo" style="--d:.3s">시작하기' + ICON_GO + '</button>' +
-    '<p class="oi-hint" style="--d:.9s">언제든 눌러 바로 시작할 수 있어요</p>' +
+    // 12/16: 처음 온 사람은 시작하기 아래 회색 버튼으로 따라 하기(사용법 그림)로 바로 감
+    '<a class="oi-tut" href="guide.html" style="--d:.9s">처음이신가요? <b>따라 하기 시작</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' +
     '</div></div>';
 
   function build(back) {
