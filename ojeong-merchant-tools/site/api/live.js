@@ -7,6 +7,7 @@
 //   GET /api/live?item=0902       검색한 품목 하나 (키는 api/_lib/sise-codes.js 표에 있는 것만): 가락·오정 실시간 +
 //                                 가락 크기별 값(가장 최근 정산 기록). 표에 없는 키는 400.
 //   GET /api/live?item=0601&view=ojeong  그 품목의 오정 실시간만 (정산 화면 '오정 경매 평균과 비교'용. 가락·크기별은 안 불러 aT를 덜 부름).
+//   GET /api/live?item=0601&view=garak   그 품목의 가락 실시간만 (12/16: 내 품목·시세 알림이 가락 먼저. 오정·크기별은 안 부름).
 //                                 정산 화면은 날짜와 품목 키만 보내고, 상인의 장부 숫자는 보내지 않는다.
 //   GET /api/live?view=text       오늘 기록으로 만든 카톡 글 (밤 11시 카톡과 같은 규칙·같은 모양, 실시간 경매정보만 씀).
 //                                 상인이 화면에서 눌러 복사·카톡 공유한다. 서버는 보내지 않는다.
@@ -99,7 +100,7 @@ export default async function handler(req, res) {
     for (const [k, v] of q) {
       if (!KEEP.includes(k) || clean.has(k)) { bad = true; continue; }
       if (k === 'date' && v !== date) { bad = true; continue; }
-      if (k === 'view' && v !== 'text' && v !== 'size' && !(v === 'ojeong' && q.has('item'))) { bad = true; continue; }
+      if (k === 'view' && v !== 'text' && v !== 'size' && !((v === 'ojeong' || v === 'garak') && q.has('item'))) { bad = true; continue; }
       clean.set(k, v);
     }
     if (bad) {
@@ -114,6 +115,20 @@ export default async function handler(req, res) {
     const hit = Object.prototype.hasOwnProperty.call(CODES, key) ? CODES[key] : null;
     if (!hit) return res.status(400).json({ ok: false, why: '찾을 수 없는 품목이에요.' });
     const list = [{ name: hit.name, codes: hit.codes }];
+    if (q.get('view') === 'garak') {
+      try {
+        const garak = await market(GARAK, date, makeApiDay(), list, 40);
+        if (garak.errors.length) throw new Error(garak.errors[0]);
+        res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${busy ? 180 : 600}, stale-while-revalidate=60`);
+        console.log(JSON.stringify({ kind: 'live-item-garak', item: key, date }));
+        return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '), busy,
+          item: { key, name: hit.name, label: hit.label }, markets: { garak } });
+      } catch (e) {
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
+        console.error('live item garak 실패', key, String(e.message || e));
+        return res.status(502).json({ ok: false, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+      }
+    }
     if (q.get('view') === 'ojeong') {
       try {
         const ojeong = await market(OJEONG, date, makeApiDay(), list, 40);

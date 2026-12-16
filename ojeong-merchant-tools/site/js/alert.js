@@ -45,7 +45,7 @@
         var past = '';
         $('hnBubL').innerHTML = all.map(function (res) {
           var r = res.rows[0];
-          if (!r) return '<span class="dim">' + esc(res.name) + ' · ' + (res.failed ? '잠시 못 가져옴' : '오늘 오정 기록 없음') + '</span>';
+          if (!r) return '<span class="dim">' + esc(res.name) + ' · ' + (res.failed ? '잠시 못 가져옴' : '오늘 ' + M.MK + ' 기록 없음') + '</span>';
           if (res.date && res.today && res.date !== res.today) past = M.label(res.date);
           var m = M.move(r);
           return esc(r.name) + ' ' + esc(String(r.unit).replace(/ 상자$/, '')) + ' <b class="' + m.cls + '">' + M.won(r.price) + '원 ' + esc(m.cls === 'up' || m.cls === 'down' ? m.big.slice(0, 1) + (r.pct != null ? Math.abs(Math.round(r.pct)) + '%' : '') : m.big) + '</b>';
@@ -142,7 +142,7 @@
   function lines(all) {
     var out = [];
     all.forEach(function (res, gi) {
-      if (!res.rows.length) { out.push({ g: gi, name: res.name, unit: res.failed ? 'aT에서 잠시 못 가져옴' : '오정 경매 기록 없음', price: null, m: { cls: 'none', big: res.failed ? '못 가져옴' : '기록 없음', small: '' } }); return; }
+      if (!res.rows.length) { out.push({ g: gi, name: res.name, unit: res.failed ? 'aT에서 잠시 못 가져옴' : M.MK + ' 경매 기록 없음', price: null, m: { cls: 'none', big: res.failed ? '못 가져옴' : '기록 없음', small: '' } }); return; }
       res.rows.slice(0, 2).forEach(function (r) {
         var past = res.date && res.today && res.date !== res.today ? ' · ' + M.label(res.date) : '';
         out.push({ g: gi, name: r.name, unit: r.unit + past, price: r.price, m: M.move(r) });
@@ -153,7 +153,7 @@
   function draw(all) {
     var dates = all.map(function (r) { return r.date; }).filter(Boolean).sort();
     var day = dates.length ? dates[dates.length - 1] : '', t = M.timeOf(cfg.time);
-    return P.draw({ tag: t.short + ' 알림', title: '내 품목 시세 ' + (day ? M.label(day) : ''), sub: '대전 오정 새벽 경매 평균 낙찰가 · 전날과 비교',
+    return P.draw({ tag: t.short + ' 알림', title: '내 품목 시세 ' + (day ? M.label(day) : ''), sub: (M.MK === '가락' ? '서울 가락' : '대전 오정') + ' 새벽 경매 평균 낙찰가 · 전날과 비교',
       sections: [{ col: '오늘 평균', items: lines(all), notes: [] }],
       foot: ['한 상자 경매값이에요 (판매가 아님) · ▲ 빨강 오름 ▼ 파랑 내림', '출처: aT 공공 경매 기록 · ojeong-merchant-tools.vercel.app'] });
   }
@@ -166,7 +166,7 @@
     Promise.all([M.loadAll(cfg.items), fontsReady()]).then(function (r) {
       var all = r[0], cv = draw(all), t = M.timeOf(cfg.time);
       var day = all.map(function (x) { return x.date; }).filter(Boolean).sort().pop() || '';
-      fileName = '오정시세_' + (day ? day.slice(5).replace('-', '') : '') + '.png';
+      fileName = M.MK + '시세_' + (day ? day.slice(5).replace('-', '') : '') + '.png';
       var bad = all.filter(function (x) { return x.failed; }).map(function (x) { return x.name; });
       $('pvh').innerHTML = '이런 그림이에요 · 고른 시간 <b>' + esc(t.label) + '</b> (자동으로 보내기는 준비 중, 지금은 직접 올려요)' + (bad.length ? '<br><span class="warn">' + esc(bad.join('·')) + ' 값은 aT에서 잠시 못 가져왔어요. 잠시 뒤 다시 눌러 주세요.</span>' : '');
       return new Promise(function (ok) { cv.toBlob(function (b) { ok({ b: b, cv: cv }); }, 'image/png'); });
@@ -185,7 +185,7 @@
 
   function download() {
     var a = document.createElement('a');
-    a.href = $('pvImg').src; a.download = fileName || '오정시세.png';
+    a.href = $('pvImg').src; a.download = fileName || (M.MK + '시세.png');
     document.body.appendChild(a); a.click(); a.remove();
   }
   $('save').addEventListener('click', function () {
@@ -196,7 +196,7 @@
   $('share').addEventListener('click', function () {
     if (!blob) return;
     var file = null;
-    try { file = new File([blob], fileName || '오정시세.png', { type: 'image/png' }); } catch (e) { /* 옛 브라우저 */ }
+    try { file = new File([blob], fileName || (M.MK + '시세.png'), { type: 'image/png' }); } catch (e) { /* 옛 브라우저 */ }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: '내 품목 시세' }).then(function () {
         $('say').textContent = '공유 창에서 카톡을 고르면 방에 그림이 올라가요.';

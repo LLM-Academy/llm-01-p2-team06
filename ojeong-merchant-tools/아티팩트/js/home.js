@@ -592,10 +592,11 @@
   var mineRaw = null;
   function fromMine(res) {
     var r = res.rows[0];
-    if (!r) return { empty: true, key: res.key, item: res.name, why: res.failed ? '잠시 못 가져왔어요' : '오늘 오정 기록 없음' };
+    if (!r) return { empty: true, key: res.key, item: res.name, why: res.failed ? '잠시 못 가져왔어요' : '오늘 ' + (window.MyItems.MK || '오정') + ' 기록 없음' };
     var o = { key: res.key, item: r.name, unit: r.unit, price: r.price, prev: r.prev, kind: r.kind, pct: r.pct == null ? null : Math.abs(roundEven(r.pct)), wild: r.wild,
       pastLabel: res.date && res.today && res.date !== res.today ? window.MyItems.label(res.date) : '' };
-    if (MAIN === 'garak' && shown && !shown.sample && shown.date === res.date) {
+    // 12/16: 내 품목도 가락에서 받으면(MyItems.MKT === MAIN) 아래 같은 줄 찾기로 오정 값·물량만 붙인다
+    if (MAIN === 'garak' && window.MyItems.MKT !== MAIN && shown && !shown.sample && shown.date === res.date) {
       var same = null, first = null;
       shown.rows.forEach(function (x) { if (x.item === o.item) { if (!first) first = x; if (x.unit === o.unit) same = x; } });
       var g = same || first;

@@ -1,15 +1,16 @@
 // 12/15 시세 알림 설정 (docs/intent/ojeong-sise-alert-settings.md): 상인이 고른 '내 품목'과 받을 시간.
 //   알림 화면(alert.html)·첫 화면(index.html)·시세 화면(live.html)이 같이 쓴다.
 // 설정은 이 휴대폰(localStorage)에만 둔다. 서버에는 아무것도 남기지 않는다 (시세를 받을 때 주소에 품목 키만 붙음).
-// 시세는 /api/live?item=키&view=ojeong (오정만 → aT를 덜 부름. 정산 화면 '오정 경매 평균과 비교'와 같은 주소라 CDN 캐시도 같이 씀).
+// 시세는 /api/live?item=키&view=garak (12/16 사용자: 알림도 가락 먼저. 가락만 → aT를 덜 부름. 전에는 view=ojeong).
 //   첫 화면 ↔ 시세 화면 ↔ 알림 화면을 오가도 3분 안에는 다시 부르지 않는다 (sessionStorage).
 //   오늘 기록이 없을 때 지난 장날로 거슬러 가는 것은 '새벽 9시 전이거나 일요일'일 때만, 이틀까지 (aT를 덜 부르려고).
 (function () {
   'use strict';
   var KEY = 'ojeong-my-items', CACHE = 'ojeong-my-cache:', TTL = 3 * 60 * 1000, MAX = 5, WAIT_MS = 32000;
   var WEEK = '일월화수목금토';
+  var MKT = 'garak', MK = '가락';   // 내 품목·시세 알림이 받는 시장
   var TIMES = [
-    { id: 'dawn', label: '새벽 경매 끝나고', sub: '아침 6시쯤, 오정 경매가 끝나면', short: '새벽 경매 끝나고' },
+    { id: 'dawn', label: '새벽 경매 끝나고', sub: '새벽 4시쯤, 가락 경매가 끝나면', short: '새벽 경매 끝나고' },   // 가락은 새벽 1~4시에 끝남 (발표대본 v5 6번)
     { id: 'am7', label: '아침 7시', sub: '가게 문 열 때', short: '아침 7시' },
     { id: 'night', label: '밤 11시', sub: '그날 시세를 한 번에 정리해서', short: '밤 11시' }
   ];
@@ -71,22 +72,22 @@
   }
   function keep(url, body) { try { sessionStorage.setItem(CACHE + url, JSON.stringify({ at: Date.now(), body: body })); } catch (e) { /* 저장 못 해도 됨 */ } }
   function getDay(key, date) {
-    var url = 'api/live?item=' + encodeURIComponent(key) + '&view=ojeong' + (date ? '&date=' + date : '');   // 정산 화면과 같은 차례 (캐시 칸 같이 씀)
+    var url = 'api/live?item=' + encodeURIComponent(key) + '&view=' + MKT + (date ? '&date=' + date : '');
     var c = cached(url);
     if (c) return Promise.resolve(c);
     return fetchJson(url).then(function (j) { if (j && j.ok) keep(url, j); return j; });
   }
   function rowsOf(j) {
-    var it = j && j.ok && j.markets && j.markets.ojeong && j.markets.ojeong.items[0];
+    var it = j && j.ok && j.markets && j.markets[MKT] && j.markets[MKT].items[0];
     return it ? it.rows.map(function (r) {
       return { name: r.name, unit: r.unit, price: r.avg, prev: r.prevAvg, kind: r.kind, pct: r.pct, qty: r.qty, wild: /너무 커서/.test(r.change || '') };
     }) : [];
   }
   function failed(j) {
-    var m = j && j.markets && j.markets.ojeong;
+    var m = j && j.markets && j.markets[MKT];
     return !j || !j.ok || !!(m && ((m.errors && m.errors.length) || (m.missing || []).some(function (x) { return /가져오지 못함/.test(x); })));
   }
-  // 품목 하나의 가장 최근 오정 기록: { key, name, date, today, rows, failed, why }
+  // 품목 하나의 가장 최근 기록 (MKT 시장): { key, name, date, today, rows, failed, why }
   function latest(key) {
     var x = byKey(key), name = x ? x[1] : key;
     return getDay(key).then(function (first) {
@@ -113,7 +114,7 @@
     var close = href ? '</a>' : '</button>';
     if (!r) {   // 값이 없는 품목은 한 줄로 짧게
       return open.replace('class="mrow"', 'class="mrow empty"') + (window.ItemPic ? ItemPic.html(res.name, 'mpic') : '') + '<span class="mn"><b>' + esc(res.name) + '</b></span><span class="mv none"><b>' +
-        (res.failed ? '잠시 못 가져옴' : '오늘 오정 기록 없음') + '</b></span>' + close;
+        (res.failed ? '잠시 못 가져옴' : '오늘 ' + MK + ' 기록 없음') + '</b></span>' + close;
     }
     var m = move(r), past = res.date && res.today && res.date !== res.today ? ' · ' + label(res.date) : '';
     return open + (window.ItemPic ? ItemPic.html(res.name + ' ' + r.name, 'mpic') : '') + '<span class="mn"><b>' + esc(r.name) + '</b><small>' + esc(r.unit) + past + '</small></span>' +
@@ -127,7 +128,7 @@
     if (!c || !c.items.length) { box.hidden = true; return []; }
     box.hidden = false;
     var list = box.querySelector('.mrows'), when = box.querySelector('.mwhen');
-    if (when) when.textContent = '고른 시간 ' + timeOf(c.time).short + ' · 오정 새벽 경매 평균';
+    if (when) when.textContent = '고른 시간 ' + timeOf(c.time).short + ' · ' + MK + ' 새벽 경매 평균';
     list.innerHTML = c.items.map(function (k) {
       var x = byKey(k);
       return '<div class="mrow wait"><span class="mn"><b>' + esc(x ? x[1] : k) + '</b><small>가져오는 중…</small></span></div>';
@@ -136,6 +137,6 @@
     return c.items.slice();
   }
 
-  window.MyItems = { MAX: MAX, TIMES: TIMES, get: get, set: set, byKey: byKey, timeOf: timeOf, latest: latest, loadAll: loadAll,
+  window.MyItems = { MKT: MKT, MK: MK, MAX: MAX, TIMES: TIMES, get: get, set: set, byKey: byKey, timeOf: timeOf, latest: latest, loadAll: loadAll,
     move: move, label: label, won: won, render: render };
 })();
