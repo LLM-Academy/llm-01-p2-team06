@@ -8,7 +8,10 @@
   'use strict';
   var KEY = 'ojeong-my-items', CACHE = 'ojeong-my-cache:', TTL = 3 * 60 * 1000, MAX = 5, WAIT_MS = 32000;
   var WEEK = '일월화수목금토';
-  var MKT = 'garak', MK = '가락';   // 내 품목·시세 알림이 받는 시장
+  var MKT = 'garak', MK = '가락';   // 내 품목·시세 알림이 받는 시장 (기본)
+  // 12/16: 시세 화면은 고른 탭(가락·오정)을 따라 내 품목 칸 시장을 바꾼다 → 아래 함수들이 시장(m)을 받음, 안 주면 MKT
+  var NAME = { garak: '가락', ojeong: '오정' };
+  function mkt(m) { return m === 'ojeong' || m === 'garak' ? m : MKT; }
   var TIMES = [
     { id: 'dawn', label: '새벽 경매 끝나고', sub: '새벽 4시쯤, 가락 경매가 끝나면', short: '새벽 경매 끝나고' },   // 가락은 새벽 1~4시에 끝남 (발표대본 v5 6번)
     { id: 'am7', label: '아침 7시', sub: '가게 문 열 때', short: '아침 7시' },
@@ -71,39 +74,41 @@
     return null;
   }
   function keep(url, body) { try { sessionStorage.setItem(CACHE + url, JSON.stringify({ at: Date.now(), body: body })); } catch (e) { /* 저장 못 해도 됨 */ } }
-  function getDay(key, date) {
-    var url = 'api/live?item=' + encodeURIComponent(key) + '&view=' + MKT + (date ? '&date=' + date : '');
+  function getDay(key, date, m) {
+    var url = 'api/live?item=' + encodeURIComponent(key) + '&view=' + mkt(m) + (date ? '&date=' + date : '');
     var c = cached(url);
     if (c) return Promise.resolve(c);
     return fetchJson(url).then(function (j) { if (j && j.ok) keep(url, j); return j; });
   }
-  function rowsOf(j) {
-    var it = j && j.ok && j.markets && j.markets[MKT] && j.markets[MKT].items[0];
+  function rowsOf(j, m) {
+    m = mkt(m);
+    var it = j && j.ok && j.markets && j.markets[m] && j.markets[m].items[0];
     return it ? it.rows.map(function (r) {
       return { name: r.name, unit: r.unit, price: r.avg, prev: r.prevAvg, kind: r.kind, pct: r.pct, qty: r.qty, wild: /너무 커서/.test(r.change || '') };
     }) : [];
   }
-  function failed(j) {
-    var m = j && j.markets && j.markets[MKT];
+  function failed(j, mk) {
+    var m = j && j.markets && j.markets[mkt(mk)];
     return !j || !j.ok || !!(m && ((m.errors && m.errors.length) || (m.missing || []).some(function (x) { return /가져오지 못함/.test(x); })));
   }
   // 품목 하나의 가장 최근 기록 (MKT 시장): { key, name, date, today, rows, failed, why }
-  function latest(key) {
+  function latest(key, m) {
+    m = mkt(m);
     var x = byKey(key), name = x ? x[1] : key;
-    return getDay(key).then(function (first) {
-      if (failed(first)) return { key: key, name: name, rows: [], failed: true, why: (first && first.why) || '' };
+    return getDay(key, null, m).then(function (first) {
+      if (failed(first, m)) return { key: key, name: name, mkt: m, rows: [], failed: true, why: (first && first.why) || '' };
       var hr = +String(first.madeAt || '').slice(11, 13), today = first.date;
-      var out = function (j) { return { key: key, name: name, date: j.date, today: today, rows: rowsOf(j), failed: false }; };
-      if (rowsOf(first).length || !(hr < 9 || dow(today) === 0)) return out(first);
+      var out = function (j) { return { key: key, name: name, mkt: m, date: j.date, today: today, rows: rowsOf(j, m), failed: false }; };
+      if (rowsOf(first, m).length || !(hr < 9 || dow(today) === 0)) return out(first);
       // 오늘 기록이 아직 없음: 어제 → (어제가 일요일이면) 그저께
-      return getDay(key, addDays(today, -1)).then(function (j1) {
-        if (!failed(j1) && rowsOf(j1).length) return out(j1);
+      return getDay(key, addDays(today, -1), m).then(function (j1) {
+        if (!failed(j1, m) && rowsOf(j1, m).length) return out(j1);
         if (dow(addDays(today, -1)) !== 0) return out(first);
-        return getDay(key, addDays(today, -2)).then(function (j2) { return !failed(j2) && rowsOf(j2).length ? out(j2) : out(first); });
+        return getDay(key, addDays(today, -2), m).then(function (j2) { return !failed(j2, m) && rowsOf(j2, m).length ? out(j2) : out(first); });
       }).catch(function () { return out(first); });
-    }).catch(function (e) { return { key: key, name: name, rows: [], failed: true, why: e.message }; });
+    }).catch(function (e) { return { key: key, name: name, mkt: m, rows: [], failed: true, why: e.message }; });
   }
-  function loadAll(keys) { return Promise.all(keys.map(latest)); }
+  function loadAll(keys, m) { return Promise.all(keys.map(function (k) { return latest(k, m); })); }
 
   // ---------- 첫 화면·시세 화면의 '내 품목' 칸 ----------
   //   품목마다 물량 가장 많은 한 줄. link(key) 가 주소를 주면 링크, 아니면 data-key 버튼 (시세 화면은 눌러서 그 품목 자세히)
@@ -114,7 +119,7 @@
     var close = href ? '</a>' : '</button>';
     if (!r) {   // 값이 없는 품목은 한 줄로 짧게
       return open.replace('class="mrow"', 'class="mrow empty"') + (window.ItemPic ? ItemPic.html(res.name, 'mpic') : '') + '<span class="mn"><b>' + esc(res.name) + '</b></span><span class="mv none"><b>' +
-        (res.failed ? '잠시 못 가져옴' : '오늘 ' + MK + ' 기록 없음') + '</b></span>' + close;
+        (res.failed ? '잠시 못 가져옴' : '오늘 ' + NAME[mkt(res.mkt)] + ' 기록 없음') + '</b></span>' + close;
     }
     var m = move(r), past = res.date && res.today && res.date !== res.today ? ' · ' + label(res.date) : '';
     return open + (window.ItemPic ? ItemPic.html(res.name + ' ' + r.name, 'mpic') : '') + '<span class="mn"><b>' + esc(r.name) + '</b><small>' + esc(r.unit) + past + '</small></span>' +
@@ -122,18 +127,20 @@
       '<span class="mv ' + m.cls + '"><b>' + esc(m.big) + '</b>' + (m.small ? '<span>' + esc(m.small) + '</span>' : '') + '</span>' + close;
   }
   // box: 칸(section) 요소. 저장한 품목이 없으면 숨긴다. 그린 품목 키 목록을 돌려준다
-  function render(box, link) {
+  function render(box, link, m) {
+    m = mkt(m);
     var c = get();
     if (!box) return [];
     if (!c || !c.items.length) { box.hidden = true; return []; }
     box.hidden = false;
     var list = box.querySelector('.mrows'), when = box.querySelector('.mwhen');
-    if (when) when.textContent = '고른 시간 ' + timeOf(c.time).short + ' · ' + MK + ' 새벽 경매 평균';
+    if (when) when.textContent = '고른 시간 ' + timeOf(c.time).short + ' · ' + NAME[m] + ' 새벽 경매 평균';
     list.innerHTML = c.items.map(function (k) {
       var x = byKey(k);
       return '<div class="mrow wait"><span class="mn"><b>' + esc(x ? x[1] : k) + '</b><small>가져오는 중…</small></span></div>';
     }).join('');
-    loadAll(c.items).then(function (all) { list.innerHTML = all.map(function (r) { return rowHtml(r, link); }).join(''); });
+    var seq = box._seq = (box._seq || 0) + 1;   // 탭을 빨리 바꾸면 늦게 온 앞 시장 값이 덮지 않게
+    loadAll(c.items, m).then(function (all) { if (seq === box._seq) list.innerHTML = all.map(function (r) { return rowHtml(r, link); }).join(''); });
     return c.items.slice();
   }
 

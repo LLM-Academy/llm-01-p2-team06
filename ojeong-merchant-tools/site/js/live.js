@@ -467,7 +467,7 @@
   function select(t, focus) {
     tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     $('out').setAttribute('aria-labelledby', t.id);
-    pick = t.getAttribute('data-m'); draw(); drawFound(); if (focus) t.focus();
+    pick = t.getAttribute('data-m'); draw(); drawFound(); if (mineOn) drawMine(); if (focus) t.focus();
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { chose = true; select(t); });
@@ -488,8 +488,15 @@
     var c = window.MyItems && window.MyItems.get();
     return c ? c.items.map(function (k) { var x = byKey(k); return x ? x[1] : ''; }).filter(Boolean) : [];
   }
-  function drawMine() { if (window.MyItems) window.MyItems.render($('mine'), null); }
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { drawMine(); draw(); } });
+  // 12/16: 내 품목 칸은 고른 탭(가락·오정)을 따라간다
+  var mineOn = false, mineFor = null;
+  function drawMine(force) {
+    if (!window.MyItems || (!force && mineFor === pick)) return;
+    mineFor = pick; mineOn = true;
+    $('mine-t').textContent = '내 품목 · ' + (pick === 'garak' ? '가락' : '오정');
+    window.MyItems.render($('mine'), null, pick);
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { drawMine(true); draw(); } });
   drawMine();
 
   loadSize();   // 처음 화면에서도 줄마다 크기별 값을 붙이려고 바로 가져온다
