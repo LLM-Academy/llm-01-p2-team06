@@ -92,11 +92,13 @@
   <section class="card" aria-labelledby="h3">
     <h2 id="h3"><span class="no">3</span>오늘 들어온 물건</h2>
     <div class="f"><span class="lab" id="dayLab">언제 들어온 물건인가요?</span>
-      <div class="seg" role="radiogroup" aria-labelledby="dayLab">
+      <div class="seg" role="radiogroup" aria-labelledby="dayLab" aria-describedby="dayHint">
         <label><input type="radio" name="day" value="오늘" checked>오늘</label>
         <label><input type="radio" name="day" value="어제">어제</label>
-        <label><input type="radio" name="day" value="">말 안 함</label>
+        <label><input type="radio" name="day" value="">날짜 안 적기</label>
       </div>
+      <!-- 12/16: '말 안 함'이 무슨 뜻인지 헷갈려서, 고른 날이 어디에 어떻게 들어가는지 적음 -->
+      <span class="hint" id="dayHint">고른 날이 영상과 카톡 글에 '오늘 들어온'처럼 들어가요. <b>날짜 안 적기</b>를 고르면 날 없이 '새로 들어온'으로 나와요.</span>
     </div>
     <label class="chk"><input id="auction" type="checkbox" checked><span>경매에서 직접 골라 온 물건이에요<small>사실일 때만 켜 주세요.</small></span></label>
     <details class="more" id="memoMore">
