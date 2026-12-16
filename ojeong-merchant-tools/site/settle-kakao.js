@@ -12,6 +12,7 @@
   var MAX_PHOTOS = 3, MAX_EDGE = 1600, MAX_PIXELS = 2000000;
   var photos = [];   // { id, url, data, sample }
   var code = '', busy = false, example = false, seq = 0;
+  var gen = 0;   // 12/16: '새로 쓰기'를 누를 때마다 +1 → 그 전에 시작한 읽기 결과가 늦게 오면 버린다 (예시 숫자가 기록에 남던 것)
   var smooth = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   function h(tag, attrs) {
@@ -149,11 +150,14 @@
     if (!example && photos.some(function (p) { return p.sample; })) { say('예시 종이는 AI로 보낼 수 없어요. 예시 종이를 ✕로 빼고 실제 사진을 넣거나, 위 "새로 쓰기"를 눌러 주세요.', true); return; }
     if (example && text === EX_TEXT) {   // 만든 예시: 미리 만들어 둔 답 (AI를 부르지 않음)
       setBusy(true, '예시를 읽는 중이에요… (만든 예시라 AI를 부르지 않아요)');
-      setTimeout(function () { setBusy(false); apply(JSON.parse(JSON.stringify(EX_ANSWER)), true); }, 700);
+      var g0 = gen;
+      setTimeout(function () { if (g0 !== gen) return; setBusy(false); apply(JSON.parse(JSON.stringify(EX_ANSWER)), true); }, 700);
       return;
     }
     setBusy(true, '사진과 카톡 글을 AI에게 보내 읽는 중이에요. 화면을 켜 두세요.');
+    var g1 = gen;
     send({ images: ready.filter(function (p) { return !p.sample; }).map(function (p) { return { data: p.data, type: 'image/jpeg' }; }), text: text }).then(function (out) {
+      if (g1 !== gen) return;   // 읽는 사이 '새로 쓰기'를 누름
       setBusy(false);
       if (out && out.ok && out.result) {
         if (!out.result.readable) { say(out.result.problem || '읽지 못했어요. 다시 넣어 주세요.', true); return; }
@@ -224,6 +228,7 @@
     go();
   });
   function reset(quiet) {
+    gen++; if (busy) setBusy(false);
     photos.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); });
     photos = []; example = false; ta.value = ''; clear($('ktNotes')); editing = {};
     $('ktCode').hidden = true; $('ktTrySay').textContent = '';
