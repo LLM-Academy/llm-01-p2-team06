@@ -16,7 +16,7 @@ cpSync(art, out, { recursive: true, filter: (p) => !p.endsWith('.DS_Store') });
 cpSync(join(site, 'api'), join(out, 'api'), { recursive: true });
 for (const f of ['vercel.json', 'package.json', 'package-lock.json', '.vercelignore', 'live.html', 'reel.html', 'card.html', 'alert.html']) cpSync(join(site, f), join(out, f));
 // 12/15: 알림 화면 alert·my-items, 표 그림 sise-pic
-for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'intro']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
+for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'guide-swipe', 'intro']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
 // 12/15 한눈 홈 · 아래 메뉴판 · 화면별 새 스타일과 그림 (12/15 배포 때 빠져 있던 것들)
 for (const f of ['home2', 'menubar', 'theme-c', 'theme-kraft', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));
 // 12/16 한눈 7화면: 정산 맨 위 순이익 칸은 site/settle-kakao.js 에 있다 (아티팩트 쪽은 옛것이라 덮어씀)
@@ -27,6 +27,8 @@ for (const f of ['settle-core.js', 'settle.js', 'receipt.js', 'settle-ai.js', 's
 // 12/16 최종 QA(F-01): 정식 주소는 사이트 원본 글꼴(46KB)을 쓰게. 아티팩트용 site.css는 바깥 CDN에서 약 1.5MB를 받음
 cpSync(join(site, 'styles', 'site.css'), join(out, 'styles', 'site.css'));
 for (const f of ['pretendard-500', 'pretendard-700']) cpSync(join(site, 'fonts', f + '.woff2'), join(out, 'fonts', f + '.woff2'));
+// 12/16 따라 하기 그림
+for (const f of readdirSync(join(site, 'assets', 'guide'))) if (f.endsWith('.webp')) cpSync(join(site, 'assets', 'guide', f), join(out, 'assets', 'guide', f));
 for (const f of readdirSync(join(site, 'assets', 'art'))) if (/^(fruit-|c-bg-market|home-dawn-market|sheet-|settle-.*-warm|home-.*-warm)/.test(f) && f.endsWith('.webp')) cpSync(join(site, 'assets', 'art', f), join(out, 'assets', 'art', f));
 // 12/15 정산 화면 「구글 시트로 장부를 쓰면」: 복사할 시트 스크립트는 시트자동/정산자동.gs 를 원본으로
 mkdirSync(join(out, 'sheet'), { recursive: true });
