@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘 오정 중간 제출 (12/15) · AX 과정 6조</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+body{font-family:"Pretendard","Apple SD Gothic Neo",sans-serif;color:#1A2238;font-size:10.5pt;line-height:1.55;word-break:keep-all}
+h1{font-size:20pt;margin:0 0 4px}
+.by{color:#6B7489;margin:0 0 18px}
+h2{font-size:14pt;margin:24px 0 8px;padding-top:10px;border-top:2px solid #1A2238}
+h3{font-size:11.5pt;margin:16px 0 6px}
+p{margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:9.5pt}
+th,td{border:1px solid #C9D1DE;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#EEF2F8}
+tr{page-break-inside:avoid}
+a{color:#1F55C8}
+code{background:#F1F3F7;padding:0 3px;border-radius:3px;font-size:9pt}
+.hi{color:#C0263A;font-weight:700}.mid{color:#9A5600;font-weight:700}.lo{color:#4B5469}
+ul,ol{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<h1>오늘 오정 중간 제출 (12/15)</h1>
+<p class="by">AX 과정 6조 · 2026-12-15</p>
+
+<h2>한눈에 보기</h2>
+<p>「오늘 오정」은 대전 오정농수산물도매시장 청과 중도매인이 새벽 일 앞뒤로 몇 번만 눌러 쓰는 휴대폰 도구 세 개(아침 시세 · 정산 · 입고 영상)입니다. 세 도구 모두 입력→실행→결과가 이어진 상태로 정식 주소에 올라가 있습니다. 12/15 현장에서 잰 결과는 아직 채우지 못했습니다.</p>
+<table>
+<tr><th>제출 항목</th><th>링크 · 파일</th></tr>
+<tr><td>중간 시제품</td><td><a href="https://ojeong-merchant-tools.vercel.app">ojeong-merchant-tools.vercel.app</a></td></tr>
+<tr><td>중간 발표 자료 (29장)</td><td><a href="https://claude.ai/artifact/WdPyZrwoMWAQhRXKvTCBxt">오늘 오정 · 발표 (새벽 경매장)</a></td></tr>
+<tr><td>받은 피드백 분석</td><td>저장소 <code>reports/멘토링피드백_1214_분석.md</code></td></tr>
+</table>
+<p>표시: [확인] 직접 돌려 봄 · [추론] 해석 · [미확인] 아직 확인 못 함</p>
+
+<h2>중간 시제품: 도구 세 개의 흐름</h2>
+<p>시제품은 <a href="https://ojeong-merchant-tools.vercel.app">ojeong-merchant-tools.vercel.app</a> 한 주소이고, 첫 화면의 큰 그림 카드 세 개에서 각 도구로 들어갑니다. 휴대폰 세로 화면에 맞춰 만들었습니다.</p>
+<table>
+<tr><th>도구</th><th>입력</th><th>실행</th><th>결과</th><th>확인한 것</th></tr>
+<tr><td>① 아침 시세 (<a href="https://ojeong-merchant-tools.vercel.app/alert.html">알림 맞추기</a> · <a href="https://ojeong-merchant-tools.vercel.app/live.html">시세</a>)</td><td>내 품목 5개까지 + 받을 시간</td><td>aT 공공 자료에서 오정 · 가락 경매 기록을 가져와 품목별로 정리</td><td>오름 · 내림이 크게 보이는 시세 화면, 카톡방에 올릴 표 그림 (1080px)</td><td>12/15 실제 aT 자료로 품목 5개 표 그림을 만듦 [확인] · 휴대폰 카톡 공유 창 [미확인]</td></tr>
+<tr><td>② 정산 (<a href="https://ojeong-merchant-tools.vercel.app/settle.html">정산</a>)</td><td>카톡 거래 글 붙이기 + 영수증 · 장부 사진 3장까지</td><td>AI(Claude)가 글과 사진을 표로 읽고, 계산기가 매출 · 매입 · 순이익을 계산</td><td>오늘 순이익 카드, 단가가 빠진 줄은 그 자리에서 넣기, 새로 쓰기</td><td>예시로 돌려 보기 112,500원 → 단가 넣으면 122,500원 [확인] · 실제 사진을 AI로 읽기는 정식 주소에서 아직 [미확인]</td></tr>
+<tr><td>③ 입고 영상 (<a href="https://ojeong-merchant-tools.vercel.app/reel.html">영상</a>)</td><td>입고 사진 한 장</td><td>AI가 짧은 안내 문구를 쓰고 15초 영상으로 만듦</td><td>거래처 단체 카톡방에 올릴 영상</td><td>시험 25개 통과 [확인] · 실제 휴대폰 공유 [미확인]</td></tr>
+</table>
+<ul>
+<li>시험: 자동 시험 파일 11개가 모두 통과했습니다 (12/15) [확인].</li>
+<li>정산 화면에는 구글 시트로 장부를 쓰는 상인을 위한 시트 자동 채우기도 12/15에 더했습니다 (날짜 탭 → 거래처 탭 → 과일정산).</li>
+<li>정산 AI 읽기는 시범 코드가 있어야 돌아갑니다. 시범 코드가 없을 때는 '예시로 돌려 보기'로 같은 흐름을 볼 수 있습니다.</li>
+</ul>
+
+<h2>남은 수정 목록</h2>
+<p>가장 먼저 할 일은 12/15 현장에서 잰 값을 발표 27장에 채우는 것입니다. 성과 숫자는 이 값으로만 채우고, 못 잰 칸은 "미측정"으로 둡니다. 담당 칸은 조원이 정해서 채웁니다.</p>
+<table>
+<tr><th>#</th><th>할 일</th><th>종류</th><th>우선순위</th><th>담당</th><th>근거</th></tr>
+<tr><td>1</td><td>12/15 현장 결과를 발표 27장에 채우기: 정산 단계 수 · 걸린 시간, 끝까지 쓴 상인 수, 상인 한마디</td><td>자료</td><td class="hi">높음</td><td></td><td>멘토: 비포·애프터를 실제 값으로</td></tr>
+<tr><td>2</td><td>실제 휴대폰(아이폰 · 갤럭시)에서 시세 표 그림과 영상을 카톡방에 올리고 저장해 보기</td><td>시험</td><td class="hi">높음</td><td></td><td>아직 컴퓨터 브라우저로만 확인함</td></tr>
+<tr><td>3</td><td>정산: AI가 읽은 표를 상인이 먼저 확인 · 고친 뒤 계산하도록 순서 바꾸기</td><td>사이트</td><td class="hi">높음</td><td></td><td>강사님 피드백 1 · 사진 읽기가 틀린 적 있음 (참외 → 달걀)</td></tr>
+<tr><td>4</td><td>현장에서 찍은 손글씨 장부 · 외상 기록 사진으로 AI 읽기 시험</td><td>시험</td><td class="hi">높음</td><td></td><td>강사님: 카드 영수증보다 손글씨가 많다</td></tr>
+<tr><td>5</td><td>발표에서 정산을 몇 번째에, 어디까지 보여 줄지 팀이 정하기</td><td>결정</td><td class="hi">높음</td><td></td><td>멘토와 강사님 의견이 반대 (아래 피드백 표)</td></tr>
+<tr><td>6</td><td>시연 링크를 도구별 · 단계별로 나눠 다시 공유</td><td>공유</td><td class="mid">보통</td><td></td><td>멘토: 한 화면에 다 있어 보기 어렵다</td></tr>
+<tr><td>7</td><td>정산 플랫폼 비교 표 1장 (토스비즈 · 캐시노트 등)</td><td>조사</td><td class="mid">보통</td><td></td><td>멘토: 참고 사이트 조사 먼저 · 강사님: 캐시노트 사례</td></tr>
+<tr><td>8</td><td>입고 영상 차별점 1장: 캔바 같은 도구보다 몇 번 덜 누르는지</td><td>발표</td><td class="mid">보통</td><td></td><td>멘토: 캔바와 차별화</td></tr>
+<tr><td>9</td><td>농협 원본 파일을 받아 그대로 계산되는지 확인</td><td>사이트</td><td class="mid">보통</td><td></td><td>원본을 아직 못 받음 [미확인]</td></tr>
+<tr><td>10</td><td>home-firstuse 브랜치(조원 컴퓨터의 첫 화면 수정)를 지금 배포본과 맞춰 합치기</td><td>사이트</td><td class="mid">보통</td><td></td><td>그대로 올리면 12/14 · 12/15 개편을 덮어쓸 수 있음 [추론]</td></tr>
+<tr><td>11</td><td>서울(가락) 시세가 대전 낙찰가를 따라가는지 10경매일 기록으로 확인</td><td>조사</td><td class="lo">낮음</td><td></td><td>멘토 요청 · 지금은 [가설]. aT 요청을 한 번에 많이 보내면 막히니 천천히</td></tr>
+<tr><td>12</td><td>정한 시간에 시세 표 그림을 저절로 보내기</td><td>사이트</td><td class="lo">낮음</td><td></td><td>지금은 미리 보기 · 저장까지만. 카카오 로그인 · 비즈 채널이 필요</td></tr>
+<tr><td>13</td><td>품종이 늘어도 정산 합계가 맞는지 시험 늘리기</td><td>시험</td><td class="lo">낮음</td><td></td><td>발표 28장 다음 단계 2번</td></tr>
+</table>
+
+<h2>중간 발표 자료</h2>
+<p>발표 자료는 29장이며, 12/14 피드백을 반영해 12/15에 다시 만들었습니다. 공개 링크 <a href="https://claude.ai/artifact/WdPyZrwoMWAQhRXKvTCBxt">오늘 오정 · 발표 (새벽 경매장)</a>에 12/15 29장 판을 올렸습니다 [확인]. 원본은 저장소 <code>slides/공유용_새벽/index.html</code>에 있습니다.</p>
+<ol>
+<li>이야기 (1~8장): 처음엔 "홍보"가 답이라 생각했지만, 12/10 시장 인터뷰에서 정산 · 시세가 먼저라는 말을 듣고 순서를 바꿈. 경매 운영 흐름과 상인의 하루(새벽 3시 반 ~ 오전 11시)를 앞에 둠</li>
+<li>기획 · PRD (9~13장): 한 줄 정의, 문제 네 가지와 도구 세 개, 목표와 재는 방법, 수용 기준을 적은 기능 39개</li>
+<li>도구 세 개 (14~20장): 하루 서비스 한 바퀴, ① 아침 시세(실제 aT 표 그림), ② 정산(카톡 · 사진, 구글 시트), ③ 입고 영상, 만든 원칙</li>
+<li>만든 과정 (21~25장): 열흘 동안의 순서, 사람이 정하고 AI가 만들고 AI로 시험하는 방식, AI 가상 상인 1000명 시험으로 고친 것, 12/10 초판과 12/15 최종 비교</li>
+<li>시연 · 결과 (26~29장): 시연, 12/15 현장 결과(아직 빈칸), 한계와 다음 단계, 마무리</li>
+</ol>
+<p>24장의 전후 숫자(하려던 일을 끝낸 비율 87.9% → 92.1% 등)는 AI가 만든 가상 상인 시험 결과입니다. 실제 상인 반응은 12/15 현장 값으로만 말합니다.</p>
+
+<h2>받은 피드백과 반영 (12/14 멘토 · 강사님)</h2>
+<p>12/14에 멘토와 강사님께 따로 피드백을 받았고, 12/15까지 대부분 사이트와 발표에 반영했습니다. 두 분 의견이 정반대인 곳은 정산의 비중 하나이며, 이것은 팀 결정으로 남겼습니다.</p>
+<table>
+<tr><th>누가</th><th>받은 피드백</th><th>반영</th><th>상태</th></tr>
+<tr><td>강사님</td><td>정산 입력은 파일 대신 수기 장부 · 영수증 사진, 카톡 글 복사를 AI가 읽게</td><td>카톡 글 붙이기 + 사진 3장 → AI 읽기 → 순이익 카드 (12/14 배포)</td><td>반영 [확인]</td></tr>
+<tr><td>강사님</td><td>카톡 시세 글을 줄글 대신 표 모양 그림으로</td><td>오늘 시세 표 그림 (1080px), 카톡방에 올리기 · 저장 (12/15 배포)</td><td>반영 [확인]</td></tr>
+<tr><td>강사님</td><td>첫 화면 숫자표 대신 그림으로</td><td>큰 그림 카드 3개, 품목마다 ▲▼ 금액을 크게</td><td>일부 반영 (막대 차트는 아님)</td></tr>
+<tr><td>멘토</td><td>상인이 품목을 고르고 알림을 맞추는 화면</td><td>알림 맞추기 화면: 품목 5개까지, 받을 시간 3가지, 표 그림 미리 보기 (12/15 배포)</td><td>반영 [확인] · 저절로 보내기는 아직</td></tr>
+<tr><td>멘토</td><td>발표 앞에 경매시장이 어떻게 도는지</td><td>6장 경매 운영 흐름, 7장 상인의 하루, 15장 하루 서비스 한 바퀴</td><td>반영</td></tr>
+<tr><td>멘토</td><td>"AI 공격"은 테스트 · 피드백 용어로, "하지 않는 것"은 핵심 원칙으로</td><td>"AI 사용자 테스트 · AI 검토"로 바꿈, 10장을 핵심 원칙 카드로</td><td>반영</td></tr>
+<tr><td>멘토</td><td>기능 개수와 데이터 종류를 분명히</td><td>기능 39개로 맞추고 출처 붙임, 자료를 "실제 aT 공공 자료 / 만든 예시 / 상인 1명 시트"로 나눔</td><td>반영</td></tr>
+<tr><td>멘토</td><td>결과는 "몇 시간 → 몇 분" 비포 · 애프터로</td><td>27장에 칸만 만들어 둠</td><td>12/15 현장 값을 기다림</td></tr>
+<tr><td>멘토</td><td>시연을 단계별로, 정산 플랫폼 벤치마킹 먼저</td><td>—</td><td>남은 목록 6 · 7번</td></tr>
+</table>
+<h3>정산을 어디에 둘까 (결정 필요)</h3>
+<table>
+<tr><th></th><th>멘토</th><th>강사님</th></tr>
+<tr><td>정산</td><td>지금 깊이로는 얕다. 앞으로의 목표 예시로만 보여 줘라</td><td>메인이자 킬러 기능. 앞에 세워라</td></tr>
+<tr><td>집중할 것</td><td>시세 알림 · 입고 영상</td><td>정산 (사진 · 카톡 입력)</td></tr>
+</table>
+<p>두 분 다 "당일 정산을 사진 · 카톡으로 빠르게"에는 동의합니다. 그래서 사이트의 당일 정산은 그대로 두고, 월 정산 · 주기 정산은 만들지 않고 앞으로의 목표 한 장으로만 보여 주자는 안을 냈습니다 [추론]. 발표 순서는 팀이 정합니다.</p>
+
+<h2>안 된 것과 바꾼 이유</h2>
+<p>방향을 바꾼 가장 큰 이유는 12/10 시장 인터뷰였고, 기술적으로 막힌 곳은 우회 길을 찾아 바꿨습니다.</p>
+<table>
+<tr><th>처음 계획</th><th>안 된 점 · 바꾼 이유</th><th>지금</th></tr>
+<tr><td>홍보 영상이 주 도구</td><td>12/10 인터뷰에서 상인이 정산 · 시세가 더 급하다고 말함</td><td>정산 · 시세가 먼저, 영상은 보조</td></tr>
+<tr><td>aT 웹 화면에서 시세를 직접 가져오기</td><td>서버에서 부르면 방화벽이 막음 (406)</td><td>aT 공공 자료 API로 가져옴</td></tr>
+<tr><td>같은 자료를 품목마다 여러 번 요청</td><td>요청이 많으면 aT가 막음 (429)</td><td>같은 주소를 같이 쓰고 잠시 보관해 다시 부르지 않음</td></tr>
+<tr><td>품목 5개를 코드에 고정</td><td>멘토: 상인마다 품목이 다르다</td><td>상인이 품목 5개까지 고름</td></tr>
+<tr><td>카톡으로 시세를 저절로 보내기</td><td>카카오 로그인 · 비즈 채널이 필요해 기간 안에 못 함</td><td>표 그림 미리 보기 → 상인이 직접 카톡방에 올림</td></tr>
+<tr><td>카톡 시세를 줄글로</td><td>강사님: 한눈에 안 들어온다</td><td>표 모양 그림</td></tr>
+<tr><td>정산을 PC 파일 올리기로</td><td>강사님: 상인은 수기 장부 · 영수증 · 카톡을 쓴다</td><td>카톡 글 붙이기 + 휴대폰 사진</td></tr>
+<tr><td>사진을 AI가 읽고 바로 확정</td><td>참외를 달걀로 읽은 적이 있음 [확인]</td><td>상인이 확인하고 고친 뒤 보냄. 확인을 계산 앞으로 옮기는 일은 남음</td></tr>
+<tr><td>정산 시범 코드를 한글로</td><td>휴대폰에서 "인터넷이 안 된다"는 오류처럼 보임</td><td>영문 · 숫자 코드만 받고, 한글이면 바로 알려 줌</td></tr>
+</table>
+<p>아직 못 한 것: 실제 휴대폰 카톡 공유, 정식 주소에서 실제 사진 AI 읽기, 농협 원본 파일 계산, 가락 → 대전 시세 영향 확인 [미확인].</p>
+</body>
+</html>

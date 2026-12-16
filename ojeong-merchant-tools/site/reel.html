@@ -1,27 +1,43 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>홍보 영상 만들기 · 오정시장 상인 도구</title>
 <meta name="description" content="도매상이 오늘 들어온 물건 사진을 고르면 AI가 글을 쓰고, 휴대폰이 15초 입고 안내 영상을 만들어 거래처 카톡 단톡방에 보냅니다.">
-<meta name="theme-color" content="#070B17">
+<meta name="theme-color" content="#F2F4F6">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles/site.css?v=15">
+<link rel="stylesheet" href="styles/reel-design.css?v=1">
+<link rel="stylesheet" href="styles/menubar.css?v=1">
+<link rel="stylesheet" href="styles/hannun.css?v=9">
 </head>
 <body class="pg-reel">
 <header class="top">
   <div class="wrap">
     <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a><a class="toplink" href="guide.html#reels">따라 하기</a></div>
-    <h1>홍보 영상 만들기</h1>
-    <p>사진으로 15초 영상을 만들어 거래처 카톡으로 보내요.</p>
+    <div class="reel-intro">
+      <div>
+        <h1>홍보 영상 <span>만들기</span></h1>
+        <p>사진 한 장으로 15초 영상을 만들어 거래처 카톡에 보내요.</p>
+      </div>
+      <img src="assets/art/home-reel.webp" alt="" width="112" height="112">
+    </div>
   </div>
 </header>
+<!-- 12/15 한눈: 4단계 줄 (맨 위에 붙음, 누르면 그 칸으로). js/hn-steps.js -->
+<nav class="hn-stepnav" aria-label="영상 만들기 단계"><div class="wrap">
+  <a href="#h1"><i></i><span>① 사진</span></a>
+  <a href="#h2"><i></i><span>② 가게·물건</span></a>
+  <a href="#h4"><i></i><span>③ 글·영상</span></a>
+  <a href="#h6"><i></i><span>④ 보내기</span></a>
+</div></nav>
 <main class="wrap">
   <section class="try" id="try" aria-labelledby="try-t">
-    <b id="try-t">처음이면 예시로 먼저 해 보세요</b>
-    <p>12/10 대추방울토마토 사진으로 만든 영상과 카톡 글이 바로 나와요. 아무 데도 보내지 않아요.</p>
-    <button class="btn btn-amber" id="tryGo" type="button" aria-controls="tryOut" aria-expanded="false">예시로 해 보기</button>
+    <div class="reel-try-head">
+      <div><b id="try-t">영상 만들기가 처음이라면</b><p>토마토 사진으로 만든 영상과 카톡 글을 봐요.</p></div>
+      <button class="btn btn-line" id="tryGo" type="button" aria-controls="tryOut" aria-expanded="false">예시로 해 보기</button>
+    </div>
     <div class="tryout" id="tryOut" hidden>
       <p class="tstep">예시 · 사진 1장을 골랐어요</p>
       <div class="tphotos">
@@ -49,9 +65,9 @@
       <a class="mine" href="#h1">이제 내 사진으로 만들기 ↓</a>
     </div>
   </section>
-  <section class="card" aria-labelledby="h1">
-    <h2 id="h1"><span class="no">1</span>사진·동영상 고르기 (1~4개)</h2>
-    <p class="hint">물건 사진 한 장, 상자 글씨가 보이는 사진 한 장이면 돼요.</p>
+  <section class="card reel-media-card" aria-labelledby="h1">
+    <h2 id="h1"><span class="no">1</span>사진·동영상 고르기</h2>
+    <p class="hint">물건 사진 한 장이면 시작할 수 있어요. 사진과 동영상은 최대 4개까지 골라요.</p>
     <label class="pick" id="drop"><input id="files" type="file" accept="image/*,video/*" multiple><span>＋ 사진·동영상 고르기 <span class="dnd">또는 여기로 끌어다 놓기</span></span></label>
     <p class="msg" id="msg0" role="status" aria-live="polite"></p>
     <div class="thumbs" id="thumbs"></div>
@@ -192,8 +208,10 @@
   <p class="foot">AI 글은 Claude(Anthropic)가 써요. 보내기 전에 사실인지 확인해 주세요. 사진은 저장하지 않고, 영상·그룹·기록은 이 휴대폰에만 있어요.</p>
 </main>
 <script src="js/reel-render.js?v=5"></script>
-<script src="js/reel.js?v=9"></script>
+<script src="js/reel.js?v=10"></script>
 <script src="js/try.js?v=4"></script>
+<script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=3"></script>
+<script src="js/menubar.js?v=1"></script>
 </body>
 </html>

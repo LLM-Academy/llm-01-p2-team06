@@ -19,7 +19,8 @@ writeFileSync(new URL('styles/site.css', ART), css);
 // 12/14 2차 공방: item-alias.js(상인이 부르는 품목 이름 → aT 이름)
 // 12/13 공방 수정: try-early.js(정산 예시를 스크립트가 오기 전에 눌러도 기억)
 // 12/13 A6: 아래 탭(tabbar.js) 대신 '← 뒤로'(nav.js), 영상·정산 '예시로 해 보기'(try.js), 첫 화면 예비 시세(sise-sample.js)·품목 이름표(live-items.js)
-for (const f of ['js/home.js', 'js/about.js', 'js/nav.js', 'js/try.js', 'js/sise-sample.js', 'js/live-items.js', 'js/try-early.js', 'js/item-alias.js']) writeFileSync(new URL(f, ART), rd(new URL(f, SITE)));
+// 12/15 오늘 시세 표 그림: sise-pic.js (첫 화면 노란 버튼). 12/15 알림 설정: my-items.js(첫 화면 '내 품목' 칸). 알림 화면(alert.html)은 시세 서버가 필요해 아래에서 정식 주소 새 창으로
+for (const f of ['js/home.js', 'js/about.js', 'js/nav.js', 'js/try.js', 'js/sise-sample.js', 'js/live-items.js', 'js/try-early.js', 'js/item-alias.js', 'js/my-items.js', 'js/sise-pic.js']) writeFileSync(new URL(f, ART), rd(new URL(f, SITE)));
 // 전광판 숫자 글꼴(Paperlogy)은 CDN이 없어 파일째 둔다
 mkdirSync(new URL('fonts/', ART), { recursive: true });
 copyFileSync(new URL('fonts/paperlogy-8.woff2', SITE), new URL('fonts/paperlogy-8.woff2', ART));
@@ -38,7 +39,7 @@ for (const pg of ['index', 'about', 'guide', 'settle']) {
   if (meta) s = s.replace(/(<title>[^<]*<\/title>\n)/, `$1${meta}\n`);
   s = s.replace(/href="\.\/"/g, 'href="index.html"');
   // 서버가 필요한 화면은 정식 주소 새 창으로
-  s = s.replace(/href="(live|reel|card)\.html(#[^"]*)?"/g, (_, p, h) => `href="${LIVE}${p}.html${h || ''}" target="_blank" rel="noopener"`);
+  s = s.replace(/href="(live|reel|card|alert)\.html(#[^"]*)?"/g, (_, p, h) => `href="${LIVE}${p}.html${h || ''}" target="_blank" rel="noopener"`);
   if (pg === 'settle') s = s.replace("font-src 'self';", "font-src 'self' https://cdn.jsdelivr.net;");
   writeFileSync(new URL(pg + '.html', ART), s);
   console.log('아티팩트/' + pg + '.html', s.length);

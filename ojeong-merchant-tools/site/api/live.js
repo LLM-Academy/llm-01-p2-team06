@@ -10,6 +10,7 @@
 //                                 정산 화면은 날짜와 품목 키만 보내고, 상인의 장부 숫자는 보내지 않는다.
 //   GET /api/live?view=text       오늘 기록으로 만든 카톡 글 (밤 11시 카톡과 같은 규칙·같은 모양, 실시간 경매정보만 씀).
 //                                 상인이 화면에서 눌러 복사·카톡 공유한다. 서버는 보내지 않는다.
+//                                 12/15: table = 같은 줄을 칸으로 (화면의 '오늘 시세 표 그림', js/sise-pic.js)
 //   GET /api/live?view=size       가락 크기·등급별 값: 가장 최근 aT 정산정보(15141809)에서
 //     실시간 경매정보에는 크기·등급 칸이 없다 [확인 2026-12-11]. 정산정보는 경매가 끝나고 한참 뒤에 올라온다
 //     (12/11 기록은 12시 50분 무렵에도 없었음). 그래서 오늘부터 하루씩 거슬러 크기 기록이 있는 날을 찾는다.
@@ -18,7 +19,7 @@
 // 공공 자료라 비밀값 없이 열어 둔다. 인증키는 서버에만 있다.
 // 공공데이터 하루 10,000번 한도를 넘지 않게 같은 답을 Vercel CDN에 잠깐 둔다:
 //   경매 시간(한국 0:30~11:00)에는 3분(12/11 사용자 결정, 하루 한도 여유), 그 밖에는 10분. 한 번 가져올 때 aT를 20~30번 부른다.
-import { collect, linkGarak, kakaoText, OJEONG, GARAK, addDays } from './_lib/sise-core.js';
+import { collect, linkGarak, kakaoText, kakaoTable, OJEONG, GARAK, addDays } from './_lib/sise-core.js';
 import { ITEMS } from './_lib/sise-items.js';
 import { CODES } from './_lib/sise-codes.js';
 import { makeApiDay, makeSettleDay } from './_lib/datagokr.js';
@@ -156,10 +157,13 @@ export default async function handler(req, res) {
       linkGarak(oj.rows, ga.every, ga.plain);
       // 2차 E3(B3-2) + E2(B2-1): 오늘 글이고 한국 시각 낮 12시 전이면, 아직 안 올라온 품목을 '그날 경매 없음'이 아니라
       //   '아직 기록 없음: …' 한 줄로 (글자만 바꿈. 계산·밤 11시 글은 그대로. 12시가 지나면 '그날 경매 없음'이 맞는 말)
-      const text = kakaoText(oj, date, ga, { pending: date === today && hm < 12 * 60 });
+      const pending = { pending: date === today && hm < 12 * 60 };
+      const text = kakaoText(oj, date, ga, pending);
+      // 12/15: 같은 줄을 칸으로도 (화면이 '오늘 시세 표 그림'을 그림. 글과 같은 자료라 aT를 더 부르지 않음)
+      const table = kakaoTable(oj, date, ga, pending);
       console.log(JSON.stringify({ kind: 'live-text', date, garak: ga.rows.length, ojeong: oj.rows.length }));
       return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '),
-        garakAsOf: ga.meta.asOf, ojeongAsOf: oj.meta.asOf, text });
+        garakAsOf: ga.meta.asOf, ojeongAsOf: oj.meta.asOf, text, table });
     } catch (e) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
       console.error('live text 실패', String(e.message || e));

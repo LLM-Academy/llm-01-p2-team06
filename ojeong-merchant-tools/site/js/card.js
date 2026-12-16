@@ -10,6 +10,33 @@
   var cv = $('cv'), ctx = cv.getContext('2d'), W = 1080, H = 1350;
   // 12/14 디자인 검토 3번: 거래처에 나가는 그림도 사이트 새벽 색으로 (이름은 예전 그대로: plum = 새벽 남색, lime = 호박)
   var C = { bg: '#F7F5F0', plum: '#0C132E', ink: '#151A28', ink2: '#5A5F6E', lime: '#FFC24A', lilac: '#EFEBE2', line: '#E2DDD2', onDark2: '#C3C7D3' };
+  // 12/15 한눈: 바탕(머리·바닥 띠) 색 4가지. 기본은 예전 그대로 '밤하늘'. 고른 것은 이 휴대폰에 기억
+  var THEMES = [
+    { id: 'night', label: '밤하늘', plum: '#0C132E', lime: '#FFC24A' },
+    { id: 'orange', label: '귤빛', plum: '#B23A0B', lime: '#FFE3C7' },
+    { id: 'board', label: '칠판', plum: '#22372B', lime: '#F5D76E' },
+    { id: 'ink', label: '깔끔', plum: '#191F28', lime: '#E5E8EB' }
+  ];
+  var themeId = 'night';
+  try { themeId = localStorage.getItem('ojeong.cardTheme') || 'night'; } catch (e) { /* 기억 못 해도 됨 */ }
+  function setTheme(id, keep) {
+    var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+    themeId = t.id; C.plum = t.plum; C.lime = t.lime;
+    var box = document.getElementById('theme');
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('[data-theme]'), function (b) { b.setAttribute('aria-checked', b.getAttribute('data-theme') === themeId); });
+    if (keep) { try { localStorage.setItem('ojeong.cardTheme', themeId); } catch (e) { /* 없음 */ } }
+  }
+  (function () {
+    var box = document.getElementById('theme'); if (!box) return;
+    box.innerHTML = THEMES.map(function (t) {
+      return '<button type="button" role="radio" aria-checked="false" data-theme="' + t.id + '"><i style="background:linear-gradient(180deg,' + t.plum + ' 0 34%,#F7F5F0 34% 82%,' + t.plum + ' 82%)"><b style="background:' + t.lime + '"></b></i>' + t.label + '</button>';
+    }).join('');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-theme]'); if (!b) return;
+      setTheme(b.getAttribute('data-theme'), true); schedule();
+    });
+  })();
+  setTheme(themeId, false);
   var FONT = 'CardSans, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
   // ---------- 가게 정보 (입고 영상 화면과 같이 씀) ----------
@@ -227,10 +254,11 @@
       document.body.appendChild(ta); ta.select();
       // 12/13 2차 E5(B5-3): execCommand 가 false 를 돌려주면(카톡 안 브라우저 등) '복사했어요'라고 하지 않는다
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      if (ok) done(); else { say('복사가 안 됐어요. 아래 글을 길게 눌러 복사해 주세요.', true); pickText(); }
+      if (ok) done(); else { say('복사가 안 됐어요. 미리 보기의 글을 길게 눌러 복사해 주세요.', true); pickText(); }
       document.body.removeChild(ta);
     }
     function pickText() {   // 아래 글 미리 보기를 골라 두어 길게 누르기 쉽게
+      $('notice-text-view').checked = true;
       try { var el = $('txt'), r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 옛 브라우저 */ }
     }
   });

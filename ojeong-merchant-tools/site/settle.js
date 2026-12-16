@@ -592,6 +592,27 @@
       return t ? { rows: t.rows.length, sum: t.sum, missing: t.missing.slice(), totals: t.totals.slice() } : null;
     },
     hasBuy: function () { return !!(state.buy && !state.buy.missing.length && state.buy.rows.length); },
+    // 12/15 카톡·사진 정산 (settle-kakao.js): 마지막 계산 결과, 판 것 줄, 카톡에서 읽은 판 것 넣기, 단가 넣기, 모두 비우기
+    last: function () { return last; },
+    allSales: function () { return allSales(); },
+    dayLabel: function () { return dayLabel(); },
+    sales: function () { return state.sales; },
+    setKakao: function (list) {
+      state.sales = state.sales.filter(function (s) { return !s.kakao && (s.auto || s.customer || s.key || s.qty || s.price); }).concat((list || []).map(function (x) {
+        return { customer: x.customer, key: x.matched ? S.keyOf(x.variety, x.spec) : '', variety: x.variety, spec: x.spec, qty: String(x.qty), price: x.price > 0 ? String(x.price) : '', kakao: true, said: x.said || '' };
+      }));
+      renderSales(); compute();
+    },
+    setPrice: function (i, v) { var s = state.sales[i]; if (!s) return; s.price = v; renderSales(); compute(); },
+    reset: function () {
+      var R = window.Receipts, FU = window.SettleFilesUI, AI = window.SettleAI;
+      hideUndo(); if (FU) FU.clear(); if (AI) AI.clear(); if (R) R.clear();
+      $('buyText').value = ''; $('saleText').value = ''; $('other').value = '';
+      state = { buyMap: null, saleMap: null, aliases: {}, sales: [], buy: null, salePaste: null, sise: null };
+      var d = new Date(); $('day').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      dirty = false;
+      readBuy(); readSalePaste(); renderSales(); compute();
+    },
     split: function () { return { names: state.buy && state.buy.split ? state.buy.split.map(function (x) { return x.name; }) : [], lines: state.sales.filter(function (s) { return s.auto; }).length, noPrice: noPrice() }; }
   };
   renderSales(); compute();

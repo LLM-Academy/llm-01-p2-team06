@@ -35,6 +35,15 @@ ok(t.indexOf('가락시장') < t.indexOf('오정시장'), '가락이 위, 오정
 ok(/대추방울 5kg 상자 16,400원 · 등급 기록 없음 · 전날 10,784원보다 52% ↑/.test(t), '오정: 물량으로 평균, 전날과 같은 규격끼리 비교');
 ok(/\(가락 15,000원/.test(t), '오정 줄에 같은 규격 가락 값을 붙임');
 ok(/s-maxage=600/.test(r.h['Cache-Control']), 'aT를 덜 부르게 10분 동안 같은 답');
+// 12/15 표 그림: 글과 같은 줄을 칸으로 (table). 숫자는 글과 똑같아야 한다
+const tb = r.body.table, ojs = tb && tb.sections.find((s) => s.market === 'ojeong'), gas = tb && tb.sections.find((s) => s.market === 'garak');
+const tr = ojs && ojs.rows[0];
+ok(tb && tb.date === '2026-12-10' && tb.label === '12/10(목)' && tb.sections.length === 2, '표 자료: 날짜와 두 시장');
+ok(tr && tr.name === '대추방울' && tr.unit === '5kg 상자' && tr.avg === 16400 && tr.prevAvg === 10784 && tr.kind === 'up' && Math.round(tr.pct) === 52 && /\(가락 15,000원/.test(`(${tr.garak}`),
+  `표 오정 줄 = 글 오정 줄 (값 ${tr && tr.avg}, 전날 ${tr && tr.prevAvg}, ${tr && tr.kind}, ${tr && tr.garak})`);
+ok(t.includes(`${(tr.avg).toLocaleString('ko-KR')}원`) && ojs.time === '05:22' && gas.time === '03:10', '표의 값 · 시각이 글과 같음');
+ok(gas && gas.rows.length === 1 && gas.rows[0].avg === 15000 && gas.rows[0].kind === 'up', '표 가락 줄도 글과 같은 줄');
+ok(tr.qty === 100 && gas.rows[0].qty > 0, `표 줄에 물량 (그림의 가락 칸은 물량 많은 줄만 씀) ${tr.qty}`);
 mode = 'empty';
 r = await call('?view=text&date=2026-12-11');
 ok(r.code === 200 && !r.body.ok && /아직 없어요/.test(r.body.why) && !r.body.text, '기록 없는 날: 이유만, 지난 기록으로 채우지 않음');

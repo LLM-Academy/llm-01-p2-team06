@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>발표 자료 · 오정시장 상인 도구</title>
 <meta name="description" content="오정시장 상인 도구 기획 시제품의 근거, 기능 현황, 쓰는 흐름, 일정.">
-<meta name="theme-color" content="#070B17">
+<meta name="theme-color" content="#F2F4F6">
 <link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles/site.css?v=15">
+<link rel="stylesheet" href="styles/menubar.css?v=1">
+<link rel="stylesheet" href="styles/hannun.css?v=9">
 </head>
 <body class="pg-about">
 <header class="top">
@@ -22,13 +24,25 @@
       <span><span class="ev hyp">가설</span> 아직 근거 없음</span>
       <span><span class="ev un">미확인</span> 아직 못 봄</span>
     </div>
-    <nav class="toc" aria-label="이 페이지 목차">
-      <a href="#problems">확인한 문제</a><a href="#changed">바꾼 것</a><a href="#status">기능 현황</a><a href="#flow">쓰는 흐름</a><a href="#measure">재는 방법</a><a href="#schedule">일정</a>
-    </nav>
   </div>
 </header>
 
+<!-- 12/15 한눈: 맨 위에 붙는 칩 목차 (지금 보는 칸 표시는 js/hn-steps.js) -->
+<nav class="hn-stepnav hn-chipnav" aria-label="이 페이지 목차"><div class="wrap">
+      <a href="#problems">확인한 문제</a><a href="#changed">바꾼 것</a><a href="#status">기능 현황</a><a href="#flow">쓰는 흐름</a><a href="#measure">재는 방법</a><a href="#schedule">일정</a>
+</div></nav>
 <main class="wrap">
+
+  <!-- 12/15 한눈: 숫자 타일 (아래 '기능 현황'의 합계와 같은 숫자) -->
+  <section class="hn-card hn-tiles" aria-labelledby="hnTileT">
+    <div class="hn-ct"><h2 id="hnTileT">기능 39개 한눈에</h2><span class="hn-sub">기능명세 시트 12/12</span></div>
+    <div class="hn-tilegrid">
+      <a href="#status" class="t1"><b class="num">27</b><span>시연에서 됨</span></a>
+      <a href="#status" class="t2"><b class="num">4</b><span>만듦 · 확인 전</span></a>
+      <a href="#status" class="t3"><b class="num">5</b><span>다음 단계</span></a>
+      <a href="#status" class="t4"><b class="num">3</b><span>이번에 하지 않음</span></a>
+    </div>
+  </section>
   <section class="block" id="problems" aria-labelledby="b1">
     <h2 id="b1">상인에게 확인한 문제</h2>
     <p>홍보보다 정산과 시세가 먼저 급했습니다. <span class="ev ok">확인</span> 12/10 인터뷰</p>
@@ -160,6 +174,8 @@
 </footer>
 
 <script src="js/about.js"></script>
+<script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=3"></script>
+<script src="js/menubar.js?v=1"></script>
 </body>
 </html>

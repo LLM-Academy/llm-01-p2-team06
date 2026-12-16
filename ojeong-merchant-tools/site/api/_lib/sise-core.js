@@ -254,6 +254,29 @@ export function kakaoLines(oj, date, garak, opts = {}) {
   return L;
 }
 
+// 12/15 표 그림용: kakaoLines 와 같은 줄 · 같은 순서를 글자 대신 칸으로 (화면이 표 그림을 그린다).
+//   글(kakaoText)과 밤 11시 카톡(api/sise.js)은 이 함수를 쓰지 않으므로 그대로다.
+export function kakaoTable(oj, date, garak, opts = {}) {
+  const sections = [];
+  for (const sec of sectionsOf(oj, garak)) {
+    const rows = [];
+    for (const [kind] of ORDER) {
+      if (kind === 'none' && !sec.showNone) continue;
+      const part = sec.rows.filter((r) => r.kind === kind);
+      if (kind === 'down' || kind === 'up') part.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+      for (const r of part) {
+        rows.push({ kw: r.kw, name: r.name, variety: r.variety, unit: r.unit, gradeTxt: r.gradeTxt || '', avg: r.avg,
+          prevAvg: r.prevAvg ?? null, qty: r.qty ?? null, kind: r.kind, pct: r.pct ?? null, change: r.change, qtyNote: r.qtyNote || '',
+          otherPrev: r.prevDate && sec.prevDate && r.prevDate !== sec.prevDate ? r.prevDate : null, garak: r.garak || null });
+      }
+    }
+    const wait = opts.pending ? sec.missing.filter((x) => x.endsWith(NO_TRADE)).map((x) => x.slice(0, -NO_TRADE.length)) : [];
+    const miss = sec.missing.filter((x) => !(opts.pending && x.endsWith(NO_TRADE)));
+    sections.push({ market: sec.showNone ? 'ojeong' : 'garak', title: sec.title, time: sec.time, prevDate: sec.prevDate, rows, wait, miss });
+  }
+  return { date, label: dayLabel(date), prevDate: oj.meta.prevDate || null, garakNote: garak ? garakNote(oj.rows) : '', sections };
+}
+
 // make.py kakao_text 와 같은 글 (한 덩어리)
 export function kakaoText(oj, date, garak, opts) {
   return kakaoLines(oj, date, garak, opts).map((x) => x.s).join('\n').replace(/\s+$/, '') + '\n';

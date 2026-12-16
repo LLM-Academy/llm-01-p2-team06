@@ -2,7 +2,7 @@
 // 묶음 = 아티팩트/* + site/api·vercel.json·package*.json·.vercelignore + live·reel·card 화면
 //       + js(live, live-items, live-text, reel, reel-render, card). index·guide 안의 절대 주소 → 상대 주소.
 // 쓰는 법: node src/bundle.mjs <묶음 폴더>   (배포는 그 폴더에서 npx vercel deploy --prod, 사용자 확인 뒤)
-import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,8 +14,18 @@ if (existsSync(out)) rmSync(out, { recursive: true });
 mkdirSync(out, { recursive: true });
 cpSync(art, out, { recursive: true, filter: (p) => !p.endsWith('.DS_Store') });
 cpSync(join(site, 'api'), join(out, 'api'), { recursive: true });
-for (const f of ['vercel.json', 'package.json', 'package-lock.json', '.vercelignore', 'live.html', 'reel.html', 'card.html']) cpSync(join(site, f), join(out, f));
-for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
+for (const f of ['vercel.json', 'package.json', 'package-lock.json', '.vercelignore', 'live.html', 'reel.html', 'card.html', 'alert.html']) cpSync(join(site, f), join(out, f));
+// 12/15: 알림 화면 alert·my-items, 표 그림 sise-pic
+for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'intro']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
+// 12/15 한눈 홈 · 아래 메뉴판 · 화면별 새 스타일과 그림 (12/15 배포 때 빠져 있던 것들)
+for (const f of ['home2', 'menubar', 'theme-c', 'theme-kraft', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));
+// 12/16 한눈 7화면: 정산 맨 위 순이익 칸은 site/settle-kakao.js 에 있다 (아티팩트 쪽은 옛것이라 덮어씀)
+cpSync(join(site, 'settle-kakao.js'), join(out, 'settle-kakao.js'));
+for (const f of ['pretendard-500', 'pretendard-700']) cpSync(join(site, 'fonts', f + '.woff2'), join(out, 'fonts', f + '.woff2'));
+for (const f of readdirSync(join(site, 'assets', 'art'))) if (/^(fruit-|c-bg-market|home-dawn-market|sheet-|settle-.*-warm|home-.*-warm)/.test(f) && f.endsWith('.webp')) cpSync(join(site, 'assets', 'art', f), join(out, 'assets', 'art', f));
+// 12/15 정산 화면 「구글 시트로 장부를 쓰면」: 복사할 시트 스크립트는 시트자동/정산자동.gs 를 원본으로
+mkdirSync(join(out, 'sheet'), { recursive: true });
+cpSync(join(root, '시트자동', '정산자동.gs'), join(out, 'sheet', 'settle-auto.txt'));
 for (const f of ['index.html', 'guide.html', 'about.html', 'settle.html']) {
   const p = join(out, f);
   const s = readFileSync(p, 'utf8').replace(/href="https:\/\/ojeong-merchant-tools\.vercel\.app\/([^"]*)"( target="_blank" rel="noopener")?/g, 'href="$1"');

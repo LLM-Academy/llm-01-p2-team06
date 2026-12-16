@@ -1,0 +1,42 @@
+/* 12/15 아래 메뉴판 (홈과 같은 B안: 떠 있는 흰 판 + 칸마다 색 타일) — 홈 말고 다른 화면 7개에 붙임.
+   js/menubar.js 가 판과 '더보기'를 만들어 붙인다. 화면마다 색 테마가 달라도 판은 늘 같은 흰 판.
+   홈(index.html)은 같은 모양을 styles/home2.css 에 따로 갖고 있음 (값을 바꾸면 두 곳을 같이). */
+html.has-mb body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.t-tabs{position:fixed;z-index:35;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:576px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 6px 9px;border-radius:26px;background:#fff;box-shadow:0 10px 30px rgba(25,31,40,.22),0 0 0 1px rgba(25,31,40,.06);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif}
+.t-tabs a,.t-tabs button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;letter-spacing:0;color:#4E5968;text-decoration:none;cursor:pointer}
+.t-tabs i{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-style:normal;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.t-tabs a:active i,.t-tabs button:active i{transform:scale(.92)}
+.t-tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.t-tabs .t1 i{background:#F2F4F6;color:#4E5968}
+.t-tabs .t2 i{background:#E8F5EC;color:#1F9D55}
+.t-tabs .t3 i{background:#FDECEE;color:#E42939}
+.t-tabs .t4 i{background:#FFF1E6;color:#EE6A12}
+.t-tabs .t5 i{background:#F2F4F6;color:#6B7684}
+.t-tabs .on{color:#191F28}
+.t-tabs .on i{background:#191F28;color:#fff}
+.t-tabs a:focus-visible i,.t-tabs button:focus-visible i{outline:2px solid #EE6A12;outline-offset:2px}
+html.mb-typing .t-tabs{display:none}
+html.mb-typing body{padding-bottom:0}
+
+.t-more{position:fixed;inset:0;z-index:60;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;color:#191F28}
+.t-more[hidden]{display:none}
+.t-dim{position:absolute;inset:0;background:rgba(25,31,40,.42);animation:mb-fade .25s ease}
+.t-sheet{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;padding:8px 14px calc(20px + env(safe-area-inset-bottom));animation:mb-up .4s cubic-bezier(.16,1,.3,1)}
+.t-sheeth{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 6px}
+.t-sheeth h2{margin:0;font-size:19px;line-height:1.4;color:#191F28;outline:none}
+.t-x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;cursor:pointer;color:#4E5968}
+.t-x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+.t-sheet a{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 6px;border-radius:14px;text-decoration:none;color:#191F28}
+.t-sheet a:active,.t-sheet a[aria-current=page]{background:#F2F4F6}
+.t-sheet a i{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-style:normal}
+.t-sheet a i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t-sheet .c1{background:#FFF6D9;color:#B07800}.t-sheet .c2{background:#E8F5EC;color:#1F9D55}.t-sheet .c3{background:#EAF2FE;color:#2F6FDB}.t-sheet .c4{background:#F3EEFF;color:#7048E8}.t-sheet .c5{background:#F2F4F6;color:#4E5968}
+.t-sheet a span{font-size:13.5px;line-height:1.4;color:#6B7684}
+.t-sheet a b{display:block;font-size:16px;line-height:1.4;color:#191F28}
+@keyframes mb-fade{from{opacity:0}}
+@keyframes mb-up{from{transform:translateY(40px);opacity:0}}
+@media (max-width:370px){.t-tabs{left:8px;right:8px}.t-tabs i{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.t-dim,.t-sheet{animation:none}.t-tabs i{transition:none}}
+@media print{.t-tabs,.t-more{display:none}}
+/* 정산 '되돌리기' 알림이 메뉴판에 가리지 않게 위로 */
+html.has-mb .pg-settle .undo{bottom:calc(100px + env(safe-area-inset-bottom))}

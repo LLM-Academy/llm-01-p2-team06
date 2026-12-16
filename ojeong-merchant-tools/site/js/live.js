@@ -1,4 +1,5 @@
 // 실시간 경매 시세 화면: /api/live 를 불러 그리고, 경매 중이면 3분마다 다시 부른다 (화면을 안 볼 때는 쉼)
+// 12/15 알림 설정: 맨 위 '내 품목' 칸, 품목 차례도 내 품목 먼저 (js/my-items.js)
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -35,10 +36,17 @@
   function hhmm(t) { return t ? String(t).slice(11, 16) : ''; }
   // 2차 E3(B3-12): 카톡 글(서버 judge)과 같은 반올림(짝수 쪽). 화면 9% · 글 8%처럼 갈리지 않게
   function roundEven(x) { var f = Math.floor(x), d = x - f; return Math.abs(d - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); }
-  function mark(r) {
-    if (r.kind === 'up') return '<span class="c up">▲' + Math.abs(roundEven(r.pct)) + '%</span>';
-    if (r.kind === 'down') return '<span class="c down">▼' + Math.abs(roundEven(r.pct)) + '%</span>';
-    if (r.kind === 'flat') return '<span class="c flat">━ 비슷</span>';
+  // 12/15 멘토링 개편: % 대신 "▲ 1,200원 올라"를 크게 (오르내린 원 = 보이는 오늘 값 − 보이는 전날 값, %는 작게 곁에)
+  function mark(r, compact) {
+    var d = r.prevAvg != null && r.avg != null ? Math.round(r.avg) - Math.round(r.prevAvg) : null;
+    var pc = r.pct != null ? Math.abs(roundEven(r.pct)) + '%' : '';
+    if ((r.kind === 'up' || r.kind === 'down') && d) {
+      var up = r.kind === 'up';
+      var direction = up ? '올랐어요' : '내렸어요';
+      return '<span class="c ' + (up ? 'up' : 'down') + '"><b><span aria-hidden="true">' + (up ? '▲ ' : '▼ ') + '</span>' + Math.abs(d).toLocaleString('ko-KR') + '원</b> ' +
+        (compact ? '<span class="sr">' + direction + '</span>' : direction) + (pc ? ' · ' + pc : '') + '</span>';
+    }
+    if (r.kind === 'flat' || r.kind === 'up' || r.kind === 'down') return '<span class="c flat"><b>━ 비슷</b>' + (compact ? '' : ' 전날과 거의 같아요') + '</span>';
     return '<span class="c none">비교 못 함</span>';   // 2차 E3(B3-14): 첫 화면과 같은 말
   }
   // 2차 E3(B3-10): 물량은 '상자'를 붙이지 않고(봉지·트레이도 있음) 맨 앞에 '오늘 물량'으로. '전날 ○원' 뒤에 붙어 전날 물량으로 읽히지 않게
@@ -69,8 +77,11 @@
       $('info').textContent = '오정 · 크기·등급 기록 없음';
       return;
     }
-    if (!size) { out.innerHTML = '<div class="empty">가락 크기별 값을 가져오는 중…</div>'; return; }
-    if (!size.ok) { out.innerHTML = '<div class="err">' + esc(plain(size.why)) + '</div>'; return; }
+    if (!size || !size.ok) {
+      $('info').textContent = '가락 · 크기·등급별 정산 기록';
+      out.innerHTML = !size ? '<div class="empty">가락 크기별 값을 가져오는 중…</div>' : '<div class="err">' + esc(plain(size.why)) + '</div>';
+      return;
+    }
     if (!size.date) {
       out.innerHTML = '<div class="empty">최근 ' + size.tried.length + '일 동안 가락 정산 기록(크기·등급)이 아직 없어요.</div>';
       $('info').textContent = '가락 · 크기·등급 기록 없음';
@@ -80,7 +91,7 @@
     var html = '<p class="sizenote"><b>' + md(size.date) + ' 가락 정산 기록</b>이에요. 크기·등급은 실시간 기록엔 없고, 경매 뒤 한참 있다 올라오는 정산 기록에만 있어요.' +
       (today && size.date < today ? ' <b>오늘(' + md(today) + ') 것은 아직 안 올라왔어요.</b>' : '') + '</p><div class="grid">';
     size.items.forEach(function (it) {
-      html += '<section class="item" aria-label="' + esc(it.kw) + ' 크기별"><h2>' + esc(it.kw) + (it.more ? '<small>물량 많은 ' + it.rows.length + '줄 · ' + it.more + '줄 더 있음</small>' : '') + '</h2><ul>';
+      html += '<section class="item" aria-label="' + esc(it.kw) + ' 크기별"><h2><span class="ih">' + (window.ItemPic ? ItemPic.html(it.kw) : '') + esc(it.kw) + '</span>' + (it.more ? '<small>물량 많은 ' + it.rows.length + '줄 · ' + it.more + '줄 더 있음</small>' : '') + '</h2><ul>';
       if (!it.rows.length) html += '<li class="none-row">크기·등급 기록 없음</li>';
       it.rows.forEach(function (r) {
         html += '<li><span class="n">' + esc(r.name) + '<small>' + esc(r.unit) + '</small><br><span class="sz">' + esc(r.size) + '</span></span><span class="p">' + wonP(r.avg) + '</span>' +
@@ -122,15 +133,92 @@
     }).join('<i> · </i>') + '</span>';
   }
   var FIRST = 4, open = {};
+  // 12/15 한눈: 맨 위 '오른 것 · 내린 것 · 비슷' 칸을 누르면 그 줄만, 정렬 칩 (시안/한눈_전체/live.html)
+  var kindPick = null, sortPick = 'base', rowPick = null;
+  function moveOf(r) {
+    var d = r.prevAvg != null && r.avg != null ? Math.round(r.avg) - Math.round(r.prevAvg) : null;
+    if ((r.kind === 'up' || r.kind === 'down') && d) return r.kind;
+    if (r.kind === 'flat' || r.kind === 'up' || r.kind === 'down') return 'flat';
+    return 'none';
+  }
+  function bestPct(it, k) {   // 품목 안에서 가장 많이 오른(내린) 줄의 %
+    var b = 0;
+    it.rows.forEach(function (r) { if (moveOf(r) === k && r.pct != null) b = Math.max(b, Math.abs(r.pct)); });
+    return b;
+  }
+  function drawSum() {
+    var box = $('hnSum'); if (!box) return;
+    var ok = view === 'now' && data && data.ok && data.markets[pick].items.some(function (it) { return it.rows.length; });
+    box.hidden = !ok; if (!ok) return;
+    var n = { up: 0, down: 0, flat: 0 };
+    data.markets[pick].items.forEach(function (it) { it.rows.forEach(function (r) { var k = moveOf(r); if (n[k] != null) n[k]++; }); });
+    $('hnTiles').innerHTML = [['up', 'u', '오른 것'], ['down', 'd', '내린 것'], ['flat', 's', '비슷']].map(function (x) {
+      return '<button type="button" class="' + x[1] + '" data-kind="' + x[0] + '" aria-pressed="' + (kindPick === x[0]) + '"><b class="num">' + n[x[0]] + '</b><span>' + x[2] + '</span></button>';
+    }).join('');
+    $('hnSumT').textContent = (pick === 'garak' ? '가락' : '오정') + ' 한눈 요약';
+    Array.prototype.forEach.call(document.querySelectorAll('#hnSort [data-sort]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sort') === sortPick); });
+    $('hnSumSay').textContent = kindPick ? '아래는 ' + { up: '오른', down: '내린', flat: '비슷한' }[kindPick] + ' 줄만 보여요. 한 번 더 누르면 모두.' : '칸을 누르면 그 줄만 봐요.';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-kind],[data-sort]');
+    if (!b || !b.closest('#hnSum')) return;
+    if (b.hasAttribute('data-kind')) { var k = b.getAttribute('data-kind'); kindPick = kindPick === k ? null : k; }
+    else sortPick = b.getAttribute('data-sort');
+    draw();
+  });
+  var MARKET = { ojeong: '오정', garak: '가락' };
+
+  function otherMarket() { return pick === 'ojeong' ? 'garak' : 'ojeong'; }
+
+  function comparable(row) {
+    return row.avg != null && row.qty >= 30 && !(row.kind === 'none' && row.pct != null && Math.abs(row.pct) > 60);
+  }
+
+  function matchingPrice(row, otherItem) {
+    if (!otherItem || !comparable(row)) return null;
+    var matches = otherItem.rows.filter(function (candidate) {
+      return candidate.variety === row.variety && candidate.name === row.name && candidate.unit === row.unit;
+    });
+    // API에 같은 이름·포장 규격이 여러 줄이면 임의의 한 가격을 짝짓지 않는다.
+    return matches.length === 1 && comparable(matches[0]) ? matches[0] : null;
+  }
+
+  function marketPrice(market, row, missing) {
+    var label = '<span class="market-name">' + MARKET[market] + '</span>';
+    var cls = 'market-price' + (market === pick ? ' market-primary' : '');
+    if (!row) return '<div class="' + cls + '">' + label + '<span class="market-empty">' + missing + '</span></div>';
+    var basis = row.prevAvg == null ? '직전 경매 기록 없음' :
+      (row.prevDate ? md(row.prevDate) + ' 대비' : '직전 경매 대비');
+    return '<div class="' + cls + '">' + label + '<span class="p">' + wonP(row.avg) + '</span>' +
+      '<span class="market-basis">' + esc(basis) + (row.prevAvg == null ? '' : ' · ' + won(row.prevAvg)) + '</span>' + mark(row, true) + '</div>';
+  }
+
   // 2차 통합 6장 2: 지난 장날 기록(past)이면 '오늘 물량'이 아니라 '물량'
-  function itemHtml(it, key, src, label, extra, fail, prevDate, past) {
-    var all = it.rows, n = open[key] ? all.length : Math.min(FIRST, all.length);
-    var h = '<section class="item" aria-label="' + esc(label || it.kw) + '"><h2>' + esc(label || it.kw) + (extra || '') +
+  function itemHtml(it, key, other, src, label, fail, past) {
+    var all = rowPick ? it.rows.filter(function (r) { return moveOf(r) === rowPick; }) : it.rows, n = open[key] ? all.length : Math.min(FIRST, all.length);
+    var h = '<section class="item" aria-label="' + esc(label || it.kw) + '"><h2><span class="ih">' + (window.ItemPic ? ItemPic.html(it.kw) : '') + esc(label || it.kw) + '</span>' +
       '</h2><ul>';   // 2차 E6(B6-5): '규격 N가지'는 아래 'N줄 더 보기'와 같은 말이라 뺌
     if (!all.length) h += '<li class="none-row">' + (fail ? 'aT에서 가져오지 못함 (기록이 없는 게 아님) · 위 "지금 다시 가져오기"를 눌러 주세요' : '오늘 기록 없음') + '</li>';
-    all.slice(0, n).forEach(function (r) {
-      h += '<li><span class="n">' + esc(r.name) + '<small>' + esc(r.unit) + '</small></span><span class="p">' + wonP(r.avg) + '</span>' +
-        '<span class="d">' + esc(detail(r, prevDate, !past)) + '</span>' + mark(r) + sizeLine(it.kw, r, src) + '</li>';
+    var peer = other.items.find(function (item) { return item.kw === it.kw; });
+    var peerMissing = failedOf(other).indexOf(it.kw) >= 0 ? '자료를 못 받았어요' : '비교값 없음';
+    var comparisons = all.map(function (r) {
+      // 같은 화면 규격으로 변환된 행이 기준 시장 쪽에서도 중복이면 짝을 붙이지 않는다.
+      var repeated = all.some(function (s) { return s !== r && s.variety === r.variety && s.name === r.name && s.unit === r.unit; });
+      return { row: r, pair: repeated ? null : matchingPrice(r, peer) };
+    });
+    var firstPair = comparisons.findIndex(function (entry) { return entry.pair; });
+    if (firstPair > 0) comparisons.unshift(comparisons.splice(firstPair, 1)[0]);
+    comparisons.slice(0, n).forEach(function (entry) {
+      var r = entry.row;
+      // 12/16: 어느 탭이든 가락(서울) 칸이 왼쪽, 오정(대전) 칸이 오른쪽
+      var primary = marketPrice(pick, r), secondary = marketPrice(otherMarket(), entry.pair, peerMissing);
+      var volume = (past ? '물량 ' : '오늘 물량 ') + Math.round(r.qty).toLocaleString('ko-KR') +
+        (r.qtyNote ? ' · 직전 경매 물량의 ' + r.qtyNote.replace('물량 ', '') : '');
+      var reason = r.kind === 'none' && r.prevAvg != null ?
+        (/너무 커서/.test(r.change) ? ' · 차이가 커서 등락 비교 못 함' : ' · 물량이 적어 등락 비교 못 함') : '';
+      h += '<li class="market-row"><span class="n">' + esc(r.name) + '<small>' + esc(r.unit) + '</small></span>' +
+        '<div class="market-prices">' + (pick === 'garak' ? primary + secondary : secondary + primary) + '</div>' +
+        '<span class="d">' + esc(MARKET[pick] + ' ' + volume + reason) + '</span>' + sizeLine(it.kw, r, src) + '</li>';
     });
     if (all.length > n) h += '<li class="morebtn"><button type="button" data-open="' + esc(key) + '">' + (all.length - n) + '줄 더 보기 ▾</button></li>';
     else if (open[key] && all.length > FIRST) {
@@ -147,11 +235,14 @@
   });
 
   function draw() {
-    if (view === 'size') return drawSize();
+    $('moveBasis').hidden = view === 'size' || !data || !data.ok ||
+      !data.markets[pick].items.some(function (item) { return item.rows.length; });
+    if (view === 'size') { drawSum(); return drawSize(); }
     var out = $('out');
     if (!data) return;
-    if (!data.ok) { out.innerHTML = '<div class="err">' + esc(plain(data.why)) + '<br>' + (retries < RETRY_MAX ? '잠시 뒤 저절로 다시 가져와요. 바로 보려면 "지금 다시 가져오기"를 눌러 주세요.' : '잠시 뒤 "지금 다시 가져오기"를 눌러 주세요.') + '</div>'; return; }
+    if (!data.ok) { drawSum(); out.innerHTML = '<div class="err">' + esc(plain(data.why)) + '<br>' + (retries < RETRY_MAX ? '잠시 뒤 저절로 다시 가져와요. 바로 보려면 "지금 다시 가져오기"를 눌러 주세요.' : '잠시 뒤 "지금 다시 가져오기"를 눌러 주세요.') + '</div>'; return; }
     var m = data.markets[pick];
+    var peer = data.markets[otherMarket()];
     var html = '', fails = failedOf(m);
     var any = m.items.some(function (it) { return it.rows.length; });
     if (!any && fails.length) {
@@ -170,8 +261,17 @@
     } else {
       // 12/13 통합(D2 A2-9): 값이 있는 품목을 먼저, 크기별 안내 상자는 값 아래로 (첫 가격이 덜 밀리게)
       var items = m.items.filter(function (it) { return it.rows.length; }).concat(m.items.filter(function (it) { return !it.rows.length; }));
+      // 12/15 알림 설정: 저장한 '내 품목'과 이름이 같은 품목을 먼저 (나머지 차례는 그대로)
+      var mineNames = myNames();
+      if (mineNames.length) items = items.filter(function (it) { return mineNames.indexOf(it.kw) >= 0; }).concat(items.filter(function (it) { return mineNames.indexOf(it.kw) < 0; }));
+      if (kindPick) items = items.filter(function (it) { return it.rows.some(function (r) { return moveOf(r) === kindPick; }); });
+      if (sortPick === 'up' || sortPick === 'down') items = items.slice().sort(function (a, b) { return bestPct(b, sortPick) - bestPct(a, sortPick); });
+      else if (sortPick === 'name') items = items.slice().sort(function (a, b) { return a.kw.localeCompare(b.kw, 'ko'); });
       html += '<div class="grid">';
-      items.forEach(function (it) { html += itemHtml(it, pick + '|' + it.kw, null, null, null, fails.indexOf(it.kw) >= 0, m.prevDate); });
+      rowPick = kindPick;
+      items.forEach(function (it) { html += itemHtml(it, pick + '|' + it.kw, peer, null, null, fails.indexOf(it.kw) >= 0); });
+      rowPick = null;
+      if (!items.length) html += '<div class="empty">이 조건에 맞는 줄이 없어요.</div>';
       html += '</div>';
       if (pick === 'ojeong') html += '<p class="sizenote after">오정은 aT 기록에 크기·등급이 없어서 크기별 값은 못 보여 드려요. 가락 탭에서 크기별 값을 볼 수 있어요.</p>';
       else if (size && size.ok && size.date) html += '<p class="sizenote after">줄마다 붙은 <b>크기별 값은 ' + md(size.date) + ' 가락 정산 기록</b>이에요. 실시간 기록엔 크기가 없어서, 가장 최근에 올라온 정산 기록을 붙였어요.</p>';
@@ -185,10 +285,10 @@
       }
     }
     out.innerHTML = html;
-    var info = (pick === 'garak' ? '가락' : '오정') + ' ' + data.date.slice(5).replace('-', '/') +
-      (m.asOf ? ' · aT 기록 ' + hhmm(m.asOf) + ' 낙찰까지' : '') + (m.prevDate ? ' · 전날 = ' + m.prevDate.slice(5).replace('-', '/') : '') +
-      ' · 낙찰 ' + m.trades.toLocaleString('ko-KR') + '건';
-    $('info').textContent = info;
+    drawSum();
+    var cutoffs = ['garak', 'ojeong'].filter(function (market) { return data.markets[market].asOf; })
+      .map(function (market) { return MARKET[market] + ' ' + hhmm(data.markets[market].asOf) + '까지'; });
+    $('info').textContent = dayOf(data.date) + ' 경매 기록' + (cutoffs.length ? ' · ' + cutoffs.join(' · ') : '');
   }
 
   function setState(txt, on) {
@@ -340,7 +440,7 @@
       ? '<div class="err">aT 시세 자료를 잠시 못 받아 ' + esc(x[1]) + ' 기록을 가져오지 못했어요. 경매 기록이 없는 게 아니에요. 위 "지금 다시 가져오기"를 눌러 주세요.</div>'
       : '<div class="empty">' + esc(dayOf(d.date)) + ' ' + (pick === 'garak' ? '가락' : '오정') + '에 ' + esc(x[1]) + ' 경매 기록이 ' + (past ? '' : '아직 ') + '없어요.' +
         (otherHas ? ' ' + (pick === 'garak' ? '오정' : '가락') + ' 탭에는 값이 있어요.' : '') + '</div>') : '';
-    box.innerHTML = head + note + (empty || '<div class="grid">' + itemHtml(it, 'f|' + pick + '|' + found.key, sz ? { ok: true, date: sz.date, items: sz.items } : null, x[2] ? x[1] + ' (' + x[2] + ')' : x[1], null, false, m.prevDate, !!past) + '</div>');
+    box.innerHTML = head + note + (empty || '<div class="grid">' + itemHtml(it, 'f|' + pick + '|' + found.key, other, sz ? { ok: true, date: sz.date, items: sz.items } : null, x[2] ? x[1] + ' (' + x[2] + ')' : x[1], false, !!past) + '</div>');
   }
   $('q').addEventListener('input', showSugg);
   $('q').addEventListener('keydown', function (e) {
@@ -355,14 +455,14 @@
   });
   drawChips();
 
-  // 시장 탭 (12/14 디자인 검토 8: 오정이 먼저. 첫 화면 '가락 전체' 링크는 #garak)
-  var tabs = [$('t-ojeong'), $('t-garak')], chose = /^#(ojeong|garak|item=)/.test(location.hash), autoDone = false;
+  // 시장 탭 (12/16: 가락 탭이 왼쪽. 처음 골라진 탭은 그대로 오정. 첫 화면 '가락 전체' 링크는 #garak)
+  var tabs = [$('t-garak'), $('t-ojeong')], chose = /^#(ojeong|garak|item=)/.test(location.hash), autoDone = false;
   // 2차 E2(B2-13): 처음 열 때 오정에 오늘 값이 없고 가락에만 있으면 가락 탭을 먼저 (한 번만, 사장님이 고른 탭은 안 바꿈)
   function autoTab() {
     if (autoDone || chose || !data || !data.ok) return;
     autoDone = true;
     var has = function (k) { return data.markets[k].items.some(function (it) { return it.rows.length; }); };
-    if (pick === 'ojeong' && !has('ojeong') && has('garak')) select(tabs[1]);
+    if (pick === 'ojeong' && !has('ojeong') && has('garak')) select($('t-garak'));
   }
   function select(t, focus) {
     tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -382,6 +482,16 @@
   if (location.hash === '#garak' || /size/.test(location.hash)) select($('t-garak'));
   if (fromHome) { try { pickItem(decodeURIComponent(fromHome[1])); if (found) found.auto = true; } catch (e) { /* 잘못된 주소 */ } }
   if (/size/.test(location.hash)) setView('size');
+  // 12/15 알림 설정: 맨 위 '내 품목' 칸 (js/my-items.js). 누르면 아래 '찾은 품목'으로 그 품목 자세히 (위 data-key 처리)
+  //   값은 3분 안에는 다시 부르지 않는다 (첫 화면과 같은 저장분을 씀)
+  function myNames() {
+    var c = window.MyItems && window.MyItems.get();
+    return c ? c.items.map(function (k) { var x = byKey(k); return x ? x[1] : ''; }).filter(Boolean) : [];
+  }
+  function drawMine() { if (window.MyItems) window.MyItems.render($('mine'), null); }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { drawMine(); draw(); } });
+  drawMine();
+
   loadSize();   // 처음 화면에서도 줄마다 크기별 값을 붙이려고 바로 가져온다
   load(false);
 })();

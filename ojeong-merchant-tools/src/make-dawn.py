@@ -1,13 +1,13 @@
-# 본 발표를 줄인 26장(src/slides6.html, src/make-slides6.py가 slides5.html에서 만듦)을 '새벽 경매장' 디자인의 움직이는 HTML로 만든다.
+# 본 발표를 줄인 29장(src/slides7.html: make-slides6.py가 slides5에서 26장 → make-slides7.py가 12/14 피드백 반영)을 '새벽 경매장' 디자인의 움직이는 HTML로 만든다.
 # 결과: slides/오정시장_상인도구_발표_새벽.html
-# - 내용은 slides6.html 그대로. 색·글자·모양만 새로 입힌다 (어두운 새벽 + 등불 호박색, 낙찰 모니터, 플립 전광판 숫자).
+# - 내용은 slides7.html 그대로. 색·글자·모양만 새로 입힌다 (어두운 새벽 + 등불 호박색, 낙찰 모니터, 플립 전광판 숫자).
 # - 부 표지는 청과 상자 골판지, 시연은 하역장 경고 줄무늬.
 # - 모든 장 넘김은 가게 철문 셔터. 부가 바뀔 때는 빨간 간판, 나머지는 파란 번호판.
 # 실행: python3 src/make-dawn.py
 import re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-src = (ROOT / 'src/slides6.html').read_text(encoding='utf-8')
+src = (ROOT / 'src/slides7.html').read_text(encoding='utf-8')
 OUT = ROOT / 'slides/오정시장_상인도구_발표_새벽.html'
 
 base_css = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
@@ -15,7 +15,7 @@ body = re.search(r'<body>(.*)</body>', src, re.S).group(1)
 
 secs = re.findall(r'<section\b.*?</section>', body, re.S)
 N = len(secs)
-assert N == 26, N
+assert N == 29, N
 
 PARTS = {1: '이야기', 2: '기획 · PRD', 3: '도구 세 개', 4: '만든 과정', 5: '시연 · 결과'}
 
@@ -77,7 +77,7 @@ html = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘 오정 · 최종 발표 (새벽 경매장)</title>
-<!-- src/make-dawn.py 가 src/slides6.html + src/dawn-theme.css + src/dawn-player.js 로 만든 파일. 직접 고치지 말고 그쪽을 고친 뒤 다시 만든다. -->
+<!-- src/make-dawn.py 가 src/slides7.html + src/dawn-theme.css + src/dawn-player.js 로 만든 파일. 직접 고치지 말고 그쪽을 고친 뒤 다시 만든다. -->
 <style>{base_css}
 /* ================= 새벽 경매장 디자인 ================= */
 {theme_css}</style>

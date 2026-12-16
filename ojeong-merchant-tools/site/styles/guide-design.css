@@ -1,0 +1,152 @@
+.pg-guide .guide-intro {
+  display: grid;
+  align-content: center;
+  min-height: 126px;
+  margin-top: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(90deg, var(--night), rgba(7, 11, 23, .88) 47%, rgba(7, 11, 23, .39)),
+    url("../assets/art/home-dawn-market-mobile.webp") right center / auto 150% no-repeat,
+    var(--night);
+}
+
+.pg-guide .guide-intro h1 {
+  margin: 0;
+  font-size: var(--fs-xxl);
+  letter-spacing: -.05em;
+  line-height: 1.15;
+}
+
+.pg-guide .guide-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-guide .guide-intro p {
+  margin-top: var(--s2);
+  max-width: 28ch;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.pg-guide .guide-nav {
+  margin-top: var(--s3);
+  scroll-margin-top: var(--s4);
+}
+
+.pg-guide .guide-topics {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-guide .guide-topics a {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 9px;
+  align-items: center;
+  gap: var(--s3);
+  height: 100%;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(ellipse at 0 0, rgba(255, 194, 74, .12), transparent 70%),
+    var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-decoration: none;
+}
+
+.pg-guide .guide-topics a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--amber);
+  border-bottom: 2px solid var(--amber);
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .pg-guide .guide-topics a:hover {
+    box-shadow: inset 0 0 0 1px var(--amber);
+  }
+}
+
+.pg-guide .guide-topics img {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-sm);
+}
+
+.pg-guide .guide-topics b,
+.pg-guide .guide-topics small {
+  display: block;
+  line-height: 1.4;
+}
+
+.pg-guide .guide-topics b {
+  font-size: var(--fs-lg);
+}
+
+.pg-guide .guide-topics small {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.pg-guide .guide-extra,
+.pg-guide .guide-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+
+.pg-guide .guide-extra {
+  margin-top: var(--s1);
+}
+
+.pg-guide .guide-section-head {
+  justify-content: space-between;
+}
+
+.pg-guide .guide-extra a,
+.pg-guide .guide-section-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  text-underline-offset: 3px;
+}
+
+.pg-guide .guide-section-head + p {
+  margin-top: var(--s1);
+}
+
+.pg-guide .guide-file-guide {
+  max-width: 760px;
+}
+
+.pg-guide .guide-file-guide > p {
+  color: var(--ink-2);
+}
+
+@media (min-width: 700px) {
+  .pg-guide .guide-intro {
+    min-height: 156px;
+    padding-inline: var(--s5);
+    background:
+      linear-gradient(90deg, var(--night), rgba(7, 11, 23, .87) 45%, transparent 90%),
+      url("../assets/art/home-dawn-market.webp") right center / auto 170% no-repeat,
+      var(--night);
+  }
+}
+
+@media (min-width: 900px) {
+  .pg-guide .guide-topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

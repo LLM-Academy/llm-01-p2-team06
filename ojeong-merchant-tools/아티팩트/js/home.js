@@ -1,4 +1,5 @@
 // 첫 화면 (12/13 A6 새벽): 열자마자 오늘 오정 시세 + 같은 규격 가락 값, 카톡 글 한 번, 품목 찾기.
+// 12/15: 카톡 글 버튼 → '오늘 시세 표 그림' (줄글은 작은 '글로 복사'로 남김)
 // 숫자는 /api/live 그대로 쓴다 (계산은 서버 api/_lib/sise-core.js, 여기서는 고르고 늘어놓기만).
 //   오정 줄 = 품목마다 물량 많은 2줄 (카톡 글과 같은 줄), 순서 = 카톡 글처럼 내린 것 → 오른 것 → 비슷 → 비교 못 함.
 //   가락 값 = 같은 품종·규격 가락 평균, 30상자보다 적으면 안 붙임 (카톡 글의 괄호와 같은 규칙).
@@ -8,6 +9,7 @@
 //   "오늘 시세가 아니에요 (예시)" 띠와 못 가져온 까닭, '다시 가져오기'를 붙인다 (12/13 통합: D1·D2·D3·D4).
 //   예시 글은 보내기·복사 모두 막는다. 2차 E4(B4-1): 이미 받아 둔 실제 기록이 있으면 예시로 덮지 않는다.
 // 2차 통합(12/14): E1·E2·E3·E4·E5·E6 방어 수정을 한 파일로 합침 (공방_1213/2차/통합_2차.md).
+// 12/15 알림 설정: 맨 위 '내 품목' 칸 (js/my-items.js, docs/intent/ojeong-sise-alert-settings.md).
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -21,6 +23,8 @@
   var shown = null;      // { date, label, sample, rows, ojeongAsOf, garakAsOf, failedOj, failedGa, prevDate }
   var lastReal = null;   // 마지막으로 그린 실제(예시 아닌) 기록 (2차 E4 B4-1: 다시 받기가 실패해도 이걸 그대로 둔다)
   var text = null, textFor = null, textWhy = '';
+  var table = null;     // 12/15: 글과 같은 줄을 칸으로 (서버 view=text 의 table) → 표 그림 (js/sise-pic.js)
+  var pic = null;       // { key, blob, url, name } 만든 표 그림
   var textBusy = null;   // 2차 E4(B4-10): 글 요청이 나가 있는 날짜 (같은 날 글을 겹쳐 부르지 않게)
   var loading = false, failed = false, loadedAt = 0, today = null;
   var todayGarak = false;   // 2차 E1(B1-6): 오늘 가락 기록이 이미 있나 (오정은 아직 없어 지난 장날을 보여 줄 때 링크 글을 바꾼다)
@@ -31,20 +35,6 @@
   function label(iso) { var d = new Date(iso + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + WEEK[d.getUTCDay()] + ')'; }
   function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function md(iso) { return iso ? Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)) : ''; }
-  function first() {   // 처음 보이는 줄 수 (12/13 통합·D2 A2-8: 키 작은 휴대폰은 3줄, 예시 띠가 붙으면 한 줄 덜)
-    var n = window.innerHeight && window.innerHeight <= 700 ? 3 : 4;
-    return shown && shown.sample ? n - 1 : n;
-  }
-  // 오름·내림: 색과 함께 화살표·글자로 (12/13 통합·D2 A2-7: 시세 화면과 같은 말)
-  function move(kind, pct, prev, wild) {
-    if (kind === 'up') return '<span class="up">▲ ' + pct + '%</span>';
-    if (kind === 'down') return '<span class="down">▼ ' + pct + '%</span>';
-    if (kind === 'flat' || kind === 'same') return '<span class="same">━ 비슷</span>';
-    // 2차 E2(B2-9): 하루에 60% 넘게 움직인 줄은 카톡 글처럼 '규격 확인'으로 (서버 change 글 그대로 씀)
-    if (kind === 'none') return '<span class="same">' + (prev ? (wild ? '규격 확인' : '비교 못 함') : '전날 없음') + '</span>';
-    return '';
-  }
-
   // ---------- /api/live 답 → 표 줄 ----------
   // 2차 E3(B3-12): %는 카톡 글(서버 sise-core judge)과 같은 반올림(짝수 쪽)으로. 화면과 보낸 글의 %가 달라지지 않게
   function roundEven(x) { var f = Math.floor(x), d = x - f; return Math.abs(d - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); }
@@ -82,30 +72,148 @@
     return (m.missing || []).filter(function (x) { return /가져오지 못함/.test(x); }).map(function (x) { return String(x).replace(/\s*\(.*\)\s*$/, ''); });
   }
 
-  // ---------- 그리기 ----------
-  function drawRows() {
-    var box = $('rows'), more = $('moreRows'), rows = shown.rows, n = first();
-    box.innerHTML = rows.map(function (r, i) {
-      return '<div class="row' + (i >= n ? ' extra' : '') + '"><div class="name">' + esc(r.item) + '<small>' + esc(r.unit) + '</small></div>' +
-        // 2차 E5(B5-8): 화면 읽기 프로그램이 '오정'·'가락'을 같이 읽게 (눈에 보이는 화면은 그대로)
-        '<div class="oj num"><span class="sr">오정 </span>' + won(r.price) + '</div><div class="ojm">' + move(r.kind, r.pct, r.prev, r.wild) + '</div>' +
-        '<div class="prev num">' + won(r.prev) + (r.prevOther ? '<small> ' + r.prevOther + '</small>' : '') + '</div><div class="qty">' + esc(r.qty || '') + '</div>' +
-        // 12/14 상인 눈 점검: '같은 규격 없음'이 줄마다 붙으면 고장처럼 보여서 '—' 하나로 (뜻은 아래 설명 줄 · 화면 읽기용 글로).
-        // 가락 쪽 '비교 못 함'도 빈칸으로 (오정 쪽은 그대로). 붙이는 규칙은 그대로.
-        (r.garak == null ? '<div class="ga none" title="같은 규격 가락 값 없음"><span aria-hidden="true">—</span><span class="sr">가락 같은 규격 값 없음</span></div>'
-          : '<div class="ga num"><span class="sr">가락 </span>' + won(r.garak) + '</div><div class="gam">' + (r.gkind === 'none' ? '' : move(r.gkind, r.gpct, true)) + '</div>') + '</div>';
-    }).join('');
-    // 2차 통합 안 비교: 보이는 줄에 가락 값이 하나도 없으면 가락 칸을 숨김('같은 규격 없음'만 줄줄이 나오지 않게)
-    $('board').classList.toggle('noga', rows.every(function (r) { return r.garak == null; }));
-    more.hidden = rows.length <= n;
-    setMore(false);
+  // ---------- 그리기 (12/15 한눈 홈: 시안/한눈홈2.html) ----------
+  // 값·규칙은 예전 그대로 (오르내린 원 = 화면에 보이는 반올림한 두 값의 차이, %는 카톡 글과 같은 반올림). 보이는 모양만 바뀜
+  //   위 카드: 한 줄 요약 + 내 품목 / 오른 것 / 내린 것 탭 (줄을 누르면 전날·가락·물량이 펼쳐짐)
+  //   아래 칸: 오정 전체 시세를 품목끼리 묶고, 품목 칩으로 거르고, 차례를 바꿈
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function moveOf(r) {
+    var d = r.prev != null && r.price != null ? Math.round(r.price) - Math.round(r.prev) : null;
+    if ((r.kind === 'up' || r.kind === 'down') && d) return { k: r.kind, d: d };
+    if (r.kind === 'flat' || r.kind === 'same' || r.kind === 'up' || r.kind === 'down') return { k: 'same', d: 0 };
+    return { k: 'none', d: null };
   }
-  function setMore(open) {
-    $('board').classList.toggle('all', open);
-    $('moreRows').textContent = open ? '접기 ▴' : '오정 ' + shown.rows.length + '줄 모두 보기 ▾';
+  function tagHtml(r) {
+    var m = moveOf(r);
+    if (m.k === 'up' || m.k === 'down') return '<span class="t-tag ' + m.k + '">' + (m.k === 'up' ? '▲ ' : '▼ ') + won(Math.abs(m.d)) + '원</span>';
+    if (m.k === 'same') return '<span class="t-tag same">━ 비슷</span>';
+    return '<span class="t-tag none">' + (r.price == null ? '기록 없음' : r.prev ? (r.wild ? '규격 확인' : '비교 못 함') : '전날 없음') + '</span>';
+  }
+  function W(n) { return won(n) + '<span class="u">원</span>'; }
+  function spark(r) {
+    var m = moveOf(r);
+    if (m.k === 'none') return '<svg class="t-spark" aria-hidden="true"></svg>';
+    var c = m.k === 'up' ? '#E42939' : m.k === 'down' ? '#2F6FDB' : '#B0B8C1', a = r.prev, b = r.price, hi = Math.max(a, b), lo = Math.min(a, b);
+    var y = function (v) { return (hi === lo || m.k === 'same' ? 15 : 4 + 22 * (1 - (v - lo) / (hi - lo))).toFixed(1); };
+    return '<svg class="t-spark" viewBox="0 0 50 30" aria-hidden="true"><line x1="5" y1="' + y(a) + '" x2="45" y2="' + y(b) + '" stroke="' + c + '"/><circle r="3" cx="5" cy="' + y(a) + '" fill="#D1D6DB"/><circle r="3.4" cx="45" cy="' + y(b) + '" fill="' + c + '"/></svg>';
+  }
+  // 위 카드 오른쪽 작은 글: 오르내렸으면 %, 아니면 전날 값 (전날 값·가락 값은 줄을 누르면 펼쳐짐)
+  function subTxt(r) { var m = moveOf(r); return (m.k === 'up' || m.k === 'down') && r.pct != null ? '전날보다 ' + r.pct + '%' : prevTxt(r) + (r.prev != null ? '원' : ''); }
+  function prevTxt(r) { return r.prev == null ? '전날 기록 없음' : (r.prevOther ? '전날(' + r.prevOther + ') ' : '전날 ') + won(r.prev); }
+  function detail(r) {
+    var m = moveOf(r), h = '<dl><dt>' + (r.prevOther ? '전날(' + esc(r.prevOther) + ')' : '전날') + ' 평균</dt><dd>' + (r.prev != null ? won(r.prev) + '원' : '기록 없음') + '</dd>';
+    if (m.k === 'up' || m.k === 'down') h += '<dt>전날보다</dt><dd class="' + m.k + '">' + (m.d > 0 ? '+' : '−') + won(Math.abs(m.d)) + '원' + (r.pct != null ? ' (' + r.pct + '%)' : '') + '</dd>';
+    if (r.garak != null) h += '<dt>가락 (같은 규격)</dt><dd>' + won(r.garak) + '원</dd>';
+    if (r.qty) h += '<dt>물량</dt><dd>평소의 ' + esc(r.qty) + '</dd>';
+    if (r.garak != null && r.price != null) { var g = Math.round(r.price) - Math.round(r.garak); h += '<p class="hint">' + (g ? '오정이 가락보다 <em>' + won(Math.abs(g)) + '원 ' + (g < 0 ? '낮아요' : '높아요') + '</em>' : '오정과 가락이 <em>같아요</em>') + '</p>'; }
+    if (r.key) h += '<a class="go" href="live.html#item=' + encodeURIComponent(r.key) + '">이 품목 시세 자세히 →</a>';
+    return h + '</dl>';
+  }
+  var rowSeq = 0;
+  function topRow(r, i, anim) {
+    if (r.empty) return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><div class="t-rb" style="cursor:default">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
+      '<span class="t-rn"><small>' + esc(r.item) + '</small><b style="font-size:16px;color:var(--ink-2)">' + esc(r.why) + '</b></span></div></div>';
+    var id = 'tx' + (++rowSeq), past = r.pastLabel ? ' · ' + r.pastLabel : '';
+    return '<div class="t-row' + (anim ? ' t-in' : '') + '" style="--d:' + (i * 0.07) + 's"><button type="button" class="t-rb" aria-expanded="false" aria-controls="' + id + '">' + (window.ItemPic ? ItemPic.html(r.item) : '') +
+      '<span class="t-rn"><small>' + esc(r.item) + ' · ' + esc(String(r.unit).replace(/\s*상자$/, '')) + past + '</small><b class="num">' + W(r.price) + '</b></span>' + spark(r) +
+      '<span class="t-rc">' + tagHtml(r) + '<small>' + subTxt(r) + '</small></span></button>' +
+      '<div class="t-rx" id="' + id + '"><div>' + detail(r) + '</div></div></div>';
+  }
+  var tab = null, mine = null;   // mine: null = 저장한 내 품목 없음, [] = 가져오는 중, [줄…] = 다 받음
+  function skel(n) {
+    var o = ''; for (var i = 0; i < n; i++) o += '<div class="t-skrow"><span class="sk" style="width:46px;height:46px;border-radius:50%"></span><span style="flex:1"><span class="sk" style="display:block;height:12px;width:40%;margin-bottom:8px"></span><span class="sk" style="display:block;height:20px;width:62%"></span></span><span class="sk" style="width:64px;height:26px"></span></div>';
+    return o;
+  }
+  function listFor(k) {
+    if (k === 'mine') return mine;
+    if (!shown) return null;
+    return shown.rows.filter(function (r) { return moveOf(r).k === k; })
+      .sort(function (a, b) { return ((b.pct || 0) - (a.pct || 0)) || (Math.abs(moveOf(b).d) - Math.abs(moveOf(a).d)); }).slice(0, 3);
+  }
+  function drawTop(anim) {
+    var box = $('top'), L = listFor(tab);
+    if (tab === 'mine' && !mine) { box.innerHTML = '<div class="t-empty">내 품목을 고르면 여기에 먼저 보여요.<br><a href="alert.html">내 품목 고르기</a></div>'; return; }
+    if (!L || (tab === 'mine' && mine.loading)) { box.innerHTML = skel(3); return; }
+    if (!L.length) { box.innerHTML = '<p class="t-empty">' + (tab === 'up' ? '오늘 전날보다 오른 품목이 없어요.' : '오늘 전날보다 내린 품목이 없어요.') + '</p>'; return; }
+    box.innerHTML = L.map(function (r, i) { return topRow(r, i, anim && !reduce); }).join('');
+  }
+  $('top').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.t-rb[aria-expanded]');
+    if (!b) return;
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open); b.parentNode.classList.toggle('open', open);
+  });
+  function say() {
+    // 내 품목 값을 하나도 못 받았으면(아직 기록 없음·못 가져옴) 오정 전체로 요약한다 (못 받은 걸 '안 바뀜'으로 말하지 않게)
+    var got = mine && !mine.loading ? mine.filter(function (r) { return !r.empty; }) : [];
+    var el = $('say'), useMine = got.length > 0, L = useMine ? got : shown ? shown.rows : null;
+    if (!L) return;
+    var u = 0, d = 0; L.forEach(function (r) { var k = moveOf(r).k; if (k === 'up') u++; else if (k === 'down') d++; });
+    var n = L.length, who = useMine ? '내 품목 ' + n + '개 중' : '오정 시세 ' + n + '개 중';
+    var tail = u && d ? '<span class="up">' + u + '개 올랐고</span> <span class="down">' + d + '개 내렸어요</span>'
+      : u ? '<span class="up">' + u + '개 올랐어요</span>' : d ? '<span class="down">' + d + '개 내렸어요</span>' : '전날보다 크게 바뀐 게 없어요';
+    el.innerHTML = (n ? who + '<br>' + tail : '오늘 보여 드릴 시세가 없어요') + (shown && shown.sample ? '<small>12/11 실제 기록으로 만든 예시예요</small>' : '');
+  }
+  var seg = document.querySelector('.t-seg'), pill = seg.querySelector('.pill'), TABS = ['mine', 'up', 'down'];
+  function setTab(k, anim) {
+    tab = k;
+    seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === k); b.tabIndex = b.dataset.tab === k ? 0 : -1; });
+    pill.style.transform = 'translateX(' + (TABS.indexOf(k) * 100) + '%)';
+    $('top').setAttribute('aria-labelledby', 'tb-' + k);
+    drawTop(anim);
+  }
+  seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setTab(b.dataset.tab, true); });
+  seg.addEventListener('keydown', function (e) {
+    var i = TABS.indexOf(tab), n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!n) return; e.preventDefault(); var k = TABS[(i + n + 3) % 3]; setTab(k, true); $('tb-' + k).focus();
+  });
+
+  // ---------- 오정 전체 시세: 품목끼리 묶기 · 칩 · 차례 ----------
+  var chip = '전체', sortMode = 0, SORTS = ['품목 이름 순', '많이 오른 순', '많이 내린 순'], CUT = 5;
+  function kindOf(r) { return String(r.item).split(' ')[0]; }
+  function sv(r) { var m = moveOf(r); return m.k === 'up' || m.k === 'down' ? (m.k === 'up' ? 1 : -1) * (r.pct || 0) : 0; }
+  function drawChips() {
+    var kinds = []; shown.rows.forEach(function (r) { var k = kindOf(r); if (kinds.indexOf(k) < 0) kinds.push(k); });
+    kinds.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    if (kinds.indexOf(chip) < 0) chip = '전체';
+    $('chips').innerHTML = kinds.length < 2 ? '' : ['전체'].concat(kinds).map(function (k) {
+      return '<button type="button" data-k="' + esc(k) + '" aria-pressed="' + (k === chip) + '"' + (k === '전체' ? ' class="all"' : '') + '>' + (k !== '전체' && window.ItemPic ? ItemPic.html(k) : '') + esc(k) + '</button>';
+    }).join('');
+  }
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    chip = b.dataset.k; drawChips(); drawAll(); $('chips').querySelector('[data-k="' + chip + '"]').focus();
+  });
+  $('sort').addEventListener('click', function () { sortMode = (sortMode + 1) % 3; this.querySelector('span').textContent = SORTS[sortMode]; drawAll(); });
+  function drawAll() {
+    var R = shown.rows.filter(function (r) { return chip === '전체' || kindOf(r) === chip; }), G = {}, order = [];
+    R.forEach(function (r) { if (!G[r.item]) { G[r.item] = []; order.push(r.item); } G[r.item].push(r); });
+    if (sortMode === 0) order.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    else order.sort(function (a, b) { var f = function (n) { return Math.max.apply(null, G[n].map(function (r) { return sortMode === 1 ? sv(r) : -sv(r); })); }; return f(b) - f(a); });
+    $('rows').innerHTML = order.map(function (n, i) {
+      return '<div class="t-grp' + (i >= CUT ? ' extra' : '') + '"><div class="t-gh">' + (window.ItemPic ? ItemPic.html(n) : '') + '<b>' + esc(n) + '</b></div>' + G[n].map(function (r) {
+        return '<div class="t-sz"><div class="l1"><span>' + esc(r.unit) + '</span><b class="num">' + W(r.price) + '</b>' + tagHtml(r) + '</div>' +
+          '<div class="l2">' + prevTxt(r) + (r.prev != null ? '원' : '') + (r.garak != null ? ' · 가락 ' + won(r.garak) + '원' : '') + (r.qty ? ' · 물량 ' + esc(r.qty) : '') + '</div></div>';
+      }).join('') + '</div>';
+    }).join('');
+    $('board').classList.toggle('noga', shown.rows.every(function (r) { return r.garak == null; }));
+    var more = $('moreRows');
+    more.hidden = order.length <= CUT;
+    setMore(false, order.length);
+  }
+  function setMore(open, n) {
+    $('board').classList.toggle('cut', !open);
+    $('moreRows').textContent = open ? '접기 ▴' : (n || $('rows').children.length) + '개 품목 모두 보기 ▾';
     $('moreRows').setAttribute('aria-expanded', open);
   }
-  $('moreRows').addEventListener('click', function () { setMore(!$('board').classList.contains('all')); });
+  $('moreRows').addEventListener('click', function () { setMore($('board').classList.contains('cut')); });
+  var drawnOnce = false;
+  function drawRows() {
+    if (mineRaw) mineFromRaw();   // 오정 전체 표가 새로 오면 내 품목 줄의 가락 값·물량도 다시 맞춘다
+    if (!tab) setTab(mine ? 'mine' : 'up', !drawnOnce); else drawTop(!drawnOnce);
+    say(); drawChips(); drawAll();
+    drawnOnce = true;
+  }
 
   // 못 가져온 까닭 + 다시 가져오기 (12/13 통합·D3 A3-1)
   function band(on, why) {
@@ -115,16 +223,16 @@
   // 제목·노란 버튼·카톡 화면 제목: 오늘 기록일 때만 '오늘', 아니면 그 날짜 (2차 E1 B1-1 · E2 B2-6 · E3 B3-1)
   function titles(past, lab) {
     $('h-title').textContent = past ? lab + ' 경매 시세' : '오늘 새벽 경매 시세';
-    $('kkLabel').textContent = (past ? lab : '오늘') + ' 시세 ';
-    $('kk-title').textContent = (past ? lab : '오늘') + ' 시세 카톡 글';
+    $('kkLabel').textContent = (past ? String(lab).replace(/\(.\)$/, '') : '오늘') + ' 시세 ';   // 12/15 한눈 홈: 버튼이 두 줄이 되지 않게 요일은 뺌 (12/11 시세 표 그림)
+    $('kk-title').textContent = (past ? lab : '오늘') + ' 시세 표 그림';
   }
   function show(s, why) {
     shown = s;
     if (!s.sample) lastReal = s;
     $('when').textContent = s.sample ? '예시' : '';   // 12/14: 날짜는 제목 아래 줄에만 (두 번 나오지 않게). 예시일 때만 머리에 '예시'
     var at = [];
+    if (s.garakAsOf) at.push('가락 ' + s.garakAsOf);   // 12/16: 가락 먼저 (시세 화면 탭·카드와 같은 순서)
     if (s.ojeongAsOf) at.push('오정 ' + s.ojeongAsOf);
-    if (s.garakAsOf) at.push('가락 ' + s.garakAsOf);
     // 12/13 통합(D2 A2-1, D1 A1-2): 예시(옛날) 기록이면 제목을 그 날짜로, 바로 아래 '오늘 시세가 아니에요' 띠
     var past = !s.sample && !!today && s.date !== today;
     titles(s.sample || past, s.label);
@@ -151,7 +259,9 @@
   }
   var noData = '';
   function state(msg, bad, final) {
-    $('rows').innerHTML = '<p class="bstate' + (bad ? ' bad' : '') + '">' + msg + '</p>';
+    var p = '<p class="bstate' + (bad ? ' bad' : '') + '">' + msg + '</p>';
+    $('rows').innerHTML = p; $('chips').innerHTML = '';
+    if (final) { $('top').innerHTML = '<p class="t-empty">' + msg + '</p>'; $('say').textContent = bad ? '시세를 가져오지 못했어요' : '오늘 보여 드릴 시세가 없어요'; }
     $('moreRows').hidden = true;
     if (final) { noData = msg; textWhy = msg; if (location.hash === '#kakao') makeText(); }
   }
@@ -173,6 +283,7 @@
     var S = window.SISE_SAMPLE;
     if (!S) { state(esc(why) + ' 시세를 가져오지 못했어요.', true, true); band(true, why); return; }
     text = withLink(S.text); textFor = S.date; // show()가 카톡 화면 글을 바로 채우므로 먼저 넣는다
+    table = sampleTable(S);
     show({ date: S.date, label: S.label, sample: true, rows: S.rows, ojeongAsOf: S.ojeongAsOf, garakAsOf: S.garakAsOf }, why);
   }
 
@@ -219,7 +330,7 @@
       if (hasRows(d)) {
         var m = d.markets;
         failed = false; loadedAt = Date.now();
-        text = null; textFor = null; textWhy = '';   // 다시 가져왔으면 글도 늘 새로 (2차 E2 B2-2: 자정·일요일을 넘겨 지난 장날 값을 다시 받아도)
+        text = null; textFor = null; textWhy = ''; table = null;   // 다시 가져왔으면 글도 늘 새로 (2차 E2 B2-2: 자정·일요일을 넘겨 지난 장날 값을 다시 받아도)
         var sun = new Date(today + 'T00:00:00Z').getUTCDay() === 0;
         show({ date: d.date, label: label(d.date), rows: rowsOf(d), ojeongAsOf: hm(m.ojeong.asOf), garakAsOf: hm(m.garak.asOf), prevDate: m.ojeong.prevDate,
           failedOj: d.date === today ? foj : [], failedGa: d.date === today ? fga : [] },
@@ -243,6 +354,8 @@
   window.addEventListener('online', function () { if (failed) load(); });
   function back2() { if (document.visibilityState === 'visible' && (failed || (loadedAt && Date.now() - loadedAt > STALE_MS))) load(); }
   document.addEventListener('visibilitychange', back2);
+  // 12/16: 첫 화면을 켜 둔 동안에도 3분마다 새로 받아 '가락 · 오정 몇 시까지' 줄을 최신으로 (시세 화면과 같은 주기, 서버가 10분 저장해 aT를 더 부르지 않음)
+  setInterval(function () { if (document.visibilityState === 'visible' && !loading && !inArtifact && loadedAt) load(); }, 3 * 60 * 1000);
   window.addEventListener('pageshow', function (e) { if (e.persisted) back2(); });
 
   // ---------- 카톡 글 화면 (#kakao) ----------
@@ -258,12 +371,13 @@
     if (kk) { try { $('kk-title').focus({ preventScroll: true }); } catch (e) { /* 옛 브라우저 */ } }
   }
   function makeText() {
-    var pre = $('kkText'), meta = $('kkMeta'), say = $('kkSay');
+    var meta = $('kkMeta'), say = $('kkSay');
+    var pre = { set textContent(v) { kkState(v); } };   // 12/15: 안내 글은 그림 자리에 보인다 (글은 '글로 복사'용으로 숨겨 둠)
     say.textContent = '';
     $('kkWarn').hidden = true;
-    if (!shown) { meta.textContent = ''; pre.textContent = noData || '시세를 아직 가져오는 중이에요. 가져오면 바로 여기에 글이 나와요.'; return; }
+    if (!shown) { meta.textContent = ''; pre.textContent = noData || '시세를 아직 가져오는 중이에요. 가져오면 바로 여기에 표 그림이 나와요.'; return; }
     if (ready()) { fill(); return; }
-    pre.textContent = '글을 만드는 중이에요…'; meta.textContent = shown.label + ' 기록';
+    pre.textContent = '표 그림을 만드는 중이에요…'; meta.textContent = shown.label + ' 기록';
     var want = shown.date;
     if (textBusy === want) return;   // 2차 E4(B4-10): 같은 날 글 요청이 이미 나가 있으면 다시 보내지 않는다
     textBusy = want; textWhy = '';
@@ -276,8 +390,8 @@
     }).then(function (b) {
       textBusy = null;
       if (shown !== mine) return;   // 그 사이 표가 바뀌었으면 버린다 (새 표가 글을 다시 만든다)
-      if (!b.ok || b.date !== want) { textWhy = b.why || '글을 만들지 못했어요.'; pre.textContent = textWhy; return; }
-      text = withLink(b.text); textFor = want; textWhy = '';
+      if (!b.ok || b.date !== want) { textWhy = b.why || '표 그림을 만들지 못했어요.'; pre.textContent = textWhy; return; }
+      text = withLink(b.text); textFor = want; textWhy = ''; table = b.table || null;
       if (b.ojeongAsOf) shown.ojeongAsOf = hm(b.ojeongAsOf);
       if (b.garakAsOf) shown.garakAsOf = hm(b.garakAsOf);
       if (location.hash === '#kakao') fill();
@@ -285,15 +399,16 @@
   }
   function fill() {
     $('kkText').textContent = text;
+    drawPic();
     var at = [];
-    if (shown.ojeongAsOf) at.push('오정 ' + shown.ojeongAsOf);
     if (shown.garakAsOf) at.push('가락 ' + shown.garakAsOf);
-    $('kkMeta').textContent = shown.label + ' 기록' + (at.length ? ' · ' + at.join(' · ') + '까지' : '') + (shown.sample ? ' · 예시 글 (보낼 수 없어요)' : '');
+    if (shown.ojeongAsOf) at.push('오정 ' + shown.ojeongAsOf);
+    $('kkMeta').textContent = shown.label + ' 기록' + (at.length ? ' · ' + at.join(' · ') + '까지' : '') + (shown.sample ? ' · 예시 그림 (보낼 수 없어요)' : '');
     // 글에 '가져오지 못함'이 있으면 보내기 전에 알린다 (D4 A4-3)
     var miss = [], re = /([^\s:,·]+)\s*\(가져오지 못함\)/g, m;
     while ((m = re.exec(text))) { if (miss.indexOf(m[1]) < 0) miss.push(m[1]); }
     // 2차 E3(B3-4): 보낼 방을 고르기 전에 한 줄. 이 글에는 낙찰가가 그대로 적혀 있다
-    if (!shown.sample && !$('kkSay').textContent) $('kkSay').textContent = '낙찰가가 그대로 적힌 글이에요. 보낼 방을 확인해 주세요.';
+    if (!shown.sample && !$('kkSay').textContent) $('kkSay').textContent = table ? '낙찰가가 그대로 적힌 그림이에요. 보낼 방을 확인해 주세요.' : '낙찰가가 그대로 적힌 글이에요. 보낼 방을 확인해 주세요.';
     var w = $('kkWarn');
     w.hidden = !miss.length || !!shown.sample;
     w.textContent = miss.length ? 'aT 자료를 잠시 못 받아 빠진 품목: ' + miss.join('·') + '. 10분쯤 뒤 다시 열면 채워질 수 있어요.' : '';
@@ -301,7 +416,7 @@
   $('kkMake').addEventListener('click', function () {
     // 2차 E2(B2-7): 화면을 켜 둔 채 10분 넘게 지났으면 표부터 새로 받고, 그 표 날짜로 글을 만든다
     //   (2차 통합: 받아 둔 표는 lastReal 에 남아 있어, 새로 못 받으면 E4 B4-1 대로 그 표를 그대로 둔다)
-    if (!failed && loadedAt && Date.now() - loadedAt > STALE_MS) { shown = null; text = null; textFor = null; load(); }
+    if (!failed && loadedAt && Date.now() - loadedAt > STALE_MS) { shown = null; text = null; textFor = null; table = null; load(); }
     if (location.hash !== '#kakao') history.pushState({ inApp: true }, '', '#kakao');   // 두 번 눌러도 기록은 하나 (D3 A3-20)
     route();
   });
@@ -325,25 +440,68 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
     return Promise.resolve(fallback());
   }
-  var SAMPLE_SAY = '예시 글이라 보내지 않아요(복사도 안 해요). ' + (inArtifact ? '실제 화면에서는 카톡 공유 창에서 보낼 방을 고릅니다.' : '첫 화면의 "다시 가져오기"로 오늘 시세를 받은 뒤 다시 만들어 주세요.');
+  var SAMPLE_SAY = '예시 그림이라 보내지 않아요(저장·복사도 안 해요). ' + (inArtifact ? '실제 화면에서는 카톡 공유 창에서 보낼 방을 고릅니다.' : '첫 화면의 "다시 가져오기"로 오늘 시세를 받은 뒤 다시 만들어 주세요.');
   // 2차 E2(B2-5)·E4(B4-10): 글이 못 나오는 까닭이 있으면 '만드는 중'이라고 하지 않는다
-  function notReady() { $('kkSay').textContent = textWhy ? '보낼 글이 없어요. 위 안내를 봐 주세요.' : '글을 아직 만드는 중이에요. 글이 나오면 다시 눌러 주세요.'; }
+  function notReady() { $('kkSay').textContent = textWhy ? '보낼 그림이 없어요. 위 안내를 봐 주세요.' : '그림을 아직 만드는 중이에요. 그림이 나오면 다시 눌러 주세요.'; }
+
+  // ---------- 12/15 표 그림 (강사님 피드백: 카톡 시세 글을 줄글 대신 표 모양 그림으로) ----------
+  function kkState(msg) {
+    var st = $('kkState'); st.textContent = msg || ''; st.hidden = !msg;
+    if (msg) $('kkImg').hidden = true;
+  }
+  // 예시(js/sise-sample.js)는 오정 줄 + 같은 규격 가락 값만 있어서, 그걸로 표 하나를 만든다
+  function sampleTable(S) {
+    var arrow = function (k) { return k === 'down' ? '↓' : '↑'; };
+    return { date: S.date, label: S.label, prevDate: null, garakNote: '같은 규격 가락 평균(등급 합침)', sections: [{ market: 'ojeong', title: '오정시장(대전)', time: S.ojeongAsOf || '', wait: [], miss: [],
+      rows: S.rows.map(function (r) {
+        var p = String(r.item).split(' ');
+        return { kw: p[0], variety: p[1] || p[0], name: r.item, unit: r.unit, gradeTxt: '', avg: r.price, prevAvg: r.prev, kind: r.kind,
+          pct: r.pct == null ? null : (r.kind === 'down' ? -r.pct : r.pct), change: '', qtyNote: r.qty ? '물량 ' + r.qty : '', otherPrev: null,
+          garak: r.garak ? '가락 ' + won(r.garak) + '원' + (r.gkind === 'up' || r.gkind === 'down' ? ' ' + r.gpct + '%' + arrow(r.gkind) : r.gkind === 'flat' ? ' 비슷' : '') : null };
+      }) }] };
+  }
+  function picKey() { return shown ? shown.date + (shown.sample ? ':예시' : '') + ':' + (text || '').length : ''; }
+  function drawPic() {
+    var P = window.SisePic, img = $('kkImg');
+    if (!P || !table) { kkState('표 그림을 만들 자료가 없어요. 아래 "글로 복사"로 글을 보내 주세요.'); return; }
+    var key = picKey();
+    if (pic && pic.key === key) { kkState(''); img.hidden = false; return; }
+    kkState('표 그림을 그리는 중이에요…');
+    var mine = shown, t = table;
+    P.fontsReady().then(function () {
+      var spec = P.fromTable(t, { past: !!mine.sample || (!!today && t.date !== today), tag: mine.sample ? '예시' : '', sample: !!mine.sample });
+      var cv = P.draw(spec);
+      return P.toBlob(cv).then(function (b) { return { b: b, cv: cv, spec: spec }; });
+    }).then(function (o) {
+      if (shown !== mine || table !== t) return;   // 그 사이 표가 바뀌었으면 버린다
+      if (pic && pic.url) URL.revokeObjectURL(pic.url);
+      var url = o.b ? URL.createObjectURL(o.b) : o.cv.toDataURL('image/png');
+      pic = { key: key, blob: o.b, url: o.b ? url : null, src: url, name: P.fileName(t.date) };
+      img.src = url;
+      img.alt = mine.label + ' 경매 시세 표 그림' + (o.spec.anyMine ? ' (내 품목 먼저)' : '');
+      kkState(''); img.hidden = false;
+    }).catch(function () { kkState('그림을 그리지 못했어요. 아래 "글로 복사"로 글을 보내 주세요.'); });
+  }
+  function picReady() { return !!(ready() && pic && pic.key === picKey() && pic.blob); }
+  $('kkShare').addEventListener('click', function () {
+    if (shown && shown.sample) { $('kkSay').textContent = SAMPLE_SAY; return; }
+    if (!picReady()) { notReady(); return; }
+    window.SisePic.share(pic.blob, pic.src, pic.name, shown.label + ' 경매 시세').then(function (r) {
+      if (r === 'shared') $('kkSay').textContent = '공유 창에서 카톡을 고르면 방에 그림이 올라가요.';
+      else if (r === 'saved') $('kkSay').textContent = '이 기기는 바로 올리기가 안 돼서 그림을 저장했어요. 카톡방에서 사진으로 올려 주세요.';
+    });
+  });
+  $('kkSave').addEventListener('click', function () {
+    if (shown && shown.sample) { $('kkSay').textContent = SAMPLE_SAY; return; }
+    if (!picReady()) { notReady(); return; }
+    window.SisePic.save(pic.src, pic.name);
+    $('kkSay').textContent = '그림을 저장했어요. 안 보이면 그림을 길게 눌러 "사진에 저장"을 눌러 주세요.';
+  });
+  // 줄글은 지우지 않고 작은 '글로 복사'로 (글을 바로 붙여 넣던 사람)
   $('kkCopy').addEventListener('click', function () {
     if (!ready()) { notReady(); return; }
     if (shown && shown.sample) { $('kkSay').textContent = SAMPLE_SAY; return; }
-    copy().then(function (ok) { $('kkSay').textContent = ok ? '복사했어요. 카톡 단톡방에 붙여 넣으세요.' : '글을 길게 눌러 복사해 주세요.'; });
-  });
-  $('kkShare').addEventListener('click', function () {
-    if (!ready()) { notReady(); return; }
-    if (shown && shown.sample) { $('kkSay').textContent = SAMPLE_SAY; return; }
-    if (navigator.share) {
-      navigator.share({ text: text }).catch(function (e) {
-        if (e && e.name === 'AbortError') return;
-        $('kkSay').textContent = '공유 창을 열지 못했어요. "글 복사"를 눌러 붙여 넣어 주세요.';
-      });
-    } else {
-      copy().then(function (ok) { $('kkSay').textContent = ok ? '이 기기는 바로 보내기가 안 돼서 글을 복사했어요. 카톡에 붙여 넣으세요.' : '이 기기는 바로 보내기가 안 돼요. 글을 길게 눌러 복사해 주세요.'; });
-    }
+    copy().then(function (ok) { $('kkSay').textContent = ok ? '글을 복사했어요. 카톡 단톡방에 붙여 넣으세요.' : '이 기기는 복사가 안 돼요. 표 그림을 저장해 올려 주세요.'; });
   });
 
   // ---------- 품목 찾기: 시세 화면(live.html)의 같은 규칙, 고르면 그 품목 시세로 ----------
@@ -409,6 +567,46 @@
     if (e.key === 'Escape') { q.value = ''; showSugg(); }
   });
 
+  // 12/15 한눈 홈: 저장한 '내 품목'(js/my-items.js, 이 휴대폰에만)을 위 카드 '내 품목' 탭에.
+  //   값은 품목마다 오정만 받는다 (my-items.js 규칙 그대로, 3분 안에는 다시 부르지 않음).
+  //   가락 값·물량은 오정 전체 표에 같은 날 같은 품종·규격 줄이 있을 때만 붙인다.
+  //   알림 화면에서 바꾸고 '뒤로' 왔을 때(bfcache)도 새로 그린다
+  var mineRaw = null;
+  function fromMine(res) {
+    var r = res.rows[0];
+    if (!r) return { empty: true, key: res.key, item: res.name, why: res.failed ? '잠시 못 가져왔어요' : '오늘 오정 기록 없음' };
+    var o = { key: res.key, item: r.name, unit: r.unit, price: r.price, prev: r.prev, kind: r.kind, pct: r.pct == null ? null : Math.abs(roundEven(r.pct)), wild: r.wild,
+      pastLabel: res.date && res.today && res.date !== res.today ? window.MyItems.label(res.date) : '' };
+    if (shown && !shown.sample && shown.date === res.date) shown.rows.forEach(function (x) { if (x.item === o.item && x.unit === o.unit) { o.garak = x.garak; o.qty = x.qty; } });
+    return o;
+  }
+  function mineFromRaw() { mine = mineRaw.map(fromMine); }
+  function loadMine() {
+    var c = window.MyItems && !inArtifact ? window.MyItems.get() : null;
+    $('bcsubT').textContent = c && c.items.length ? '내 품목 바꾸기' : '내 품목 고르기';
+    if (!c || !c.items.length) { mine = null; mineRaw = null; if (tab === 'mine') drawTop(false); return; }
+    mine = []; mine.loading = true; mineRaw = null;
+    if (!tab) setTab('mine', false); else if (tab === 'mine') drawTop(false);
+    window.MyItems.loadAll(c.items).then(function (all) {
+      mineRaw = all; mineFromRaw();
+      if (tab === 'mine') drawTop(true);
+      say();
+    });
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) loadMine(); });
+
+  // 더보기 (아래 메뉴판 '더보기'와 위 줄 세 개 단추가 같은 판을 엶)
+  var moreBox = $('more'), opener = null;
+  function openMore(btn) { opener = btn; moreBox.hidden = false; document.documentElement.style.overflow = 'hidden'; $('more-t').focus(); }
+  function closeMore() { moreBox.hidden = true; document.documentElement.style.overflow = ''; if (opener) opener.focus(); }
+  Array.prototype.forEach.call(document.querySelectorAll('.t-menu'), function (b) { b.addEventListener('click', function () { openMore(b); }); });
+  moreBox.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeMore(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !moreBox.hidden) closeMore(); });
+  // Claude 미리 보기 안에서는 서버가 필요한 화면(시세·영상·안내문)을 정식 주소 새 창으로 (js/tabbar.js 와 같은 규칙)
+  if (inArtifact) Array.prototype.forEach.call(document.querySelectorAll('a.ext'), function (a) { a.href = SITE + a.getAttribute('href'); a.target = '_blank'; a.rel = 'noopener'; });
+
   route();
+  loadMine();
+  if (!tab) setTab('up', false);
   load();
 })();

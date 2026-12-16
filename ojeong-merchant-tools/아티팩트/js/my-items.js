@@ -1,0 +1,141 @@
+// 12/15 시세 알림 설정 (docs/intent/ojeong-sise-alert-settings.md): 상인이 고른 '내 품목'과 받을 시간.
+//   알림 화면(alert.html)·첫 화면(index.html)·시세 화면(live.html)이 같이 쓴다.
+// 설정은 이 휴대폰(localStorage)에만 둔다. 서버에는 아무것도 남기지 않는다 (시세를 받을 때 주소에 품목 키만 붙음).
+// 시세는 /api/live?item=키&view=ojeong (오정만 → aT를 덜 부름. 정산 화면 '오정 경매 평균과 비교'와 같은 주소라 CDN 캐시도 같이 씀).
+//   첫 화면 ↔ 시세 화면 ↔ 알림 화면을 오가도 3분 안에는 다시 부르지 않는다 (sessionStorage).
+//   오늘 기록이 없을 때 지난 장날로 거슬러 가는 것은 '새벽 9시 전이거나 일요일'일 때만, 이틀까지 (aT를 덜 부르려고).
+(function () {
+  'use strict';
+  var KEY = 'ojeong-my-items', CACHE = 'ojeong-my-cache:', TTL = 3 * 60 * 1000, MAX = 5, WAIT_MS = 32000;
+  var WEEK = '일월화수목금토';
+  var TIMES = [
+    { id: 'dawn', label: '새벽 경매 끝나고', sub: '아침 6시쯤, 오정 경매가 끝나면', short: '새벽 경매 끝나고' },
+    { id: 'am7', label: '아침 7시', sub: '가게 문 열 때', short: '아침 7시' },
+    { id: 'night', label: '밤 11시', sub: '그날 시세를 한 번에 정리해서', short: '밤 11시' }
+  ];
+  var LIST = window.LIVE_ITEMS || [];
+
+  function byKey(k) { for (var i = 0; i < LIST.length; i++) if (LIST[i][0] === k) return LIST[i]; return null; }
+  function timeOf(id) { for (var i = 0; i < TIMES.length; i++) if (TIMES[i].id === id) return TIMES[i]; return TIMES[0]; }
+  function get() {
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!c || !Array.isArray(c.items)) return null;
+      c.items = c.items.filter(byKey).slice(0, MAX);
+      c.time = timeOf(c.time).id;
+      return c;
+    } catch (e) { return null; }
+  }
+  function set(c) {
+    try { localStorage.setItem(KEY, JSON.stringify({ items: c.items.filter(byKey).slice(0, MAX), time: timeOf(c.time).id, savedAt: new Date().toISOString() })); return true; } catch (e) { return false; }
+  }
+
+  // ---------- 날짜·글 ----------
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dow(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); }
+  function label(iso) { return iso ? Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)) + '(' + WEEK[dow(iso)] + ')' : ''; }
+  function won(n) { return n == null ? '—' : Math.round(n).toLocaleString('ko-KR'); }
+  // 카톡 글(서버 sise-core judge)·첫 화면과 같은 반올림(짝수 쪽)
+  function roundEven(x) { var f = Math.floor(x), d = x - f; return Math.abs(d - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); }
+  // 오르내림: 첫 화면 moveBig 과 같은 규칙 (오르내린 원 = 보이는 오늘 값 − 보이는 전날 값)
+  function move(r) {
+    var d = r.prev != null && r.price != null ? Math.round(r.price) - Math.round(r.prev) : null;
+    var pct = r.pct == null ? null : Math.abs(roundEven(r.pct));
+    if ((r.kind === 'up' || r.kind === 'down') && d) {
+      var up = r.kind === 'up';
+      return { cls: up ? 'up' : 'down', big: (up ? '▲ ' : '▼ ') + won(Math.abs(d)) + '원', small: (up ? '올랐어요' : '내렸어요') + (pct != null ? ' · ' + pct + '%' : '') };
+    }
+    if (r.kind === 'flat' || r.kind === 'same' || r.kind === 'up' || r.kind === 'down') return { cls: 'same', big: '━ 비슷', small: '전날과 거의 같아요' };
+    if (r.price == null) return { cls: 'none', big: '기록 없음', small: '' };
+    return { cls: 'none', big: r.prev ? (r.wild ? '규격 확인' : '비교 못 함') : '전날 없음', small: r.prev ? '차이가 크거나 물량이 적어요' : '전날 기록이 없어요' };
+  }
+
+  // ---------- 시세 받기 ----------
+  function fetchJson(url) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT_MS);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+      if (!/json/.test(r.headers.get('content-type') || '')) throw new Error(r.status === 429 ? '시세 서버에 접속이 몰려 잠시 못 받았어요.' : '시세 서버에 잠시 연결이 안 돼요.');
+      return r.json();
+    }).then(function (j) { clearTimeout(t); return j; }, function (e) {
+      clearTimeout(t);
+      throw new Error(e && e.name === 'AbortError' ? '30초를 기다려도 답이 없어요.' : (e && e.message && /시세 서버/.test(e.message) ? e.message : '인터넷이나 시세 서버 연결이 안 돼요.'));
+    });
+  }
+  function cached(url) {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(CACHE + url) || 'null');
+      if (c && Date.now() - c.at < TTL) return c.body;
+    } catch (e) { /* 없음 */ }
+    return null;
+  }
+  function keep(url, body) { try { sessionStorage.setItem(CACHE + url, JSON.stringify({ at: Date.now(), body: body })); } catch (e) { /* 저장 못 해도 됨 */ } }
+  function getDay(key, date) {
+    var url = 'api/live?item=' + encodeURIComponent(key) + '&view=ojeong' + (date ? '&date=' + date : '');   // 정산 화면과 같은 차례 (캐시 칸 같이 씀)
+    var c = cached(url);
+    if (c) return Promise.resolve(c);
+    return fetchJson(url).then(function (j) { if (j && j.ok) keep(url, j); return j; });
+  }
+  function rowsOf(j) {
+    var it = j && j.ok && j.markets && j.markets.ojeong && j.markets.ojeong.items[0];
+    return it ? it.rows.map(function (r) {
+      return { name: r.name, unit: r.unit, price: r.avg, prev: r.prevAvg, kind: r.kind, pct: r.pct, qty: r.qty, wild: /너무 커서/.test(r.change || '') };
+    }) : [];
+  }
+  function failed(j) {
+    var m = j && j.markets && j.markets.ojeong;
+    return !j || !j.ok || !!(m && ((m.errors && m.errors.length) || (m.missing || []).some(function (x) { return /가져오지 못함/.test(x); })));
+  }
+  // 품목 하나의 가장 최근 오정 기록: { key, name, date, today, rows, failed, why }
+  function latest(key) {
+    var x = byKey(key), name = x ? x[1] : key;
+    return getDay(key).then(function (first) {
+      if (failed(first)) return { key: key, name: name, rows: [], failed: true, why: (first && first.why) || '' };
+      var hr = +String(first.madeAt || '').slice(11, 13), today = first.date;
+      var out = function (j) { return { key: key, name: name, date: j.date, today: today, rows: rowsOf(j), failed: false }; };
+      if (rowsOf(first).length || !(hr < 9 || dow(today) === 0)) return out(first);
+      // 오늘 기록이 아직 없음: 어제 → (어제가 일요일이면) 그저께
+      return getDay(key, addDays(today, -1)).then(function (j1) {
+        if (!failed(j1) && rowsOf(j1).length) return out(j1);
+        if (dow(addDays(today, -1)) !== 0) return out(first);
+        return getDay(key, addDays(today, -2)).then(function (j2) { return !failed(j2) && rowsOf(j2).length ? out(j2) : out(first); });
+      }).catch(function () { return out(first); });
+    }).catch(function (e) { return { key: key, name: name, rows: [], failed: true, why: e.message }; });
+  }
+  function loadAll(keys) { return Promise.all(keys.map(latest)); }
+
+  // ---------- 첫 화면·시세 화면의 '내 품목' 칸 ----------
+  //   품목마다 물량 가장 많은 한 줄. link(key) 가 주소를 주면 링크, 아니면 data-key 버튼 (시세 화면은 눌러서 그 품목 자세히)
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rowHtml(res, link) {
+    var r = res.rows[0], href = link ? link(res.key) : null;
+    var open = href ? '<a class="mrow" href="' + esc(href) + '">' : '<button type="button" class="mrow" data-key="' + esc(res.key) + '">';
+    var close = href ? '</a>' : '</button>';
+    if (!r) {   // 값이 없는 품목은 한 줄로 짧게
+      return open.replace('class="mrow"', 'class="mrow empty"') + (window.ItemPic ? ItemPic.html(res.name, 'mpic') : '') + '<span class="mn"><b>' + esc(res.name) + '</b></span><span class="mv none"><b>' +
+        (res.failed ? '잠시 못 가져옴' : '오늘 오정 기록 없음') + '</b></span>' + close;
+    }
+    var m = move(r), past = res.date && res.today && res.date !== res.today ? ' · ' + label(res.date) : '';
+    return open + (window.ItemPic ? ItemPic.html(res.name + ' ' + r.name, 'mpic') : '') + '<span class="mn"><b>' + esc(r.name) + '</b><small>' + esc(r.unit) + past + '</small></span>' +
+      '<span class="mp num">' + won(r.price) + '<small>원</small></span>' +
+      '<span class="mv ' + m.cls + '"><b>' + esc(m.big) + '</b>' + (m.small ? '<span>' + esc(m.small) + '</span>' : '') + '</span>' + close;
+  }
+  // box: 칸(section) 요소. 저장한 품목이 없으면 숨긴다. 그린 품목 키 목록을 돌려준다
+  function render(box, link) {
+    var c = get();
+    if (!box) return [];
+    if (!c || !c.items.length) { box.hidden = true; return []; }
+    box.hidden = false;
+    var list = box.querySelector('.mrows'), when = box.querySelector('.mwhen');
+    if (when) when.textContent = '알림 ' + timeOf(c.time).short + ' · 오정 새벽 경매 평균';
+    list.innerHTML = c.items.map(function (k) {
+      var x = byKey(k);
+      return '<div class="mrow wait"><span class="mn"><b>' + esc(x ? x[1] : k) + '</b><small>가져오는 중…</small></span></div>';
+    }).join('');
+    loadAll(c.items).then(function (all) { list.innerHTML = all.map(function (r) { return rowHtml(r, link); }).join(''); });
+    return c.items.slice();
+  }
+
+  window.MyItems = { MAX: MAX, TIMES: TIMES, get: get, set: set, byKey: byKey, timeOf: timeOf, latest: latest, loadAll: loadAll,
+    move: move, label: label, won: won, render: render };
+})();

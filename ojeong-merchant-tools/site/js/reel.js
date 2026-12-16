@@ -511,7 +511,10 @@
           pick = g.id; dirty = false; save(); closeEd(); draw(); compose();
           var on = $('glist').querySelector('input:checked'); if (on) on.focus();   // 목록을 다시 그려도 키보드 초점은 고른 칸에
         });
-        b.textContent = g.name; l.appendChild(r); l.appendChild(b);
+        b.textContent = g.name; l.appendChild(r);
+        var av = document.createElement('span'); av.className = 'av'; av.setAttribute('aria-hidden', 'true');   // 12/15 한눈: 동그라미 첫 글자
+        av.textContent = g.id ? (g.name.replace(/\s/g, '').charAt(0) || '·') : '—'; l.appendChild(av);
+        l.appendChild(b);
         var sm = document.createElement('small');
         sm.textContent = g.members ? '거래처 ' + g.members.length + '곳' : '인사말 없이';
         l.appendChild(sm);

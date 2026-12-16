@@ -1,0 +1,84 @@
+.pg-index .home-intro {
+  display: grid;
+  align-content: center;
+  min-height: 216px;
+  padding: var(--s5) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(90deg, rgba(7, 11, 23, .98), rgba(7, 11, 23, .87) 40%, rgba(7, 11, 23, .27) 78%),
+    linear-gradient(0deg, rgba(7, 11, 23, .7), transparent 55%),
+    url("../assets/art/home-dawn-market-mobile.webp") right center / auto 114% no-repeat,
+    var(--night);
+}
+
+.pg-index .home-intro .hwho {
+  color: var(--accent);
+}
+
+.pg-index .home-intro h1 {
+  margin-top: var(--s2);
+  font-size: clamp(26px, 7.6vw, 34px);
+  line-height: 1.17;
+  letter-spacing: -.05em;
+}
+
+.pg-index .home-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-index .home-intro-summary {
+  margin-top: var(--s3);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+@media (width < 600px) {
+  .pg-index .hero {
+    isolation: isolate;
+  }
+
+  .pg-index .hero .big3 {
+    position: relative;
+  }
+
+  .pg-index .hero .big3::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -16px -16px auto;
+    height: 152px;
+    background: radial-gradient(
+      ellipse 62% 100% at 74% 0%,
+      rgba(255, 194, 74, .21),
+      rgba(255, 146, 92, .08) 46%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .pg-index .home-intro {
+    min-height: 272px;
+    padding: var(--s6);
+    background:
+      linear-gradient(90deg, var(--night), rgba(7, 11, 23, .93) 33%, rgba(7, 11, 23, .11) 74%),
+      linear-gradient(0deg, rgba(7, 11, 23, .6), transparent 50%),
+      url("../assets/art/home-dawn-market.webp") right center / auto 155% no-repeat,
+      var(--night);
+  }
+
+  .pg-index .home-intro h1 {
+    font-size: clamp(38px, 4.7vw, 56px);
+  }
+
+  .pg-index .home-intro-summary {
+    font-size: var(--fs-md);
+  }
+
+  .pg-index .home-intro-break {
+    display: none;
+  }
+}

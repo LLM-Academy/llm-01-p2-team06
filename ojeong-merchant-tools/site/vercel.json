@@ -17,6 +17,9 @@
     },
     "api/live.js": {
       "maxDuration": 30
+    },
+    "api/settle-read.js": {
+      "maxDuration": 60
     }
   },
   "crons": [

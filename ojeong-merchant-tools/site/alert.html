@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" class="t-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시세 알림 맞추기 · 오정시장 상인 도구</title>
+<meta name="description" content="내 품목과 받을 시간을 고르면, 오정 새벽 경매 시세가 어떤 표 그림으로 오는지 미리 보고 휴대폰에 저장하거나 카톡방에 올릴 수 있어요.">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles/site.css?v=19">
+<link rel="stylesheet" href="styles/menubar.css?v=1">
+<link rel="stylesheet" href="styles/hannun.css?v=9">
+</head>
+<body class="pg-alert">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a></div>
+    <h1>시세 알림 맞추기</h1>
+    <p class="lead">내 품목과 받을 시간을 고르면, 시세가 <b>표 그림</b>으로 어떻게 오는지 바로 보여 드려요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 12/15 한눈: 알림이 오면 이렇게 보여요 (문장 미리 보기). js/alert.js hnBubble -->
+  <section class="hn-noti" id="hnBub" aria-label="알림 미리 보기">
+    <p class="hn-notih">이렇게 와요 · 미리 보기</p>
+    <div class="hn-bub"><span class="hn-app" aria-hidden="true">오정</span><div><b id="hnBubT">오늘 오정</b><p id="hnBubL"></p></div></div>
+    <p class="hn-notic" id="hnBubCap"></p>
+  </section>
+  <section class="step" aria-labelledby="s1-t">
+    <h2 id="s1-t"><span class="no" aria-hidden="true">1</span>품목 고르기 <small>5개까지</small></h2>
+    <div class="picked" id="picked" aria-live="polite"></div>
+    <p class="sub">자주 찾는 품목</p>
+    <div class="quick" id="quick" role="group" aria-label="자주 찾는 품목"></div>
+    <div class="findrow">
+      <label class="sr" for="q">다른 품목 찾기</label>
+      <input id="q" type="search" placeholder="다른 품목 찾기 (예: 대파, 청양고추)" autocomplete="off" enterkeyhint="search" aria-controls="sugg">
+    </div>
+    <ul class="sugg" id="sugg" hidden aria-label="찾은 이름"></ul>
+  </section>
+
+  <section class="step" aria-labelledby="s2-t">
+    <h2 id="s2-t"><span class="no" aria-hidden="true">2</span>받을 시간</h2>
+    <div class="times" id="times" role="radiogroup" aria-labelledby="s2-t"></div>
+  </section>
+
+  <section class="step" aria-labelledby="s3-t">
+    <h2 id="s3-t"><span class="no" aria-hidden="true">3</span>이렇게 와요</h2>
+    <button class="btn btn-solid big" id="make" type="button">표 그림 미리 보기</button>
+    <p class="saved" id="saved" role="status" aria-live="polite"></p>
+    <div class="pv" id="pv" hidden>
+      <p class="pvh" id="pvh"></p>
+      <img id="pvImg" alt="">
+      <p class="hint">그림을 길게 눌러도 휴대폰에 저장돼요.</p>
+      <div class="acts">
+        <button class="btn btn-kakao" id="share" type="button">카톡방에 올리기</button>
+        <button class="btn btn-line" id="save" type="button">휴대폰에 저장</button>
+      </div>
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+      <p class="note">정한 시간에 저절로 보내 주는 것은 아직 준비 중이에요. 지금은 이 그림을 만들어 직접 올려요.</p>
+      <a class="go" href="index.html">첫 화면에서 내 품목 보기 →</a>
+    </div>
+  </section>
+  <p class="foot">시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록 · 한 상자 경매값(판매가 아님). 고른 품목과 시간은 이 휴대폰에만 저장돼요.</p>
+</main>
+
+<script src="js/live-items.js?v=6"></script>
+<script src="js/item-alias.js?v=2"></script>
+<script src="js/item-pic.js?v=1"></script>
+<script src="js/my-items.js?v=2"></script>
+<script src="js/sise-pic.js?v=1"></script>
+<script src="js/alert.js?v=3"></script>
+<script src="js/nav.js?v=3"></script>
+<script src="js/menubar.js?v=1"></script>
+</body>
+</html>

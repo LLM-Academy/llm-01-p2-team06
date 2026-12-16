@@ -1,0 +1,124 @@
+/* 12/16 시작 화면 (사용자가 시안 B 새벽 남색 + 주황 크롬을 고름. 원본 시안: 시안/시작화면/intro.html)
+   사이트를 새로 열 때만 홈(index.html) 위에 뜬다. 모든 선택자·키프레임은 #intro · oi- 로 가둠 */
+#intro{position:fixed;inset:0;z-index:9999;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;box-sizing:border-box}
+#intro *{box-sizing:border-box}
+#intro h1,#intro h2,#intro p{margin:0;font-weight:inherit}
+html.intro-on,html.intro-on body{overflow:hidden}
+html.intro-on body>:not(#intro){visibility:hidden}
+#intro{--ez:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.35,1)}
+#intro{--bg:#060A1C;--ink:#FFF7EE;--ink2:rgba(255,247,238,.62);--acc:#FF8A3D;--glow:rgba(255,146,60,.5);
+  --top:#22348A;--bot1:#FF6A13;--bot2:#FFC24A;
+  --chrome:linear-gradient(180deg,#FFFFFF 0%,#FFF1DE 18%,#FFBE73 34%,#8E3306 43%,#250E02 46%,#D9651A 52%,#FFE3BF 60%,#FFFFFF 64%,#FFB25C 78%,#7A2C05 100%);--rim:rgba(255,236,214,.75);
+  --btn:#FF6A13;--btnink:#FFFFFF}
+#intro{position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--ink);isolation:isolate}
+#intro .oi-mono{font-family:"SF Mono",ui-monospace,Menlo,"Pretendard",monospace;letter-spacing:.02em}
+
+/* 배경: 위·아래 색 띠가 스며들고,#intro 세로 빛줄기·잡티 (61296243) */
+#intro .oi-band{position:absolute;left:-10%;right:-10%;z-index:0;pointer-events:none;filter:blur(18px)}
+#intro .oi-band.oi-t{top:-6%;height:30%;background:linear-gradient(180deg,var(--top) 0%,transparent 100%);opacity:0;animation:oi-bandT 1.6s var(--ez) .7s both, oi-breathe 6s ease-in-out 2.3s infinite alternate;height:22%}
+#intro .oi-band.oi-b{bottom:-8%;height:42%;background:linear-gradient(0deg,var(--bot2) 0%,var(--bot1) 38%,transparent 100%);opacity:0;animation:oi-bandB 1.8s var(--ez) .9s both, oi-breathe 7s ease-in-out 2.7s infinite alternate}
+@keyframes oi-bandT{from{opacity:0;transform:translateY(-60%)}to{opacity:.5;transform:none}}
+@keyframes oi-bandB{from{opacity:0;transform:translateY(60%)}to{opacity:.9;transform:none}}
+@keyframes oi-breathe{to{opacity:.38}}
+#intro .oi-streaks{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 41px,rgba(255,255,255,.045) 41px 42px);-webkit-mask:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+#intro .oi-grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.13;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:oi-grain .5s steps(4) infinite}
+@keyframes oi-grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#intro .oi-vig{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+/* 귀퉁이 작은 글씨 (61296243) */
+#intro .oi-hud{position:absolute;z-index:7;font-size:9.5px;line-height:1.35;color:var(--ink2);opacity:0;animation:oi-fadeIn .8s var(--ez) 1.1s both}
+#intro .oi-hud.oi-tl{top:calc(16px + env(safe-area-inset-top));left:16px}
+#intro .oi-hud.oi-bl{bottom:calc(16px + env(safe-area-inset-bottom));left:16px}
+#intro .oi-hud.oi-br{bottom:calc(16px + env(safe-area-inset-bottom));right:16px;text-align:right}
+@keyframes oi-fadeIn{to{opacity:1}}
+
+/* 장면: 들어올 때 흐림이 풀리고,#intro 나갈 때 흐려지며 사라짐 */
+#intro .oi-sc{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;padding:0 24px;opacity:0;
+  animation:oi-scIn .01s linear var(--in) both, oi-scOut .7s var(--io) var(--out) forwards}
+#intro .oi-sc.oi-last{animation:oi-scIn .01s linear var(--in) both}
+@keyframes oi-scIn{to{opacity:1}}
+@keyframes oi-scOut{from{opacity:1;filter:blur(0);transform:none}to{opacity:0;filter:blur(14px);transform:scale(1.06)}}
+
+/* 크롬 글자: 한 자씩 흐림 → 또렷 + 빛이 지나감 */
+#intro .oi-chrome{font-family:"Paperlogy","Pretendard",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.035em;filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 14px var(--glow))}
+#intro .oi-chrome .oi-ch{display:inline-block;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),var(--chrome);background-size:320% 100%,100% 150%;background-position:130% 0,0 0;-webkit-text-stroke:.6px var(--rim);-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;animation:oi-chIn 1s var(--ez) calc(var(--d) + var(--i) * 75ms) both, oi-shine 3.2s var(--io) calc(var(--d) + 900ms + var(--i) * 90ms) infinite alternate}
+@keyframes oi-chIn{from{opacity:0;filter:blur(12px);transform:translateY(.14em) scale(.96)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes oi-shine{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 100%}}
+
+#intro .oi-lab{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink2);opacity:0;animation:oi-up .8s var(--ez) var(--d) both}
+#intro .oi-lab b{font:800 26px/1 "Paperlogy",sans-serif;color:var(--acc);letter-spacing:-.02em}
+#intro .oi-lab .oi-ln{flex:1;height:1px;background:linear-gradient(90deg,var(--ink2),transparent);transform-origin:left;animation:oi-line 1s var(--ez) var(--d) both}
+@keyframes oi-line{from{transform:scaleX(0)}}
+@keyframes oi-up{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+#intro .oi-up{opacity:0;animation:oi-up .9s var(--ez) var(--d) both}
+
+/* 1 훅: 쳐 넣는 한 줄 (caae3c84) + 큰 크롬 두 줄 + 지우는 줄 (7661bdcb) */
+#intro .oi-type{font-size:13px;color:var(--ink2);margin-bottom:18px;white-space:nowrap}
+#intro .oi-type .oi-k{opacity:0;animation:oi-fadeIn .01s linear calc(.25s + var(--i) * 55ms) both}
+#intro .oi-type .oi-cur{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;background:var(--acc);margin-left:2px;animation:oi-blink .9s steps(1) infinite}
+@keyframes oi-blink{50%{opacity:0}}
+#intro .oi-hook{font-size:64px}
+#intro .oi-strikes{margin-top:26px;display:grid;gap:8px;font:700 17px/1.3 "Pretendard",sans-serif;color:var(--ink2)}
+#intro .oi-st{position:relative;justify-self:start;opacity:0;animation:oi-up .7s var(--ez) var(--d) both}
+#intro .oi-st::after{content:"";position:absolute;left:-2px;right:-2px;top:54%;height:2.5px;border-radius:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;animation:oi-strk .55s var(--io) calc(var(--d) + .45s) forwards}
+@keyframes oi-strk{to{transform:scaleX(1)}}
+#intro .oi-then{margin-top:16px;font:800 24px/1.25 "Paperlogy",sans-serif;letter-spacing:-.02em}
+
+/* 2·3·4 기능: 큰 단어 (caae3c84) */
+#intro .oi-giant{font-size:150px;margin:6px 0 2px -6px}
+#intro .oi-sub{font:700 19px/1.35 "Pretendard",sans-serif;letter-spacing:-.01em}
+#intro .oi-sub em{font-style:normal;color:var(--ink2);font-weight:500}
+
+/* 시세 카드: 숫자 굴림 */
+#intro .oi-tick{margin-top:22px;border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#intro .oi-tick .oi-nm{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+#intro .oi-tick .oi-nm img{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);padding:3px;margin-right:8px;vertical-align:middle}
+#intro .oi-tick .oi-row{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+#intro .oi-price{font:800 38px/1 "Paperlogy",sans-serif;letter-spacing:-.02em;display:inline-flex}
+#intro .oi-price .oi-u{font-size:18px;margin-left:3px;align-self:flex-end;padding-bottom:3px}
+#intro .oi-dg{display:inline-block;height:1.16em;overflow:hidden;clip-path:inset(0);-webkit-mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+#intro .oi-dg>span{display:flex;flex-direction:column;animation:oi-roll 1.5s var(--ez) calc(var(--d) + var(--i) * 60ms) both}
+#intro .oi-dg>span>i{font-style:normal;height:1.16em;line-height:1.16em;display:block}
+@keyframes oi-roll{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -1.16em))}}
+#intro .oi-pct{font:800 15px/1 "Paperlogy",sans-serif;color:#FF5A5F;background:rgba(255,90,95,.14);padding:6px 8px;border-radius:8px;opacity:0;animation:oi-up .6s var(--ez) calc(var(--d) + 1.1s) both}
+#intro .oi-src{margin-top:8px;font-size:10.5px;color:var(--ink2)}
+
+/* 영상: 기울어진 카드 격자 (caae3c84) */
+#intro .oi-tilt{position:absolute;left:50%;bottom:-40px;width:560px;margin-left:-280px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;transform:perspective(900px) rotateX(24deg) rotateZ(-14deg);z-index:-1;opacity:.95}
+#intro .oi-tilt div{aspect-ratio:9/12;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;opacity:0;animation:oi-tile 1.1s var(--ez) calc(var(--d) + var(--i) * 70ms) both, oi-drift 6s linear calc(var(--d) + 1s) infinite alternate}
+#intro .oi-tilt img{width:62%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+@keyframes oi-tile{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes oi-drift{to{transform:translateY(-14px)}}
+#intro .oi-two b{color:var(--ink)} #intro .oi-two{font:800 28px/1.2 "Paperlogy",sans-serif;letter-spacing:-.025em;color:var(--ink2);margin-top:12px}
+
+/* 정산: 그림 두 장 + 화살표 */
+#intro .oi-flow{margin-top:20px;display:flex;align-items:center;gap:10px;font:700 14px/1.3 "Pretendard",sans-serif}
+#intro .oi-flow .oi-it{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:oi-up .8s var(--ez) var(--d) both}
+#intro .oi-flow img{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.92);padding:8px}
+#intro .oi-flow .oi-ar{color:var(--acc);font-size:20px;opacity:0;animation:oi-fadeIn .5s var(--ez) var(--d) both}
+#intro .oi-flow .oi-net{font:800 17px/1.2 "Paperlogy",sans-serif;padding:12px 14px;border-radius:14px;background:var(--acc);color:#0b0710}
+
+/* 끝: 이름 + 시작하기 (7661bdcb) */
+#intro .oi-mark{font-size:80px;text-align:center}
+#intro .oi-tag{text-align:center;margin-top:16px;font:700 18px/1.4 "Pretendard",sans-serif}
+#intro .oi-tag em{display:block;font-style:normal;color:var(--ink2);font-weight:500;font-size:14px;margin-top:6px}
+#intro .oi-feats{display:flex;justify-content:center;gap:8px;margin-top:22px}
+#intro .oi-feats span{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);opacity:0;animation:oi-up .7s var(--ez) calc(var(--d) + var(--i) * 90ms) both}
+#intro .oi-go{position:absolute;z-index:8;left:20px;right:20px;bottom:calc(52px + env(safe-area-inset-bottom));height:58px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);font:800 18px/1 "Pretendard",sans-serif;letter-spacing:-.01em;
+  box-shadow:0 10px 30px var(--glow);opacity:0;animation:oi-up .9s var(--ez) var(--d) both;cursor:pointer}
+#intro .oi-go::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;animation:oi-btnSh 2.8s var(--io) calc(var(--d) + 1s) infinite}
+@keyframes oi-btnSh{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+
+#intro.oi-leave{animation:oi-leave .6s var(--io) forwards}
+@keyframes oi-leave{to{opacity:0;filter:blur(10px);transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){
+  #intro *,#intro{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  #intro .oi-sc:not(.oi-last){display:none}
+}
+
+/* 사이트 공통 img{display:block} 때문에 딸기 그림 옆 글자가 내려가지 않게 */
+#intro .oi-nm img{display:inline-block}
+#intro img{max-width:none}
