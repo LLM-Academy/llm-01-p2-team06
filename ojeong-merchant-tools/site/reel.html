@@ -35,21 +35,23 @@
 <main class="wrap">
   <section class="try" id="try" aria-labelledby="try-t">
     <div class="reel-try-head">
-      <div><b id="try-t">영상 만들기가 처음이라면</b><p>토마토 사진으로 만든 영상과 카톡 글을 봐요.</p></div>
+      <div><b id="try-t">영상 만들기가 처음이라면</b><p>오정시장 딸기 사진으로 만든 영상과 카톡 글을 봐요.</p></div>
       <button class="btn btn-line" id="tryGo" type="button" aria-controls="tryOut" aria-expanded="false">예시로 해 보기</button>
     </div>
     <div class="tryout" id="tryOut" hidden>
-      <p class="tstep">예시 · 사진 1장을 골랐어요</p>
+      <!-- 12/16: 예시를 진짜 오정시장 딸기 사진 2장(전화번호·계좌는 흐리게, 진열대는 딸기만 자름)으로 이 화면에서 실제로 뽑은 영상으로 바꿈 -->
+      <p class="tstep">예시 · 사진 2장을 골랐어요</p>
       <div class="tphotos">
-        <figure><img src="assets/photo-pile-360.webp" alt="쌓여 있는 대추방울토마토" width="360" height="234" loading="lazy"><figcaption>사진 1</figcaption></figure>
+        <figure><img src="assets/photo-strawberry-1-720.webp" alt="경매장에 쌓인 딸기 상자" width="720" height="480" loading="lazy"><figcaption>사진 1</figcaption></figure>
+        <figure><img src="assets/photo-strawberry-2.webp" alt="가게 진열대에 담아 놓은 딸기" width="350" height="570" loading="lazy"><figcaption>사진 2</figcaption></figure>
       </div>
       <p class="tstep">예시 · 영상과 카톡 글이 나왔어요</p>
       <div class="stage">
-        <video id="tryVid" controls playsinline preload="none" poster="assets/reel-poster-540.webp" width="540" height="960" aria-label="사진 1장으로 만든 홍보 영상 예시 (7초로 줄인 것)"><source src="assets/reel-pile.mp4" type="video/mp4"></video>
+        <video id="tryVid" controls playsinline preload="none" poster="assets/reel-strawberry-poster-540.webp" width="540" height="960" aria-label="딸기 사진 2장으로 만든 15초 홍보 영상 예시"><source src="assets/reel-strawberry.mp4" type="video/mp4"></video>
         <div class="side">
           <pre class="tcap" aria-label="거래처 카톡 글 예시">사장님들 안녕하세요, ○○청과입니다.
 
-오늘 경매에서 골라 온 나주 대추방울토마토예요.
+오늘 경매에서 골라 온 딸기예요.
 
 주문·문의 ☎ 010-0000-0000
 오정농수산물도매시장 ○○청과 00호</pre>
@@ -59,7 +61,7 @@
       <p class="tstep">예시 · 거래처에 보내기</p>
       <div class="btns">
         <button class="b line" id="trySend" type="button">카톡으로 보내기 (예시)</button>
-        <a class="b line" href="card.html?item=%EB%8C%80%EC%B6%94%EB%B0%A9%EC%9A%B8%ED%86%A0%EB%A7%88%ED%86%A0">이 물건으로 카톡 안내문도 만들기 →</a>
+        <a class="b line" href="card.html?item=%EB%94%B8%EA%B8%B0">이 물건으로 카톡 안내문도 만들기 →</a>
       </div>
       <p class="msg" id="trySay" role="status" aria-live="polite"></p>
       <a class="mine" href="#h1">이제 내 사진으로 만들기 ↓</a>
