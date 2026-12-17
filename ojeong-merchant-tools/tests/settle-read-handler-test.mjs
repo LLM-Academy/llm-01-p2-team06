@@ -3,7 +3,7 @@
 // 카톡 글·사진은 만든 예시다 (실제 상인 카톡 없음).
 const SITE = new URL('../site', import.meta.url).pathname;
 const { makeHandler, _resetCounters } = await import(SITE + '/api/settle-read.js');
-const { cleanResult, userText } = await import(SITE + '/api/_lib/settle-read-core.js');
+const { cleanResult, userText, SYSTEM } = await import(SITE + '/api/_lib/settle-read-core.js');
 
 let fail = 0; const ok = (c, m) => { console.log((c ? '통과 ' : '실패 ') + m); if (!c) fail++; };
 const logs = []; const realLog = console.log;
@@ -147,6 +147,11 @@ ok(r.code === 400 && calls.length === 0, '판매 영수증 사진이 이상하�
 r = await call({ images: [{ data: 'A'.repeat(1_400_000) }, { data: 'A'.repeat(1_400_000) }], saleImages: [{ data: 'A'.repeat(1_400_000) }] }, H);
 ok(r.code === 413 && calls.length === 0, '산 것 + 판매 영수증을 모두 합쳐 너무 크면 막음');
 ok(userText(2, KAKAO) === userText(2, KAKAO, 0) && !/판매 영수증/.test(userText(2, KAKAO)), '판매 영수증이 없으면 AI에게 보내는 글은 전과 같음 (산 것 읽기 그대로)');
+
+// 12/17 진짜 AI 시험에서 본 것: 메모 끝말 '요요' 바로잡기, 메모에 0부터 센 번호를 쓰지 말라는 안내
+const nr = cleanResult({ readable: true, problem: '', buys: [], sales: [], notes: ['15상자 맞는지 봐 주세요요', '요요 장난감은 그대로', '괜찮아요요. 다시 봐요요'] }, 0, 1);
+ok(nr.notes[0] === '15상자 맞는지 봐 주세요' && nr.notes[1] === '요요 장난감은 그대로' && nr.notes[2] === '괜찮아요. 다시 봐요', "메모 끝말 '요요'만 '요'로 (말 앞의 '요요'는 그대로)");
+ok(/notes에는 0부터 센 번호/.test(SYSTEM) && /거래처 이름으로/.test(SYSTEM), 'AI 안내: 메모에는 영수증을 거래처 이름으로, 번호는 1부터');
 
 // 6. 한도
 _resetCounters(); process.env.SETTLE_READ_HOURLY_PER_IP = '2'; next = () => answer(GOOD);
