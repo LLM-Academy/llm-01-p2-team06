@@ -2,7 +2,8 @@
 // 사진·카톡 글은 저장하지 않는다: 이 함수의 메모리에서 AI로 바로 넘기고 버린다. 기록(Logs)에는 토큰 수·비용 어림·줄 수만 남긴다.
 // 숫자 계산은 화면의 settle-core.js 가 한다. AI는 적힌 것만 옮긴다 (api/_lib/settle-read-core.js).
 //
-// POST /api/settle-read   { images: [{ data: "<base64 JPEG>", type: "image/jpeg" }, ...최대 3장], text: "카톡 글" }
+// POST /api/settle-read   { images: [{ data: "<base64 JPEG>", type: "image/jpeg" }, ...최대 3장], saleImages: [...최대 3장], text: "카톡 글" }
+//   images = 산 것(낙찰 종이) 사진, saleImages = 판 것(손으로 쓴 판매 영수증) 사진 (12/16, docs/intent/ojeong-settle-handwritten-receipt.md)
 //   머리말 x-receipt-code: 시범 코드 (영수증·영상·AI 설명과 같은 RECEIPT_CODE)
 //
 // 환경변수: ANTHROPIC_API_KEY, RECEIPT_CODE (영수증과 같음)
@@ -13,9 +14,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { timingSafeEqual } from 'node:crypto';
 import { costUSD } from './_lib/receipt-core.js';
-import { SCHEMA, SYSTEM, userText, cleanResult } from './_lib/settle-read-core.js';
+import { SCHEMA, SYSTEM, userText, saleLabel, cleanResult } from './_lib/settle-read-core.js';
 
 export const MAX_IMAGES = 3;
+export const MAX_SALE_IMAGES = 3;
 const MAX_B64 = 1_500_000;          // 한 장. 화면은 긴 변 1600px JPEG로 줄여 보낸다
 const MAX_B64_ALL = 3_800_000;      // 모두 합쳐서 (Vercel 요청 크기 4.5MB 아래)
 const MAX_TEXT = 6000;              // 카톡 글 글자 수
@@ -60,34 +62,39 @@ export function makeHandler(getClient = () => new Anthropic({ timeout: 55_000, m
     }
     const code = String(process.env.RECEIPT_CODE || '').trim();
     if (!process.env.ANTHROPIC_API_KEY) return fail(503, 'AI 키가 아직 없어요. 관리자가 Vercel에 넣어야 해요');
-    if (!code) { console.error('RECEIPT_CODE 없음: AI 닫힘'); return fail(503, 'AI 기능은 지금 닫혀 있어요. 아래 "엑셀 파일로 넣기"는 그대로 돼요.'); }
+    if (!code) { console.error('RECEIPT_CODE 없음: AI 닫힘'); return fail(503, 'AI 기능은 지금 닫혀 있어요. 아래 "다른 방법: 파일 넣기"는 그대로 돼요.'); }
     if (!sameCode(req.headers['x-receipt-code'], code)) return fail(401, '시범 코드를 넣어 주세요', { needCode: true });
 
     const body = readBody(req);
     if (!body) return fail(400, '보낸 것이 없어요');
     const list = Array.isArray(body.images) ? body.images : [];
+    const saleList = Array.isArray(body.saleImages) ? body.saleImages : [];
     if (list.length > MAX_IMAGES) return fail(413, `사진은 한 번에 ${MAX_IMAGES}장까지예요`);
-    const images = [];
-    let all = 0;
-    for (const im of list) {
+    if (saleList.length > MAX_SALE_IMAGES) return fail(413, `판매 영수증은 한 번에 ${MAX_SALE_IMAGES}장까지예요`);
+    let all = 0, bad = null;
+    const take = (arr) => arr.map((im) => {
       const data = im && typeof im.data === 'string' ? im.data.replace(/^data:[^,]*,/, '') : '';
-      if (!data || !/^[A-Za-z0-9+/=]+$/.test(data.slice(0, 200))) return fail(400, '사진을 읽을 수 없어요. 다시 골라 주세요');
-      if (data.length > MAX_B64) return fail(413, '사진이 너무 커요. 다시 골라 주세요');
+      if (!data || !/^[A-Za-z0-9+/=]+$/.test(data.slice(0, 200))) { bad = bad || [400, '사진을 읽을 수 없어요. 다시 골라 주세요']; return null; }
+      if (data.length > MAX_B64) { bad = bad || [413, '사진이 너무 커요. 다시 골라 주세요']; return null; }
       all += data.length;
-      images.push({ data, type: TYPES.includes(im.type) ? im.type : 'image/jpeg' });
-    }
+      return { data, type: TYPES.includes(im.type) ? im.type : 'image/jpeg' };
+    });
+    const images = take(list), saleImages = take(saleList);
+    if (bad) return fail(bad[0], bad[1]);
     if (all > MAX_B64_ALL) return fail(413, '사진이 모두 합쳐 너무 커요. 2장씩 나눠 넣어 주세요');
     const text = typeof body.text === 'string' ? body.text.replace(/\r\n?/g, '\n').trim() : '';
     if (text.length > MAX_TEXT) return fail(413, `카톡 글이 너무 길어요. ${MAX_TEXT.toLocaleString('ko-KR')}자 안쪽으로 나눠 넣어 주세요`);
-    if (!images.length && !text) return fail(400, '카톡 글이나 사진을 넣어 주세요');
+    if (!images.length && !saleImages.length && !text) return fail(400, '카톡 글이나 사진을 넣어 주세요');
 
     const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
     const limited = allow(ip);
     if (limited) return fail(429, limited);
 
     const model = process.env.SETTLE_READ_MODEL || 'claude-opus-5-5';
-    const content = images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } }));
-    content.push({ type: 'text', text: userText(images.length, text) });
+    const pic = (im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } });
+    const content = images.map(pic);
+    if (saleImages.length) { content.push({ type: 'text', text: saleLabel(saleImages.length) }); saleImages.forEach((im) => content.push(pic(im))); }
+    content.push({ type: 'text', text: userText(images.length, text, saleImages.length) });
     const params = {
       model,
       max_tokens: MAX_TOKENS,
@@ -114,12 +121,12 @@ export function makeHandler(getClient = () => new Anthropic({ timeout: 55_000, m
     }
 
     const usd = costUSD(msg.model || model, msg.usage);
-    if (msg.stop_reason === 'refusal') return fail(422, 'AI가 이 사진·글은 읽지 않았어요. 낙찰 종이와 주문 카톡만 넣어 주세요');
+    if (msg.stop_reason === 'refusal') return fail(422, 'AI가 이 사진·글은 읽지 않았어요. 낙찰 종이·판매 영수증·주문 카톡만 넣어 주세요');
     if (msg.stop_reason === 'max_tokens') return fail(502, 'AI 답이 중간에 끊겼어요. 사진을 나눠 넣어 주세요');
     const out = (msg.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
     let result;
-    try { result = cleanResult(JSON.parse(out), images.length); } catch { return fail(502, 'AI 답을 읽지 못했어요. 다시 해 주세요'); }
-    console.log(JSON.stringify({ kind: 'settle-read-usage', model: msg.model || model, stop: msg.stop_reason, photos: images.length, chars: text.length,
+    try { result = cleanResult(JSON.parse(out), images.length, saleImages.length); } catch { return fail(502, 'AI 답을 읽지 못했어요. 다시 해 주세요'); }
+    console.log(JSON.stringify({ kind: 'settle-read-usage', model: msg.model || model, stop: msg.stop_reason, photos: images.length, salePhotos: saleImages.length, chars: text.length,
       buys: result.buys.length, sales: result.sales.length,
       input: msg.usage && msg.usage.input_tokens, output: msg.usage && msg.usage.output_tokens, usd: usd == null ? null : Number(usd.toFixed(5)) }));
     return res.status(200).json({ ok: true, result, model: msg.model || model, usd });

@@ -65,21 +65,39 @@ export function toSettleRow(it) {
     date: it.trd_clcln_ymd, grd: it.grd_nm ?? '', sz: it.sz_nm ?? '', totprc: money, src: 'settle' };
 }
 
+// 12/17: aT를 한꺼번에 많이 부르면 공공데이터포털이 429로 잠깐 막는다
+//   [확인 12/17 Vercel 로그: 첫 화면 한 번(서버 실행 4개가 동시에 aT 약 40번)에도 429, 20초 뒤 다시 됨 → 하루 한도 아님].
+//   그래서 한 실행 안에서 aT에 동시에 나가는 요청을 AT_AT_ONCE 개까지만 둔다 (나머지는 줄 서서 기다림).
+const AT_AT_ONCE = 3;
+export function limiter(n = AT_AT_ONCE) {
+  let active = 0;
+  const line = [];
+  const next = () => {
+    if (active >= n || !line.length) return;
+    active++;
+    const { fn, ok, no } = line.shift();
+    Promise.resolve().then(fn).then(ok, no).finally(() => { active--; next(); });
+  };
+  return (fn) => new Promise((ok, no) => { line.push({ fn, ok, no }); next(); });
+}
+
 // 하루치 기록을 가져오는 함수를 만든다. 같은 실행 안에서만 같은 요청을 한 번으로 줄이고,
 // 다음 실행으로 넘기지 않는다 (지난 실행에서 받은 기록을 다시 쓰지 않기).
-export function makeApiDay() {
+// lim: 동시에 나가는 aT 요청 줄 (같은 실행 안에서 나눠 씀)
+export function makeApiDay(lim = limiter()) {
   const cache = new Map();
-  return (date, market, c) => apiDayWith(cache, date, market, c, URL_BASE, toRow);
+  return (date, market, c) => apiDayWith(cache, lim, date, market, c, URL_BASE, toRow);
 }
-export function makeSettleDay() {
+export function makeSettleDay(lim = limiter()) {
   const cache = new Map();
-  return (date, market, c) => apiDayWith(cache, date, market, c, SETTLE_BASE, toSettleRow);
+  return (date, market, c) => apiDayWith(cache, lim, date, market, c, SETTLE_BASE, toSettleRow);
 }
 
 // 새벽 알림용: 정산정보(등급·크기 있음) → 없으면 실시간 경매정보(등급 기록 없음).
 // 정산정보를 가져오지 못한 까닭은 notes 에 남겨 Vercel 기록(Logs)에서 볼 수 있게 한다.
 export function makeSiseDay(notes = []) {
-  const settle = makeSettleDay(), live = makeApiDay();
+  const lim = limiter();
+  const settle = makeSettleDay(lim), live = makeApiDay(lim);
   return async (date, market, c, prefer) => {
     if (prefer === 'realtime') return live(date, market, c);
     let rows = [];
@@ -93,7 +111,9 @@ export function makeSiseDay(notes = []) {
   };
 }
 
-async function apiDayWith(cache, date, market, c, base, mapRow) {
+// 다시 부르기: 보통 오류는 0.8초·1.6초 쉬고 3번까지.
+//   429(요청이 몰림)는 바로 다시 부르면 더 오래 막히므로 1.5~2.5초 쉬고 한 번만 더 (12/17).
+async function apiDayWith(cache, lim, date, market, c, base, mapRow) {
   const key = [date, market, c.large, c.mid, c.small].join('|');
   if (cache.has(key)) return cache.get(key);
   const job = (async () => {
@@ -102,15 +122,21 @@ async function apiDayWith(cache, date, market, c, base, mapRow) {
       const u = `${sourceUrl(date, market, c, base)}&numOfRows=${PAGE}&pageNo=${pg}&serviceKey=${encodeURIComponent(serviceKey())}`;
       let body;
       for (let attempt = 1; ; attempt++) {
+        let busy = false;
         try {
-          const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
-          const text = await r.text();
-          try { body = JSON.parse(text); } catch { throw new Error(`API 응답이 JSON이 아니에요 (${r.status}): ${text.slice(0, 120)}`); }
-          if (!r.ok) throw new Error(`API ${r.status}`);
+          body = await lim(async () => {
+            const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+            const text = await r.text();
+            if (r.status === 429) { busy = true; throw new Error('API 429'); }
+            let b;
+            try { b = JSON.parse(text); } catch { throw new Error(`API 응답이 JSON이 아니에요 (${r.status}): ${text.slice(0, 120)}`); }
+            if (!r.ok) throw new Error(`API ${r.status}`);
+            return b;
+          });
           break;
         } catch (e) {
-          if (attempt >= 3) throw e;
-          await new Promise((ok) => setTimeout(ok, 800 * attempt));
+          if (attempt >= (busy ? 2 : 3)) throw e;
+          await new Promise((ok) => setTimeout(ok, busy ? 1500 + Math.random() * 1000 : 800 * attempt));
         }
       }
       const head = body?.response?.header;

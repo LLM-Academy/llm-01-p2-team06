@@ -30,6 +30,16 @@ const RECENT = 8;          // 시장마다 최근 낙찰 몇 건
 
 function kstNow() { return new Date(Date.now() + 9 * 3600 * 1000); }
 
+// 12/17: 못 가져온 답. 502는 Vercel CDN에 남지 않아서, 429(aT에 요청이 몰림)로 막힌 동안 새로 고침마다 aT를 다시 30번 가까이 불렀다
+//   [확인 12/17 09:25~09:26 로그: 45초 동안 8번 연속 실패, 모두 CDN MISS]. 그래서 429면 200 + ok:false 로 답해 CDN이 20초 동안 같은 답을 주게 한다.
+//   화면(home.js·live.js·my-items.js·settle.js)은 200이어도 ok:false 면 지금과 똑같이 '못 가져옴'으로 처리한다. 시세 숫자는 들어 있지 않다.
+function fail(res, e, extra = {}, what = 'aT 기록') {
+  const msg = String((e && e.message) || e);
+  const limited = /\b429\b/.test(msg);
+  res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${limited ? 20 : 30}`);
+  return res.status(limited ? 200 : 502).json({ ok: false, ...extra, ...(limited ? { limited: true } : {}), why: `${what}을 가져오지 못했어요: ${msg}` });
+}
+
 async function market(code, date, base, list = ITEMS, show = SHOW_PER_ITEM) {
   const SHOW_PER_ITEM = show, ITEMS = list;
   const fetchDay = (d, m, c) => base(d, m, c);
@@ -69,6 +79,8 @@ async function sizeView(today, ITEMS = DEFAULT_ITEMS) {
     const d = addDays(today, -i);
     tried.push(d);
     const r = await collect(fetchDay, ITEMS, d, GARAK);
+    // 12/17: 모두 못 가져왔으면(429 등) '크기 기록 없는 날'로 넘기지 않는다 (그러면 빈 답이 30분 남음)
+    if (r.errors.length === ITEMS.length) throw new Error(r.errors[0]);
     const groups = [...r.every.values()].filter((g) => g.gradeTxt);
     if (!groups.length) continue;
     const items = ITEMS.map((it) => {
@@ -124,9 +136,8 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '), busy,
           item: { key, name: hit.name, label: hit.label }, markets: { garak } });
       } catch (e) {
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
         console.error('live item garak 실패', key, String(e.message || e));
-        return res.status(502).json({ ok: false, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+        return fail(res, e);
       }
     }
     if (q.get('view') === 'ojeong') {
@@ -138,23 +149,24 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '), busy,
           item: { key, name: hit.name, label: hit.label }, markets: { ojeong } });
       } catch (e) {
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
         console.error('live item ojeong 실패', key, String(e.message || e));
-        return res.status(502).json({ ok: false, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+        return fail(res, e);
       }
     }
     try {
       const base = makeApiDay();
       const [garak, ojeong, size] = await Promise.all([market(GARAK, date, base, list, 40), market(OJEONG, date, base, list, 40),
         sizeView(date, list).catch((e) => ({ date: null, tried: [], items: [], errors: [String(e.message || e)] }))]);
-      res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${busy ? 180 : 600}, stale-while-revalidate=60`);
+      // 12/17: 가락·오정 둘 다 못 가져왔으면 실패 답으로, 하나만 못 가져왔으면 1분만 (전에는 못 가져온 답도 3~10분 남았음)
+      if (garak.errors.length && ojeong.errors.length) throw new Error(garak.errors[0]);
+      const part = garak.errors.length + ojeong.errors.length + (size.errors || []).length > 0;
+      res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${part ? 60 : busy ? 180 : 600}, stale-while-revalidate=60`);
       console.log(JSON.stringify({ kind: 'live-item', item: key, date }));
       return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '), busy,
         item: { key, name: hit.name, label: hit.label }, markets: { garak, ojeong }, size: { ok: true, ...size } });
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
       console.error('live item 실패', key, String(e.message || e));
-      return res.status(502).json({ ok: false, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+      return fail(res, e);
     }
   }
   if (q.get('view') === 'text') {
@@ -180,9 +192,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '),
         garakAsOf: ga.meta.asOf, ojeongAsOf: oj.meta.asOf, text, table });
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
       console.error('live text 실패', String(e.message || e));
-      return res.status(502).json({ ok: false, date, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+      return fail(res, e, { date });
     }
   }
   if (q.get('view') === 'size') {
@@ -192,9 +203,8 @@ export default async function handler(req, res) {
       console.log(JSON.stringify({ kind: 'live-size', from: date, found: out.date, tried: out.tried.length }));
       return res.status(200).json({ ok: true, view: 'size', market: 'garak', ...out });
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
       console.error('live size 실패', String(e.message || e));
-      return res.status(502).json({ ok: false, why: `aT 정산 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+      return fail(res, e, {}, 'aT 정산 기록');
     }
   }
   try {
@@ -208,8 +218,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, date, madeAt: now.toISOString().slice(0, 19).replace('T', ' '), busy,
       markets: { garak, ojeong } });
   } catch (e) {
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
     console.error('live 실패', String(e.message || e));
-    return res.status(502).json({ ok: false, date, why: `aT 기록을 가져오지 못했어요: ${String(e.message || e)}` });
+    return fail(res, e, { date });
   }
 }

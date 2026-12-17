@@ -127,7 +127,7 @@ html.t-light body{background:#F2F4F6;color:var(--ink)}
 .pg-settle .hn-hero .hn-big b.wait+.u{display:none}
 .pg-settle .hn-hero .hn-big .u{font-size:20px;font-weight:700}
 .pg-settle .hn-hero.neg .hn-big b{color:var(--down)}
-.pg-settle .hn-io{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.pg-settle .hn-io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
 .pg-settle .hn-io[hidden]{display:none}
 .pg-settle .hn-io div{border-radius:16px;padding:11px 13px;background:#F2F4F6;min-width:0}
 .pg-settle .hn-io em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--h-ink3)}

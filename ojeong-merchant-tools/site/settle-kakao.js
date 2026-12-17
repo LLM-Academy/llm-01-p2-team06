@@ -1,17 +1,21 @@
 /* 카톡·사진 정산 (12/15 멘토링 개편, 의도: docs/intent/ojeong-mentoring-redesign.md)
-   판 것 = 거래처 주문 카톡 글을 그대로 붙여 넣기 / 산 것 = 낙찰 영수증·외상판매내역서 사진.
+   판 것 = 거래처 주문 카톡 글을 그대로 붙여 넣기 + (12/16) 손으로 쓴 판매 영수증 사진 / 산 것 = 낙찰 영수증·외상판매내역서 사진.
+   12/16 판매 영수증: 영수증 한 장 = 거래처 하나. 카톡 글과 같이 넣으면 한 정산으로 합치고, 같은 주문이 겹쳐도 빼지 않는다(알림만).
+   의도: docs/intent/ojeong-settle-handwritten-receipt.md
    AI(/api/settle-read)는 '읽기만' 하고, 읽은 줄을 settle.js 의 입력(낙찰 내역 표 + 판 것 줄)으로 넣는다.
    숫자 계산(원가·순이익)은 settle-core.js 가 하고, 이 파일은 그 결과를 거래처별·품목별 그림 카드로 그리기만 한다.
    사진은 이 휴대폰에서 줄여(사진 속 위치 기록도 빠짐) 누를 때만 보내고, 어디에도 저장하지 않는다.
-   '예시로 해 보기'는 만든 예시 카톡 글·종이와 미리 만들어 둔 AI 답을 쓴다 (서버·AI를 부르지 않음). */
+   '예시로 해 보기'는 만든 예시 카톡 글·종이와 미리 만들어 둔 AI 답을 쓴다 (서버·AI를 부르지 않음).
+   '영수증 예시로 해 보기'는 만든 예시 판매 영수증 그림(assets/sample/receipt-ex-*.webp, 실명·전화·사업자번호·계좌 없음)과 미리 만든 답. */
 (function () {
   'use strict';
   var S = window.Settle, U = function () { return window.SettleUI; };
   var $ = function (id) { return document.getElementById(id); };
   if (!$('kt') || !S) return;
-  var MAX_PHOTOS = 3, MAX_EDGE = 1600, MAX_PIXELS = 2000000;
-  var photos = [];   // { id, url, data, sample }
-  var code = '', busy = false, example = false, seq = 0;
+  var MAX_PHOTOS = 3, MAX_SALE_PHOTOS = 3, MAX_EDGE = 1600, MAX_PIXELS = 2000000, MAX_SEND = 3600000;
+  var photos = [];       // 산 것 사진 { id, url, data, sample }
+  var salePhotos = [];   // 12/16 판 것 · 판매 영수증 사진 { id, url, data, sample, src }
+  var code = '', busy = false, example = false, exKind = '', seq = 0;   // exKind: 'kakao'(예시로 해 보기) · 'receipt'(영수증 예시로 해 보기)
   var gen = 0;   // 12/16: '새로 쓰기'를 누를 때마다 +1 → 그 전에 시작한 읽기 결과가 늦게 오면 버린다 (예시 숫자가 기록에 남던 것)
   var smooth = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
@@ -65,57 +69,94 @@
       }))));
   }
 
-  // ---------- 사진 ----------
-  function shrink(file) {
+  // ---------- 12/16 만든 예시 판매 영수증 (손글씨 흉내, 실명·전화·사업자번호·계좌 없음) ----------
+  // 산 것은 위 예시 낙찰 계산서(EX_ANSWER.buys)를 그대로 쓰고, 판 것만 영수증 두 장에서 읽은 것처럼
+  var EX_RC_PICS = ['assets/sample/receipt-ex-1.webp', 'assets/sample/receipt-ex-2.webp'];
+  var EX_RC_ANSWER = { readable: true, problem: '', notes: ['마 청과 영수증 조생귤 줄 글씨가 흐려요. 수량을 봐 주세요'],
+    buys: EX_ANSWER.buys,
+    sales: [
+      { receipt: 0, date: '2026-12-09', customer: '라 반찬가게', said: '설향 2kg 8 14,000 112,000', variety: '설향', spec: '2kg 상자', qty: 8, price: 14000, amount: 112000, buy: 0 },
+      { receipt: 0, date: '2026-12-09', customer: '라 반찬가게', said: '대추방울 5kg 6 13,000 78,000', variety: '대추방울', spec: '5kg 상자', qty: 6, price: 13000, amount: 78000, buy: 1 },
+      { receipt: 1, date: '2026-12-09', customer: '마 청과', said: '후지 10kg 5 33,000 165,000', variety: '후지', spec: '10kg 상자', qty: 5, price: 33000, amount: 165000, buy: 2 },
+      { receipt: 1, date: '2026-12-09', customer: '마 청과', said: '조생귤 5kg 15 10,000 150,000', variety: '조생귤', spec: '5kg 상자', qty: 15, price: 10000, amount: 150000, buy: 3, sure: '애매' }] };
+
+  // ---------- 사진 (산 것 · 판매 영수증 두 칸) ----------
+  function shrinkUrl(url, edge, q) {
     return new Promise(function (ok, no) {
-      var url = URL.createObjectURL(file), img = new Image();
+      var img = new Image();
       img.onload = function () {
         var w = img.naturalWidth, hh = img.naturalHeight;
-        var k = Math.min(1, MAX_EDGE / Math.max(w, hh), Math.sqrt(MAX_PIXELS / (w * hh)));
+        var k = Math.min(1, edge / Math.max(w, hh), Math.sqrt(MAX_PIXELS / (w * hh)));
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
         var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        ok({ url: url, data: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+        ok(c.toDataURL('image/jpeg', q).split(',')[1]);
       };
-      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('이 사진은 열 수 없어요. 다른 사진으로 해 주세요')); };
+      img.onerror = function () { no(new Error('이 사진은 열 수 없어요. 다른 사진으로 해 주세요')); };
       img.src = url;
     });
   }
-  function drawPhotos() {
-    var box = clear($('ktPhotos'));
-    photos.forEach(function (p, i) {
-      box.appendChild(h('figure', { class: 'ktph' }, p.sample ? exPaper() : (p.url ? h('img', { src: p.url, alt: (i + 1) + '번째 사진' }) : h('span', { class: 'wait' }, '줄이는 중…')),
-        h('button', { type: 'button', class: 'x', 'aria-label': (i + 1) + '번째 사진 빼기', on: { click: function () { drop(p); } } }, '✕')));
-    });
-    $('ktPick').textContent = photos.length ? '사진 더 넣기' : '사진 찍기 · 고르기';
-    $('ktPick').hidden = photos.length >= MAX_PHOTOS;
-    $('ktPhotoHint').textContent = photos.length ? photos.length + '장 넣었어요 · ' + MAX_PHOTOS + '장까지' : '한 번에 ' + MAX_PHOTOS + '장까지. 사진은 남기지 않아요.';
-    newBtn();
+  function shrink(file) {
+    var url = URL.createObjectURL(file);
+    return shrinkUrl(url, MAX_EDGE, 0.82).then(function (data) { return { url: url, data: data }; }, function (e) { URL.revokeObjectURL(url); throw e; });
   }
+  // 두 칸 합쳐 너무 크면(서버 한도) 보내기 전에 조금 더 줄인다 (사진 6장일 때)
+  function fitAll(list) {
+    var size = function () { return list.reduce(function (a, p) { return a + (p.data ? p.data.length : 0); }, 0); };
+    if (size() <= MAX_SEND) return Promise.resolve();
+    return Promise.all(list.map(function (p) { return shrinkUrl(p.url, 1280, 0.7).then(function (d) { p.data = d; }); }));
+  }
+  var SLOT = {
+    buy: { box: 'ktPhotos', pick: 'ktPick', file: 'ktFile', hint: 'ktPhotoHint', max: MAX_PHOTOS, word: '사진',
+      pickText: '사진 찍기 · 고르기', moreText: '사진 더 넣기', empty: '한 번에 ' + MAX_PHOTOS + '장까지. 사진은 남기지 않아요.' },
+    sale: { box: 'ktSalePhotos', pick: 'ktSalePick', file: 'ktSaleFile', hint: 'ktSaleHint', max: MAX_SALE_PHOTOS, word: '영수증',
+      pickText: '판매 영수증 찍기', moreText: '영수증 더 찍기', empty: '손으로 써 준 판매 영수증도 돼요. 한 장에 거래처 하나, ' + MAX_SALE_PHOTOS + '장까지.' }
+  };
+  function listOf(kind) { return kind === 'sale' ? salePhotos : photos; }
+  function setList(kind, v) { if (kind === 'sale') salePhotos = v; else photos = v; }
+  function drawSlot(kind) {
+    var c = SLOT[kind], list = listOf(kind), box = clear($(c.box));
+    list.forEach(function (p, i) {
+      var inner = p.sample ? (kind === 'sale' ? h('span', { class: 'exrc' }, h('img', { src: p.src, alt: '만든 예시 판매 영수증 ' + (i + 1) }), h('i', null, '만든 예시')) : exPaper())
+        : (p.url ? h('img', { src: p.url, alt: (i + 1) + '번째 ' + c.word }) : h('span', { class: 'wait' }, '줄이는 중…'));
+      box.appendChild(h('figure', { class: 'ktph' + (kind === 'sale' ? ' rc' : '') }, inner,
+        h('button', { type: 'button', class: 'x', 'aria-label': (i + 1) + '번째 ' + c.word + ' 빼기', on: { click: function () { drop(p); } } }, '✕')));
+    });
+    $(c.pick).textContent = list.length ? c.moreText : c.pickText;
+    $(c.pick).hidden = list.length >= c.max;
+    $(c.hint).textContent = list.length ? list.length + '장 넣었어요 · ' + c.max + '장까지' : c.empty;
+  }
+  function drawPhotos() { drawSlot('buy'); drawSlot('sale'); newBtn(); }
   function drop(p) {
-    var i = photos.indexOf(p); if (i < 0) return;
-    photos.splice(i, 1); if (p.url) URL.revokeObjectURL(p.url);
-    if (p.sample) example = false;
-    drawPhotos();
-  }
-  $('ktPick').addEventListener('click', function () { $('ktFile').click(); });
-  $('ktFile').addEventListener('change', function () {
-    var files = Array.prototype.slice.call(this.files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name); });
-    this.value = '';
-    if (example) { photos = photos.filter(function (p) { return !p.sample; }); example = false; }
-    var room = MAX_PHOTOS - photos.length;
-    if (files.length > room) say('사진은 한 번에 ' + MAX_PHOTOS + '장까지예요. 앞의 ' + Math.max(room, 0) + '장만 넣었어요.');
-    files.slice(0, Math.max(room, 0)).forEach(function (f) {
-      var p = { id: ++seq, url: '', data: null };
-      photos.push(p);
-      shrink(f).then(function (s) { p.url = s.url; p.data = s.data; drawPhotos(); }, function (e) { drop(p); say(e.message, true); });
+    ['buy', 'sale'].forEach(function (kind) {
+      var list = listOf(kind), i = list.indexOf(p); if (i < 0) return;
+      list.splice(i, 1); if (p.url) URL.revokeObjectURL(p.url);
+      if (p.sample) example = false;
     });
     drawPhotos();
-  });
+  }
+  function hookSlot(kind) {
+    var c = SLOT[kind];
+    $(c.pick).addEventListener('click', function () { $(c.file).click(); });
+    $(c.file).addEventListener('change', function () {
+      var files = Array.prototype.slice.call(this.files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name); });
+      this.value = '';
+      if (example) { setList(kind, listOf(kind).filter(function (p) { return !p.sample; })); example = false; }
+      var list = listOf(kind), room = c.max - list.length;
+      if (files.length > room) say(c.word + '은 한 번에 ' + c.max + '장까지예요. 앞의 ' + Math.max(room, 0) + '장만 넣었어요.');
+      files.slice(0, Math.max(room, 0)).forEach(function (f) {
+        var p = { id: ++seq, url: '', data: null };
+        list.push(p);
+        shrink(f).then(function (s) { p.url = s.url; p.data = s.data; drawPhotos(); }, function (e) { drop(p); say(e.message, true); });
+      });
+      drawPhotos();
+    });
+  }
+  hookSlot('buy'); hookSlot('sale');
 
   // ---------- 카톡 글 ----------
   var ta = $('ktText');
-  ta.addEventListener('input', function () { if (example && ta.value !== EX_TEXT) example = false; newBtn(); });
+  ta.addEventListener('input', function () { if (example && ta.value !== (exKind === 'receipt' ? '' : EX_TEXT)) example = false; newBtn(); });
   if (navigator.clipboard && navigator.clipboard.readText) {
     $('ktPaste').addEventListener('click', function () {
       navigator.clipboard.readText().then(function (t) { if (t) { ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; example = false; newBtn(); } else ta.focus(); }, function () { ta.focus(); });
@@ -143,20 +184,28 @@
   function go() {
     if (busy) return;
     var text = ta.value.trim();
-    var ready = photos.filter(function (p) { return p.data; });
-    if (photos.some(function (p) { return !p.sample && !p.data; })) { say('사진을 줄이는 중이에요. 잠깐 뒤 다시 눌러 주세요.'); return; }
-    if (!text && !photos.length) { say('판 것 카톡 글을 붙이거나 산 것 사진을 넣어 주세요.', true); ta.focus(); return; }
+    var all = photos.concat(salePhotos);
+    if (all.some(function (p) { return !p.sample && !p.data; })) { say('사진을 줄이는 중이에요. 잠깐 뒤 다시 눌러 주세요.'); return; }
+    if (!text && !all.length) { say('판 것 카톡 글이나 판매 영수증, 산 것 사진을 넣어 주세요.', true); ta.focus(); return; }
     $('ktCode').hidden = true;
-    if (!example && photos.some(function (p) { return p.sample; })) { say('예시 종이는 AI로 보낼 수 없어요. 예시 종이를 ✕로 빼고 실제 사진을 넣거나, 위 "새로 쓰기"를 눌러 주세요.', true); return; }
-    if (example && text === EX_TEXT) {   // 만든 예시: 미리 만들어 둔 답 (AI를 부르지 않음)
+    if (!example && all.some(function (p) { return p.sample; })) { say('예시 종이·영수증은 AI로 보낼 수 없어요. 예시를 ✕로 빼고 실제 사진을 넣거나, 위 "새로 쓰기"를 눌러 주세요.', true); return; }
+    var exAns = example && exKind === 'kakao' && text === EX_TEXT ? EX_ANSWER : example && exKind === 'receipt' && !text ? EX_RC_ANSWER : null;
+    if (exAns) {   // 만든 예시: 미리 만들어 둔 답 (AI를 부르지 않음)
       setBusy(true, '예시를 읽는 중이에요… (만든 예시라 AI를 부르지 않아요)');
       var g0 = gen;
-      setTimeout(function () { if (g0 !== gen) return; setBusy(false); apply(JSON.parse(JSON.stringify(EX_ANSWER)), true); }, 700);
+      setTimeout(function () { if (g0 !== gen) return; setBusy(false); apply(JSON.parse(JSON.stringify(exAns)), true); }, 700);
       return;
     }
     setBusy(true, '사진과 카톡 글을 AI에게 보내 읽는 중이에요. 화면을 켜 두세요.');
     var g1 = gen;
-    send({ images: ready.filter(function (p) { return !p.sample; }).map(function (p) { return { data: p.data, type: 'image/jpeg' }; }), text: text }).then(function (out) {
+    var real = function (list) { return list.filter(function (p) { return !p.sample && p.data; }); };
+    var ready = real(photos), readyS = real(salePhotos);
+    var pack = function (list) { return list.map(function (p) { return { data: p.data, type: 'image/jpeg' }; }); };
+    fitAll(ready.concat(readyS)).catch(function () { /* 못 줄이면 그대로 보내고 서버가 알려 줌 */ }).then(function () {
+      if (g1 !== gen) return { stale: true };
+      return send({ images: pack(ready), saleImages: pack(readyS), text: text });
+    }).then(function (out) {
+      if (out && out.stale) return;
       if (g1 !== gen) return;   // 읽는 사이 '새로 쓰기'를 누름
       setBusy(false);
       if (out && out.ok && out.result) {
@@ -174,7 +223,7 @@
     $('ktCode').hidden = true;
     if ($('ktCodeHas')) $('ktCodeHas').textContent = '코드를 넣었어요';
     // 12/16 팀 피드백 2: 맨 위 '코드 넣기'로 먼저 넣은 경우 → 글·사진이 아직 없으면 기억만 하고 안내
-    if (!ta.value.trim() && !photos.length) { say('시범 코드를 넣었어요. 판 것 카톡 글과 산 것 사진을 넣고 "AI로 읽고 순이익 보기"를 눌러 주세요.'); ta.focus(); return; }
+    if (!ta.value.trim() && !photos.length && !salePhotos.length) { say('시범 코드를 넣었어요. 판 것 카톡 글이나 판매 영수증, 산 것 사진을 넣고 "AI로 읽고 순이익 보기"를 눌러 주세요.'); ta.focus(); return; }
     go();
   });
   if ($('ktCodeHas')) $('ktCodeHas').addEventListener('click', function () {
@@ -184,25 +233,41 @@
 
   // 읽은 줄 → 정산 입력. 낙찰 내역은 표 글로 1번 칸에, 판 것은 2번 줄로 (계산은 settle-core.js)
   function cell(x) { return String(x == null ? '' : x).replace(/[\t\r\n]+/g, ' '); }
+  // 12/16 판매 영수증 줄: 단가 칸이 비고 금액만 있으면 금액 ÷ 수량 (계산은 휴대폰에서), 수량 × 단가가 금액과 다르면 알림
+  function rcFix(sales, notes) {
+    sales.forEach(function (s) {
+      if (!(s.receipt >= 0)) return;
+      var who = (s.customer || '이름 없는 거래처') + ' 영수증 ' + s.variety;
+      if (!(s.price > 0) && s.amount > 0 && s.qty > 0) { s.price = Math.round(s.amount / s.qty); notes.push(who + ' 단가가 비어 금액 ÷ 수량으로 넣었어요'); }
+      else if (s.price > 0 && s.amount > 0 && Math.round(s.price * s.qty) !== s.amount) notes.push(who + ' 금액이 수량 × 단가와 달라요. 확인해 주세요');
+    });
+    // 같은 거래처·품종이 카톡과 영수증에 다 있으면 알리기만 (자동으로 빼지 않음)
+    var k = {}, v = {};
+    sales.forEach(function (s) { var key = (s.customer || '') + '|' + s.variety; (s.receipt >= 0 ? v : k)[key] = 1; });
+    Object.keys(v).forEach(function (key) { if (k[key]) notes.push(key.replace('|', ' ') + '이 카톡과 영수증에 다 있어요. 같은 주문이면 맨 아래 "직접 적기"에서 한 줄을 지워 주세요'); });
+  }
   function apply(res, isEx) {
     var ui = U(); if (!ui) return;
     var buys = res.buys || [], sales = res.sales || [];
+    var extra = []; rcFix(sales, extra);
+    var nRc = sales.filter(function (s) { return s.receipt >= 0; }).length;
     if (buys.length) {
       var tsv = ['경매일\t품목\t품종\t규격\t수량\t낙찰 단가\t낙찰 금액'].concat(buys.map(function (b) {
         return [b.date, b.item, b.variety, b.spec, b.qty, b.price > 0 ? b.price : '', b.amount > 0 ? b.amount : ''].map(cell).join('\t');
       })).join('\n');
       ui.setBuy(tsv);
-      var d = buys.map(function (b) { return b.date; }).filter(Boolean)[0];
-      if (d) { if (example) $('day').dataset.ex = '1'; else delete $('day').dataset.ex; ui.setDay(d); }   // 12/16 최종 QA: 예시 날짜는 기록에 안 남김
     } else ui.setBuy('');
+    var d = buys.map(function (b) { return b.date; }).concat(sales.map(function (s) { return s.date; })).filter(Boolean)[0];   // 12/16: 산 것 날짜가 없으면 판매 영수증 날짜
+    if (d) { if (example) $('day').dataset.ex = '1'; else delete $('day').dataset.ex; ui.setDay(d); }   // 12/16 최종 QA: 예시 날짜는 기록에 안 남김
     ui.setKakao(sales.map(function (s) {
       var b = s.buy >= 0 ? buys[s.buy] : null;
-      return { customer: s.customer || '이름 없는 거래처', variety: b ? b.variety : s.variety, spec: b ? b.spec : s.spec, qty: s.qty, price: s.price, said: s.said, matched: !!b };
+      return { customer: s.customer || '이름 없는 거래처', variety: b ? b.variety : s.variety, spec: b ? b.spec : s.spec, qty: s.qty, price: s.price,
+        said: s.receipt >= 0 ? '영수증 · ' + (s.said || '') : s.said, matched: !!b };
     }));
     var notes = clear($('ktNotes'));
-    (res.notes || []).forEach(function (n) { notes.appendChild(h('li', null, n)); });
+    (res.notes || []).concat(extra).slice(0, 8).forEach(function (n) { notes.appendChild(h('li', null, n)); });
     var miss = sales.filter(function (s) { return !(s.price > 0); }).length;
-    say((isEx ? '만든 예시를 읽었어요. ' : 'AI가 읽었어요. ') + '산 것 ' + buys.length + '줄 · 판 것 ' + sales.length + '줄이에요.' + (miss ? ' 단가가 없는 ' + miss + '줄은 아래 거래처 카드에서 넣어 주세요.' : '') + ' 틀린 줄이 있으면 고쳐 주세요.');
+    say((isEx ? '만든 예시를 읽었어요. ' : 'AI가 읽었어요. ') + '산 것 ' + buys.length + '줄 · 판 것 ' + sales.length + '줄' + (nRc ? '(영수증 ' + nRc + '줄' + (sales.length > nRc ? ' · 카톡 ' + (sales.length - nRc) + '줄' : '') + ')' : '') + '이에요.' + (miss ? ' 단가가 없는 ' + miss + '줄은 아래 거래처 카드에서 넣어 주세요.' : '') + ' 틀린 줄이 있으면 고쳐 주세요.');
     newBtn();
     var res2 = $('ktCards');
     if (res2 && res2.firstChild) setTimeout(function () { res2.scrollIntoView({ behavior: smooth, block: 'start' }); }, 60);
@@ -212,25 +277,36 @@
   // 12/16 팀 피드백 1: 내가 적은 글·넣은 사진이 있을 때만 지우기 전에 묻는다 (예시 그대로면 묻지 않음)
   function mine() {
     var ui = U(), t = ta.value.trim();
-    if (t && !(example && ta.value === EX_TEXT)) return true;
-    if (photos.some(function (p) { return !p.sample; })) return true;
+    if (t && !(example && exKind === 'kakao' && ta.value === EX_TEXT)) return true;
+    if (photos.concat(salePhotos).some(function (p) { return !p.sample; })) return true;
     return !example && !!(ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; })));
   }
   function okWipe(q) { return !mine() || window.confirm(q); }
   $('ktTry').addEventListener('click', function () {
     if (!okWipe('적은 글이 지워지고 예시로 바뀌어요. 바꿀까요?')) return;
     reset(true);
-    example = true;
+    example = true; exKind = 'kakao';
     ta.value = EX_TEXT;
     photos = [{ id: ++seq, sample: true, data: 'sample' }];
     drawPhotos();
     $('ktTrySay').textContent = '만든 예시 카톡 글과 낙찰 종이를 넣었어요. 실제 장사 숫자가 아니에요.';
     go();
   });
+  // 12/16 영수증 예시: 만든 판매 영수증 2장 + 위와 같은 예시 낙찰 계산서 (카톡 글 없음)
+  if ($('ktTryR')) $('ktTryR').addEventListener('click', function () {
+    if (!okWipe('적은 글이 지워지고 영수증 예시로 바뀌어요. 바꿀까요?')) return;
+    reset(true);
+    example = true; exKind = 'receipt';
+    photos = [{ id: ++seq, sample: true, data: 'sample' }];
+    salePhotos = EX_RC_PICS.map(function (src) { return { id: ++seq, sample: true, data: 'sample', src: src }; });
+    drawPhotos();
+    $('ktTrySay').textContent = '만든 예시 판매 영수증 2장과 낙찰 종이를 넣었어요. 실제 장사 숫자가 아니에요.';
+    go();
+  });
   function reset(quiet) {
     gen++; if (busy) setBusy(false);
-    photos.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); });
-    photos = []; example = false; ta.value = ''; clear($('ktNotes')); editing = {};
+    photos.concat(salePhotos).forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); });
+    photos = []; salePhotos = []; example = false; exKind = ''; ta.value = ''; clear($('ktNotes')); editing = {};
     $('ktCode').hidden = true; $('ktTrySay').textContent = '';
     if (U()) U().reset();
     drawPhotos(); cards(); say('');
@@ -240,7 +316,7 @@
   $('ktNew').addEventListener('click', wipe);
   function hasAny() {
     var ui = U();
-    return !!(ta.value.trim() || photos.length || (ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; }))));
+    return !!(ta.value.trim() || photos.length || salePhotos.length || (ui && (ui.hasBuy() || ui.sales().some(function (s) { return s.variety || s.qty || s.price; }))));
   }
   function newBtn() { $('ktNew').hidden = !hasAny(); hnSteps(); }
 
@@ -248,7 +324,7 @@
   var hnDone = false;
   function hnSteps() {
     var bar = $('hnSteps'); if (!bar) return;
-    var st = [!!ta.value.trim(), photos.length > 0, hnDone];
+    var st = [!!ta.value.trim() || salePhotos.length > 0, photos.length > 0, hnDone];
     Array.prototype.forEach.call(bar.children, function (b, i) { b.classList.toggle('on', st[i]); });
     Array.prototype.forEach.call($('hnStepl').children, function (b, i) { b.classList.toggle('on', st[i]); });
   }
@@ -271,7 +347,7 @@
       if (!example) hnSave(r.profit);
     } else {
       big.textContent = '아직 몰라요'; big.classList.add('wait');
-      sub.textContent = L && L.buyOnly ? '판 것 카톡을 넣으면 나와요.' : '① 판 것 ② 산 것을 넣고 아래 "AI로 읽고 순이익 보기"를 눌러요.';
+      sub.textContent = L && L.buyOnly ? '판 것 카톡이나 판매 영수증을 넣으면 나와요.' : '① 판 것 ② 산 것을 넣고 아래 "AI로 읽고 순이익 보기"를 눌러요.';
       io.hidden = true; warn.hidden = true;
     }
     hnSteps();
@@ -325,7 +401,7 @@
         h('p', null, '산 것(낙찰 종이) 사진을 넣으면 원가를 빼고 순이익이 나와요.')));
     } else if (L.buyOnly) {
       box.appendChild(h('div', { class: 'kc-main' }, h('span', null, '오늘 산 것'), h('b', { class: 'num' }, won(r.boughtAmt)),
-        h('p', null, '판 것 카톡 글을 넣으면 순이익이 나와요. 아래 품목 카드의 본전 단가보다 비싸게 팔면 남아요.')));
+        h('p', null, '판 것 카톡 글이나 판매 영수증을 넣으면 순이익이 나와요. 아래 품목 카드의 본전 단가보다 비싸게 팔면 남아요.')));
     } else {
       box.appendChild(h('div', { class: 'kc-main' + (r.profit < 0 ? ' neg' : '') },
         h('span', null, r.profit < 0 ? '오늘 손해' : '오늘 순이익'), h('b', { class: 'num' }, won(r.profit)),

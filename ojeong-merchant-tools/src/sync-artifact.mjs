@@ -20,10 +20,17 @@ writeFileSync(new URL('styles/site.css', ART), css);
 // 12/13 공방 수정: try-early.js(정산 예시를 스크립트가 오기 전에 눌러도 기억)
 // 12/13 A6: 아래 탭(tabbar.js) 대신 '← 뒤로'(nav.js), 영상·정산 '예시로 해 보기'(try.js), 첫 화면 예비 시세(sise-sample.js)·품목 이름표(live-items.js)
 // 12/15 오늘 시세 표 그림: sise-pic.js (첫 화면 노란 버튼). 12/15 알림 설정: my-items.js(첫 화면 '내 품목' 칸). 알림 화면(alert.html)은 시세 서버가 필요해 아래에서 정식 주소 새 창으로
-for (const f of ['js/home.js', 'js/about.js', 'js/nav.js', 'js/try.js', 'js/sise-sample.js', 'js/live-items.js', 'js/try-early.js', 'js/item-alias.js', 'js/my-items.js', 'js/sise-pic.js', 'js/guide-swipe.js']) writeFileSync(new URL(f, ART), rd(new URL(f, SITE)));
+for (const f of ['js/home.js', 'js/about.js', 'js/nav.js', 'js/try.js', 'js/sise-sample.js', 'js/live-items.js', 'js/try-early.js', 'js/item-alias.js', 'js/my-items.js', 'js/sise-pic.js', 'js/guide-swipe.js', 'js/pwa.js']) writeFileSync(new URL(f, ART), rd(new URL(f, SITE)));
 // 12/16 따라 하기 그림: 단원마다 실제 화면 그림(assets/guide/g-*.webp)
 mkdirSync(new URL('assets/guide/', ART), { recursive: true });
 for (const f of readdirSync(new URL('assets/guide/', SITE))) if (f.endsWith('.webp')) copyFileSync(new URL('assets/guide/' + f, SITE), new URL('assets/guide/' + f, ART));
+// 12/16 홈 화면 설치(PWA): 앱 정보·아이콘. 화면 네 개가 부르므로 함께 둔다 (아티팩트 안에서는 js/pwa.js 가 아무것도 안 함, sw.js 는 배포 묶음에만)
+copyFileSync(new URL('manifest.webmanifest', SITE), new URL('manifest.webmanifest', ART));
+mkdirSync(new URL('assets/icon/', ART), { recursive: true });
+for (const f of readdirSync(new URL('assets/icon/', SITE))) if (f.endsWith('.png')) copyFileSync(new URL('assets/icon/' + f, SITE), new URL('assets/icon/' + f, ART));
+// 12/17 아이폰 시작 그림: 화면 네 개 head 가 부름
+mkdirSync(new URL('assets/splash/', ART), { recursive: true });
+for (const f of readdirSync(new URL('assets/splash/', SITE))) if (f.endsWith('.png')) copyFileSync(new URL('assets/splash/' + f, SITE), new URL('assets/splash/' + f, ART));
 // 전광판 숫자 글꼴(Paperlogy)은 CDN이 없어 파일째 둔다
 mkdirSync(new URL('fonts/', ART), { recursive: true });
 copyFileSync(new URL('fonts/paperlogy-8.woff2', SITE), new URL('fonts/paperlogy-8.woff2', ART));

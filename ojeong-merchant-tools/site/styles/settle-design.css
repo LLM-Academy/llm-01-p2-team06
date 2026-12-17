@@ -93,10 +93,11 @@
   height: 72px;
 }
 
+/* 12/17 제목이 길어 줄이 바뀌어도 번호는 제목 첫 줄 옆에 (번호만 따로 윗줄에 남지 않게) */
 .pg-settle .kthd > div b {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   gap: 4px var(--s2);
   font-size: var(--fs-lg);
 }
@@ -104,6 +105,7 @@
 .pg-settle .kthd .kt-step-num {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 23px;
   height: 23px;
   border-radius: 50%;
@@ -149,3 +151,39 @@
 .pg-settle .kc-three .kc-add{display:inline;min-height:32px;margin-left:4px;font-size:var(--fs-xs);color:var(--ink-2)}
 .pg-settle .kc-left,.pg-settle .hn-left{margin:var(--s2) 0 0;font-size:var(--fs-sm);color:var(--ink-2)}
 .pg-settle .hn-io .hn-left{grid-column:1/-1;flex-basis:100%}
+
+/* 12/16 판매 영수증 찍기: '복사한 카톡 붙이기' 옆에 나란히 (하나만 보이면 한 칸 다) */
+.pg-settle .ktbox .btns.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.pg-settle .ktbox .btns.two .b2 {
+  min-width: 0;
+  padding-inline: var(--s2);
+}
+
+.pg-settle .ktph.rc .exrc {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: #F4F2EC;
+}
+
+.pg-settle .ktph.rc .exrc img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.pg-settle .ktph.rc .exrc i {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #FFD27A;
+  color: #1A1F2C;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}

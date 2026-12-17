@@ -228,26 +228,9 @@ html.intro-on body>:not(#intro){visibility:hidden}
 #intro.oi-leave{animation:oi-leave .6s var(--io) forwards}
 @keyframes oi-leave{to{opacity:0;filter:blur(8px);transform:scale(1.02)}}
 
-/* 움직임 줄이기: 장면은 그대로 차례로 보여 주되 (기능 소개를 못 보면 안 되니까)
-   올라오기·흐림·자간·굴림·자라기·흐르기는 빼고 나타났다 사라지기만 */
-@media (prefers-reduced-motion:reduce){
-  @keyframes oi-scOut{from{opacity:1}to{opacity:0}}
-  @keyframes oi-mask{from{opacity:0}to{opacity:1}}
-  @keyframes oi-sp{from{opacity:0}to{opacity:1}}
-  @keyframes oi-wipe{from{opacity:0}to{opacity:1}}
-  @keyframes oi-fu{from{opacity:0}to{opacity:1}}
-  @keyframes oi-ch{from{opacity:0}to{opacity:1}}
-  @keyframes oi-rise{from{opacity:0}to{opacity:1}}
-  @keyframes oi-roll{from,to{transform:translateY(calc(var(--n) * -1.16em))}}
-  @keyframes oi-grow{from,to{transform:none}}
-  @keyframes oi-morph{from,to{height:328px}}
-  @keyframes oi-reveal{from{opacity:0}to{opacity:1}}
-  @keyframes oi-kb{}
-  @keyframes oi-drift{}
-  @keyframes oi-logoSp{}
-  @keyframes oi-blink{}
-  @keyframes oi-leave{to{opacity:0}}
-}
+/* 12/17 사용자 요청: 폰의 '동작 줄이기' 설정과 관계없이 시작 화면은 늘 같은 모션으로 보여 준다.
+   (예전에는 그 설정이 켜져 있으면 올라오기·흐림·굴림을 빼고 나타났다 사라지기만 해서 '모션감이 없다'는 말을 들음.
+    빼던 규칙은 git 기록 1ffca0b 이전 site/styles/intro.css 에 있음) */
 /* 화면이 실제로 보일 때부터 흐르게 (뒤쪽 탭에서 열면 멈춰 기다림) */
 #intro.oi-hold,#intro.oi-hold *,#intro.oi-hold *::after{animation-play-state:paused!important}
 #intro .oi-static .oi-tag:not(.oi-t2){display:none}

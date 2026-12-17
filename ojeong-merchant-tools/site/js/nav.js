@@ -11,6 +11,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.go a[href]');
     if (!a || moved || history.length !== len || !sameRef()) return;
+    if (history.state && history.state.ojViaMenu) return;   // 12/17: 아래 메뉴로 바꿔 끼워 온 화면이면 바로 뒤 칸이 지나온 화면이 아님 (js/pwa.js)
     var to = new URL(a.getAttribute('href'), location.href), from = new URL(document.referrer);
     if (to.pathname === from.pathname && !to.hash) { e.preventDefault(); history.back(); }
   });
@@ -19,6 +20,9 @@
   b.addEventListener('click', function (e) {
     var same = false;
     try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) { /* 모름 */ }
+    var st = history.state || {};
+    // 12/17: 아래 메뉴로 바꿔 끼워 왔으면 바로 뒤 칸이 홈일 때만 뒤로, 아니면 링크대로 첫 화면 (js/pwa.js)
+    if (st.ojViaMenu) { if (st.ojBase === true) { e.preventDefault(); history.back(); } return; }
     if (same && history.length > 1) { e.preventDefault(); history.back(); }
   });
 })();

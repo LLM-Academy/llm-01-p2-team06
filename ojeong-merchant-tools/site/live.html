@@ -6,8 +6,26 @@
 <title>실시간 경매 시세 · 오정시장 상인 도구</title>
 <meta name="description" content="오늘 가락·오정 경매 평균 낙찰가를 aT 실시간 기록에서 바로 가져와 보여 줍니다.">
 <meta name="theme-color" content="#F2F4F6">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles/site.css?v=23">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=27">
 <link rel="stylesheet" href="styles/live-design.css?v=2">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
 <link rel="stylesheet" href="styles/hannun.css?v=12">
@@ -91,10 +109,11 @@
 <script src="js/item-alias.js?v=2"></script>
 <script src="js/item-pic.js?v=1"></script>
 <script src="js/my-items.js?v=5"></script>
-<script src="js/live.js?v=22"></script>
+<script src="js/live.js?v=23"></script>
 <script src="js/sise-pic.js?v=2"></script>
 <script src="js/live-text.js?v=5"></script>
-<script src="js/nav.js?v=3"></script>
+<script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<script src="js/pwa.js?v=5"></script>
 </body>
 </html>

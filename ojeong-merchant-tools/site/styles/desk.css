@@ -29,5 +29,6 @@
   .pg-index .hero h1 { font-size: 32px; }
   .pg-reel .reel-intro h1 { font-size: 36px; }
   .pg-live .live-intro h1,
-  .pg-card .notice-intro h1 { font-size: 34px; }
+  .pg-card .notice-intro h1,
+  .pg-settle .settle-intro h1 { font-size: 34px; }   /* 12/17 정산 제목도 시세·안내문과 같게 */
 }

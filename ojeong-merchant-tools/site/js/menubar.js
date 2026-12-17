@@ -1,6 +1,6 @@
 // 12/15 아래 메뉴판: 홈 · 시세 · 영상 · 정산 · 더보기 (홈 index.html 과 같은 B안 모양, styles/menubar.css)
 //   홈 말고 다른 화면 7개(시세·영상·정산·알림·따라 하기·소개·안내문)에 붙인다. 홈은 판이 html 안에 이미 있음.
-//   더보기: 시세 알림 · 구글 시트 자동 채우기 · 거래처 카톡 안내문 · 따라 하기 · 소개
+//   더보기: 시세 알림 · 영수증 찍기(12/17, 앱 바로가기와 같은 settle.html#kt) · 구글 시트 자동 채우기 · 거래처 카톡 안내문 · 따라 하기 · 소개
 //   글을 쓰는 동안(키보드가 올라온 동안)은 판을 숨겨 입력칸·버튼을 가리지 않게 한다.
 (function () {
   'use strict';
@@ -19,6 +19,7 @@
     sheet: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16"/>',
     card: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
     guide: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/>',
+    receipt: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
     about: '<rect x="3.5" y="5" width="17" height="11.5" rx="2"/><path d="M12 16.5V20M8.5 20h7"/>'
   };
   var EXT = { live: 1, reel: 1, card: 1, alert: 1 };
@@ -28,6 +29,7 @@
   var TABS = [['home', 'index.html', '홈', 't1'], ['live', 'live.html#ojeong', '시세', 't2'], ['reel', 'reel.html', '영상', 't3'], ['settle', 'settle.html', '정산', 't4']];
   var MORE = [
     ['alert', 'alert.html', '시세 알림 · 내 품목', '받을 품목과 시간 고르기', 'c1', 'alert'],
+    ['settle#kt', 'settle.html#kt', '영수증 찍기', '판매·낙찰 영수증을 찍어 정산', 'c6', 'receipt'],
     ['settle#sheet', 'settle.html#sheet', '구글 시트 자동 채우기', '시트로 장부 쓰는 분', 'c2', 'sheet'],
     ['card', 'card.html', '거래처 카톡 안내문', '오늘 들어온 물건을 카톡 그림·글로', 'c3', 'card'],
     ['guide', 'guide.html', '따라 하기', '처음이면 여기부터', 'c4', 'guide'],
@@ -62,7 +64,20 @@
   btn.addEventListener('click', open);
   box.addEventListener('click', function (e) {
     if (e.target.closest('[data-close]')) close();
-    else if (e.target.closest('a')) { box.hidden = true; document.documentElement.style.overflow = ''; }   // 같은 화면 안 #sheet 로 갈 때도 판은 닫힘
+    else if (e.target.closest('a')) {
+      box.hidden = true; document.documentElement.style.overflow = '';   // 같은 화면 안 #sheet 로 갈 때도 판은 닫힘
+      // 12/17: 같은 화면 안 칸(정산 화면에서 '영수증 찍기' #kt, '구글 시트' #sheet)은 판이 화면을 잠근 채 이동해 안 내려갔다
+      //   → 판을 먼저 닫고, 주소(#)를 직접 바꾼 뒤 그 칸으로 내려간다 (#sheet 는 접힌 칸 sheetIn 을 펴서)
+      var u = new URL(e.target.closest('a').href, location.href);
+      if (u.pathname === location.pathname && u.hash) {
+        var id = u.hash.slice(1), t = id === 'sheet' ? document.getElementById('sheetIn') : document.getElementById(id);
+        if (t) {
+          e.preventDefault();
+          if (location.hash !== u.hash) location.hash = u.hash;
+          setTimeout(function () { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ block: 'start' }); }, 60);
+        }
+      }
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
 

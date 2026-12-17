@@ -7,8 +7,26 @@
 <meta name="description" content="오늘 오정 사용법. 오정·가락 경매 시세 읽기, 홍보 영상 만들기, 주문 카톡과 낙찰 영수증으로 정산하기를 안내합니다.">
 <meta name="theme-color" content="#F2F4F6">
 <link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles/site.css?v=23">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=27">
 <link rel="stylesheet" href="styles/guide-design.css?v=3">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
 <link rel="stylesheet" href="styles/hannun.css?v=12">
@@ -190,11 +208,11 @@
   <details class="more gv-more"><summary>글로 자세히 보기 <small>3단계 · 엑셀 파일 8단계</small></summary>
 <ol class="steps">
     <li><span class="no">1</span><div>
-      <h3>판 것 · 주문 카톡 붙이기</h3>
-      <p>거래처 주문 메시지를 복사해서 <b>복사한 카톡 붙이기</b>를 눌러요.</p>
+      <h3>판 것 · 주문 카톡 붙이기 (또는 판매 영수증 찍기)</h3>
+      <p>거래처 주문 메시지를 복사해서 <b>복사한 카톡 붙이기</b>를 눌러요. 손으로 써 준 판매 영수증이 있으면 <b>판매 영수증 찍기</b>로 찍어요.</p>
     </div></li>
     <li><span class="no">2</span><div>
-      <h3>산 것 · 낙찰 영수증 찍기</h3>
+      <h3>산 것 · 낙찰 영수증 사진 찍기</h3>
       <p><b>사진 찍기 · 고르기</b>에서 낙찰 영수증이나 외상판매내역서를 한 번에 3장까지 골라요.</p>
     </div></li>
     <li><span class="no">3</span><div>
@@ -203,8 +221,8 @@
     </div></li>
   </ol>
   <details class="more guide-file-guide">
-    <summary>엑셀 파일로 넣기 · 직접 적기</summary>
-    <p>정산 화면 아래에서 <b>엑셀 파일로 넣기 · 직접 적기</b>를 펼친 뒤 따라 하세요.</p>
+    <summary>다른 방법: 파일 넣기 · 손으로 적기 · 쓴 돈 영수증</summary>
+    <p>정산 화면 아래에서 <b>다른 방법: 파일 넣기 · 손으로 적기 · 쓴 돈 영수증</b>을 펼친 뒤 따라 하세요.</p>
   <ol class="steps">
     <li><span class="no">0</span><div>
       <h3>처음이면 예시로 먼저 연습해요</h3>
@@ -231,7 +249,7 @@
       <p><b>거래처</b>를 적고, <b>품종·규격</b>은 목록에서 골라요(1번에서 붙인 내역에서 나와요). <b>수량</b>과 <b>단가</b>를 넣으면 금액이 바로 계산돼요. 줄이 더 필요하면 <span class="key line">+ 한 줄 더</span>.</p>
       <figure class="shot"><img src="assets/guide/settle-2.webp?v=2" alt="판 것 적기 한 줄. 거래처, 품종·규격, 수량 15, 단가 13000을 넣어 금액 195,000원이 나온 모습" width="592" height="610" loading="lazy"><figcaption>거래처 한 곳에 나간 대추방울 15상자</figcaption></figure>
       <details class="more"><summary>자세히</summary>
-      <p class="tip">영수증 없는 운임·하차비는 아래 <b>기타 비용 · 정산 날짜</b>를 펼쳐 적어요.</p>
+      <p class="tip">영수증 없는 운임·하차비는 아래 <b>운임·하차비 · 정산 날짜</b>를 펼쳐 적어요.</p>
       </details>
     </div></li>
     <li><span class="no">4</span><div>
@@ -335,7 +353,8 @@
   <p><a href="index.html">처음으로</a> · <a href="settle.html">정산 화면</a> · <a href="about.html">발표 자료</a></p>
 </footer>
 <script src="js/guide-swipe.js?v=1"></script>
-<script src="js/nav.js?v=3"></script>
+<script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<script src="js/pwa.js?v=5"></script>
 </body>
 </html>

@@ -34,15 +34,20 @@ const fakeReceipt = { beta: { messages: { create: async () => ({ model: 'fake', 
 // 가짜 카톡·사진 읽기 (12/15): 만든 예시 답 하나. 사진 수만큼 산 것을 돌려주고, 카톡 글이 있으면 판 것을 돌려준다
 const fakeRead = { beta: { messages: { create: async (p) => {
   await new Promise((r) => setTimeout(r, 1500));
-  const n = p.messages[0].content.filter((c) => c.type === 'image').length;
-  const hasText = /<카톡>/.test(p.messages[0].content.at(-1).text);
+  // 12/16: 판매 영수증 사진은 '판 것(손으로 쓴 판매 영수증)' 글 뒤에 온다
+  const cs = p.messages[0].content, cut = cs.findIndex((c) => c.type === 'text' && /판매 영수증\)이에요/.test(c.text));
+  const n = cs.slice(0, cut < 0 ? cs.length : cut).filter((c) => c.type === 'image').length;
+  const m = cut < 0 ? 0 : cs.slice(cut).filter((c) => c.type === 'image').length;
+  const hasText = /<카톡>/.test(cs.at(-1).text);
   const buys = n ? [
     { photo: 0, date: '2026-12-14', item: '딸기', variety: '설향', spec: '2kg 상자', qty: 12, price: 11500, amount: 138000, sure: '확실' },
     { photo: 0, date: '2026-12-14', item: '감귤', variety: '조생귤', spec: '5kg 상자', qty: 10, price: 8000, amount: 80000, sure: '애매' }] : [];
   const sales = hasText ? [
     { customer: '가 식당', said: '설향 2키로 5박스', variety: '설향', spec: '2kg 상자', qty: 5, price: 14000, buy: n ? 0 : -1, sure: '확실' },
     { customer: '나 과일가게', said: '귤 5키로 4박스요', variety: '조생귤', spec: '5kg 상자', qty: 4, price: 0, buy: n ? 1 : -1, sure: '확실' }] : [];
-  const out = { readable: true, problem: '', buys, sales, notes: ['가짜 AI 시험 답이에요'] };
+  for (let k = 0; k < m; k++) sales.push(   // 영수증 한 장 = 거래처 하나 (가짜 답)
+    { receipt: k, date: '2026-12-14', customer: k === 0 ? '가 식당 귀하' : '영수증 거래처 ' + (k + 1), said: '설향 2kg 3 14,000 42,000', variety: '설향', spec: '2kg 상자', qty: 3, price: 14000, amount: 42000, buy: n ? 0 : -1, sure: '확실' });
+  const out = { readable: true, problem: '', buys, sales: sales.map((s) => ({ receipt: -1, date: '', amount: 0, ...s })), notes: ['가짜 AI 시험 답이에요'] };
   return { model: 'fake', stop_reason: 'end_turn', usage: { input_tokens: 0, output_tokens: 0 }, content: [{ type: 'text', text: JSON.stringify(out) }] };
 } } } };
 if (!REAL) process.env.RECEIPT_CODE ||= 'test';

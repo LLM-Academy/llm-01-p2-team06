@@ -1,0 +1,87 @@
+{
+  "name": "오늘 오정",
+  "short_name": "오늘 오정",
+  "description": "대전 오정시장 중도매인 도구: 오늘 새벽 경매 시세, 홍보 영상, 정산",
+  "lang": "ko",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
+  "icons": [
+    {
+      "src": "assets/icon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘 시세 보기",
+      "short_name": "시세",
+      "description": "오정·가락 오늘 새벽 경매 시세",
+      "url": "live.html#ojeong",
+      "icons": [
+        {
+          "src": "assets/icon/sc-sise.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "정산하기",
+      "short_name": "정산",
+      "description": "주문 카톡과 영수증으로 오늘 순이익",
+      "url": "settle.html",
+      "icons": [
+        {
+          "src": "assets/icon/sc-settle.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "영수증 찍기",
+      "short_name": "영수증",
+      "description": "판매·낙찰 영수증을 찍어 정산",
+      "url": "settle.html#kt",
+      "icons": [
+        {
+          "src": "assets/icon/sc-receipt.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "홍보 영상 만들기",
+      "short_name": "영상",
+      "description": "사진 한 장으로 홍보 영상",
+      "url": "reel.html",
+      "icons": [
+        {
+          "src": "assets/icon/sc-reel.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

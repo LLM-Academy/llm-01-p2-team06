@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘 오정 설계도 (12/16 배포 기준)</title>
+<!-- 12/16 다시 그림. 사실은 배포된 site/ 코드에서 확인한 것만: api 8개, vercel.json 크론 0 14 * * * (한국 23시),
+     live.js 경매 시간 0:30~11:00 3분, sise-core ±3%·30상자·60%, my-items 가락, settle view=ojeong, localStorage 6가지.
+     하루 시각(03:30, 04:35, 7:30~8:30, 10~11시)은 팀 원본 설계도(12/15 현장 관찰 기록표·12/10 인터뷰)를 따름. -->
+<style>
+@font-face{font-family:P;src:url(../../site/fonts/pretendard-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:P;src:url(../../site/fonts/pretendard-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:D;src:url(../../site/fonts/paperlogy-8.woff2) format('woff2');font-weight:800}
+@page{size:297mm 210mm;margin:0}
+:root{
+  --ink:#191F28; --ink2:#4E5968; --ink3:#8B95A1; --line:#E5E8EB; --fill:#F2F4F6;
+  --or:#C2410C; --or-bg:#FFF1E6;           /* 오늘 오정 주황: 휴대폰 밖으로 나가는 것 */
+  --night:#0C132E; --night2:#221E3C;       /* 사이트 디자인 규칙의 새벽 하늘 */
+  --gr:#1F9D55; --gr-bg:#E8F5EC;           /* 공공 자료 (aT) */
+  --am:#6741D9; --am-bg:#F1ECFF;           /* AI */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:P,sans-serif;font-weight:500;color:var(--ink);background:#C9CDD2;font-size:8.7pt;line-height:1.42;word-break:keep-all}
+.page{width:297mm;height:210mm;background:#fff;margin:0 auto 8mm;padding:9mm 12mm 7mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media print{body{background:#fff}.page{margin:0;page-break-after:always}}
+b,strong{font-weight:700}
+.d{font-family:D,P,sans-serif;font-weight:800;letter-spacing:-.01em}
+
+/* 머리 */
+.hd{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8mm;padding-bottom:3mm;border-bottom:2px solid var(--ink)}
+.hd h1{font-family:D,P,sans-serif;font-weight:800;font-size:21pt;line-height:1.12;letter-spacing:-.02em}
+.hd p{margin-top:1.5mm;font-size:9.4pt;color:var(--ink2);max-width:190mm}
+.hd .pg{text-align:right;font-size:8pt;color:var(--ink3);line-height:1.5}
+.hd .pg .d{display:block;font-size:20pt;color:var(--ink);line-height:1}
+.ft{margin-top:auto;padding-top:3mm;display:flex;justify-content:space-between;font-size:7pt;color:var(--ink3)}
+
+/* ---------- 1장: 구성도 ---------- */
+.arch{margin-top:3mm;display:grid;grid-template-columns:27mm 86mm 47mm 70mm 43mm;grid-auto-rows:auto;column-gap:0;row-gap:0;position:relative}
+.colh{padding:0 3mm 2mm;font-size:8.5pt;font-weight:700;color:var(--ink2)}
+.colh small{display:block;font-weight:500;color:var(--ink3);font-size:7.5pt}
+.colh.phone{color:var(--ink)}
+.colh.gate{color:var(--or);text-align:center}
+.cell{padding:1.9mm 3mm;border-top:1px solid var(--line);min-height:0}
+.row-name{padding:1.9mm 3mm 1.9mm 0;border-top:1px solid var(--ink)}
+.row-name b{display:block;font-size:11pt;line-height:1.2}
+.row-name span{display:block;margin-top:1mm;font-size:7.5pt;color:var(--ink3)}
+.row-name.staff b{color:var(--ink2)}
+/* 휴대폰 칸: 한 덩어리 옅은 면 (휴대폰 안) */
+.ph{background:var(--fill);border-top-color:#DDE1E5}
+.ph .scr{display:inline-block;font-size:7pt;font-weight:700;color:var(--ink2);border:1px solid #CDD3D9;border-radius:1.2mm;padding:0 1.2mm;margin-right:.8mm;background:#fff}
+.ph p{margin-top:.8mm}
+.ph .note{color:var(--ink2);font-size:8pt}
+/* 경계: 굵은 주황 세로선 + 건너가는 화살표마다 실제로 나가는 것 */
+.gate{position:relative;border-top:1px solid var(--line);padding:1.9mm 2.5mm;display:flex;flex-direction:column;justify-content:center;gap:1.6mm}
+.gate::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:1.1mm;background:var(--or)}
+.x{position:relative;padding:0 0 1.4mm 3.5mm;font-size:7.6pt;line-height:1.35;color:var(--or);font-weight:700}
+.x::after{content:"";position:absolute;left:1.6mm;right:0;bottom:0;height:0;border-bottom:1.3px solid var(--or)}
+.x::before{content:"";position:absolute;right:-.3mm;bottom:-1.05mm;border:1.05mm solid transparent;border-left:1.6mm solid var(--or);border-right:0}
+.x.back{color:var(--ink2);font-weight:500}
+.x.back::after{border-bottom:1.3px solid var(--ink3)}
+.x.back::before{left:1.2mm;right:auto;border-left:0;border-right:1.6mm solid var(--ink3)}
+.x.direct::after{border-bottom-style:dashed}
+.gate .none{font-size:7.6pt;color:var(--ink3);padding-left:3.5mm}
+/* 서버 칸 */
+.sv .fn{display:block;font-weight:700;font-size:8.6pt}
+.sv .fn code{font-family:P,sans-serif;font-weight:700;color:var(--night)}
+.sv .fn+.fn{margin-top:.9mm}
+.sv .fn i{font-style:normal;font-weight:500;color:var(--ink2);font-size:8pt}
+.sv p{margin-top:.6mm;font-size:8pt;color:var(--ink2)}
+.sv.skip{display:flex;align-items:center}
+.sv.skip span{width:100%;border-top:1.3px dashed var(--ink3);padding-top:1mm;font-size:7.6pt;color:var(--ink3)}
+/* 바깥 칸 */
+.out .tag{display:inline-block;font-size:7pt;font-weight:700;border-radius:1.2mm;padding:0 1.3mm;margin-bottom:.8mm}
+.out .tag.at{background:var(--gr-bg);color:var(--gr)}
+.out .tag.ai{background:var(--am-bg);color:var(--am)}
+.out .tag.us{background:var(--fill);color:var(--ink2)}
+.out b{display:block;font-size:8.8pt}
+.out p{font-size:7.8pt;color:var(--ink2)}
+.out .two+.two{margin-top:1.2mm}
+.staffrow{opacity:1}
+.staffrow.ph{background:#fff;border-top-style:dashed}
+/* 아래: 저장 */
+.keep{margin-top:3mm;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:5mm;padding-top:3.2mm;border-top:2px solid var(--ink)}
+.keep h3{font-size:9.5pt;margin-bottom:1.2mm}
+.keep ul{list-style:none;font-size:8.2pt;color:var(--ink2);columns:2;column-gap:4mm}
+.keep li{break-inside:avoid;padding-left:2.6mm;position:relative;margin-bottom:.5mm}
+.keep li::before{content:"";position:absolute;left:0;top:1.75mm;width:1.2mm;height:1.2mm;border-radius:50%;background:var(--ink)}
+.keep p{font-size:8.2pt;color:var(--ink2)}
+
+/* ---------- 2장: 하루 ---------- */
+.day{margin-top:5mm;position:relative}
+.sky{position:relative;height:30mm;border-radius:2mm;overflow:hidden;
+  background:linear-gradient(90deg,#070B17 0%,#0C132E 22%,#17193A 38%,#3A2E55 52%,#8E5A62 63%,#E9A07A 72%,#F6D9B8 80%,#EEF2F6 90%,#F7F9FB 100%)}
+/* 시간 눈금: 03:00(0) ~ 12:00(100%) */
+.tick{position:absolute;bottom:0;height:2.2mm;border-left:1px solid rgba(255,255,255,.55)}
+.tick.dk{border-left-color:rgba(25,31,40,.35)}
+.tl{position:absolute;bottom:2.6mm;transform:translateX(-50%);font-size:7pt;color:rgba(255,255,255,.7)}
+.tl.dk{color:var(--ink2)}
+.span{position:absolute;top:4mm;height:6.5mm;border-radius:1.2mm;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:7.6pt;font-weight:700;display:flex;align-items:center;padding:0 2mm;white-space:nowrap}
+.span.dk{background:rgba(25,31,40,.06);border-color:rgba(25,31,40,.25);color:var(--ink)}
+.ev{position:absolute;top:13.5mm;width:0}
+.ev::before{content:"";position:absolute;left:-1.3mm;top:0;width:2.6mm;height:2.6mm;border-radius:50%;background:var(--or);box-shadow:0 0 0 .8mm rgba(255,255,255,.85)}
+.ev span{position:absolute;left:2.4mm;top:-1mm;white-space:nowrap;font-size:7.8pt;color:#fff;font-weight:700;line-height:1.25}
+.ev span small{display:block;font-weight:500;opacity:.8}
+.ev.dk span{color:var(--ink)}
+.before{position:absolute;left:0;top:0;bottom:0;width:0}
+/* 하루 단계 (순서가 있는 내용이라 번호) */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:3mm;border-top:1px solid var(--line)}
+.st{padding:2.4mm 3mm 0 0}
+.st .d{font-size:15pt;line-height:1;color:var(--ink)}
+.st .d.light{color:var(--ink3)}
+.st b{display:block;margin-top:1.2mm;font-size:9.6pt}
+.st p{font-size:8pt;color:var(--ink2);margin-top:.4mm}
+.st.aux b::after{content:"보조";margin-left:1.2mm;font-size:6.8pt;font-weight:700;color:var(--ink3);border:1px solid var(--line);border-radius:1mm;padding:0 1mm;vertical-align:1px}
+
+/* 기능별 흐름: 누가 하는지 = 줄 위 색 막대 */
+.lanes{margin-top:4.5mm;display:grid;grid-template-columns:27mm repeat(5,1fr);row-gap:2.2mm;column-gap:2mm;align-items:stretch}
+.lanes .lh{font-weight:700;font-size:10.5pt;padding-top:1.6mm;border-top:1px solid var(--ink)}
+.lanes .lh small{display:block;font-size:7.4pt;font-weight:500;color:var(--ink3)}
+.s{position:relative;padding:1.6mm 2mm 1.8mm;border-top:1.1mm solid var(--c,var(--ink));background:#fff;font-size:8pt;line-height:1.38}
+.s em{display:block;font-style:normal;font-weight:700;font-size:7.2pt;color:var(--c,var(--ink));margin-bottom:.4mm}
+.s:not(.end)::after{content:"";position:absolute;right:-1.9mm;top:-1.15mm;border:1.1mm solid transparent;border-left:1.4mm solid var(--c,var(--ink));border-right:0;transform:translateY(-.55mm)}
+.s.who-p{--c:var(--or)} .s.who-c{--c:var(--or)} .s.who-a{--c:var(--gr)} .s.who-ai{--c:var(--am)} .s.who-s{--c:var(--night)} .s.who-ph{--c:var(--ink2)}
+.s.who-c{background:var(--or-bg)}
+.legend{display:flex;gap:4mm;margin-top:2.4mm;font-size:7.4pt;color:var(--ink2)}
+.legend i{display:inline-block;width:4mm;height:1.1mm;margin-right:1.2mm;vertical-align:middle;background:var(--c)}
+
+.bottom{margin-top:4mm;display:grid;grid-template-columns:1.55fr 1fr;gap:6mm;padding-top:3mm;border-top:2px solid var(--ink)}
+.bottom h3{font-size:9.5pt;margin-bottom:1.4mm}
+table{width:100%;border-collapse:collapse;font-size:8pt}
+th{text-align:left;font-weight:700;color:var(--ink2);padding:0 2mm 1mm 0;border-bottom:1px solid var(--ink)}
+td{padding:1.1mm 2mm 1.1mm 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+.why p{font-size:8.2pt;color:var(--ink2)}
+.why p+p{margin-top:1.4mm}
+</style>
+</head>
+<body>
+
+<!-- ===================== 1장 ===================== -->
+<section class="page">
+  <header class="hd">
+    <div>
+      <h1>휴대폰 밖으로 나가는 것은 이것뿐입니다</h1>
+      <p>앱 설치 없이 휴대폰 브라우저 하나로 씁니다. 원가·순이익 계산과 영상 만들기는 휴대폰 안에서 끝나고, 시세 받기와 AI 읽기만 서버를 거칩니다. 주황 선을 건너는 화살표가 실제로 보내는 전부입니다.</p>
+    </div>
+    <div class="pg"><span class="d">1/2</span>시스템 구성도</div>
+  </header>
+
+  <div class="arch">
+    <div class="colh"></div>
+    <div class="colh phone">휴대폰 안<small>상인 화면 8개 · Vercel 정적 페이지</small></div>
+    <div class="colh gate">휴대폰 밖으로 나가는 것</div>
+    <div class="colh">우리 서버<small>Vercel 서버 함수 8개</small></div>
+    <div class="colh">바깥 연결</div>
+
+    <!-- 아침 시세 -->
+    <div class="row-name"><b>아침 시세</b><span>홈 · 시세 · 알림</span></div>
+    <div class="cell ph">
+      <span class="scr">index</span><span class="scr">live</span><span class="scr">alert</span>
+      <p>내 품목을 고르면 <b>가락 값이 먼저</b>, 같은 규격 오정 값이 옆에 나옵니다. 누르면 표 그림(PNG)을 만듭니다.</p>
+      <p class="note">경매 시간(0:30~11:00)에는 3분마다 새로 불러옵니다.</p>
+    </div>
+    <div class="gate">
+      <div class="x">품목·날짜만</div>
+      <div class="x back">평균 낙찰가 · 전날 대비</div>
+    </div>
+    <div class="cell sv">
+      <span class="fn"><code>/api/live</code> 시세 모으기</span>
+      <p>aT 기록으로 품목·규격별 평균 낙찰가와 전날 대비 %를 계산. ±3%는 비슷, 30상자 미만이나 60% 넘게 움직인 줄은 비교하지 않음. 못 받으면 '못 가져옴'.</p>
+    </div>
+    <div class="cell out">
+      <span class="tag at">공공 자료</span>
+      <b>aT 실시간 경매 정보</b>
+      <p>한국농수산식품유통공사. 서울 가락 · 대전 오정 낙찰 기록</p>
+    </div>
+
+    <!-- 정산 -->
+    <div class="row-name"><b>정산</b><span>카톡 글 + 영수증 사진</span></div>
+    <div class="cell ph">
+      <span class="scr">settle</span>
+      <p>판 것은 거래처 주문 카톡 글, 산 것은 낙찰 영수증 사진. <b>원가·순이익은 휴대폰이 계산</b>해 거래처별 영수증 글과 엑셀 파일을 만듭니다.</p>
+      <p class="note">AI가 읽은 줄은 카드로 보여 주고, 사장님이 단가를 고친 뒤 계산합니다.</p>
+    </div>
+    <div class="gate">
+      <div class="x">카톡 글·사진 (누를 때만)<br><span style="font-weight:500">사진은 줄이고 위치 기록 지움</span></div>
+      <div class="x">오정 평균 비교: 날짜·품목만</div>
+      <div class="x direct">시트 채우기 (서버 안 거침)</div>
+    </div>
+    <div class="cell sv">
+      <span class="fn"><code>/api/settle-read</code> <i>카톡 글·영수증 사진을 표 줄로 읽기만</i></span>
+      <span class="fn"><code>/api/receipt</code> <i>영수증을 운송비·포장재·수수료·인건비로</i></span>
+      <span class="fn"><code>/api/settle-ai</code> <i>어느 줄을 왜 봐야 하는지 설명만</i></span>
+      <span class="fn"><code>/api/live</code> <i>그날 오정 경매 평균</i></span>
+    </div>
+    <div class="cell out">
+      <div class="two"><span class="tag ai">AI</span><b>Claude</b><p>글·사진 읽기와 설명 문장. 숫자 계산은 맡기지 않음</p></div>
+      <div class="two"><span class="tag us">사장님 것</span><b>구글 시트</b><p>시트의 Apps Script 웹 앱을 휴대폰이 바로 불러 거래처 탭 채우기</p></div>
+    </div>
+
+    <!-- 입고 영상 -->
+    <div class="row-name"><b>입고 영상</b><span>보조 · 거래처 단톡방용</span></div>
+    <div class="cell ph">
+      <span class="scr">reel</span><span class="scr">card</span>
+      <p>사진 고르기 → 글 확인 → <b>15초 세로 영상을 휴대폰에서 그리고 녹화</b>. 배경음도 그 자리에서 만듭니다.</p>
+      <p class="note">카톡 안내문(card)은 서버·AI를 쓰지 않습니다.</p>
+    </div>
+    <div class="gate">
+      <div class="x">사진·가게 정보<br><span style="font-weight:500">'AI에게 글 맡기기'를 누를 때만</span></div>
+      <div class="x back">장면 글 제안</div>
+    </div>
+    <div class="cell sv">
+      <span class="fn"><code>/api/reel</code> 영상 글 만들기</span>
+      <p>박스·라벨에 글씨로 적힌 것만 산지로 씀. 맛·당도·효능·최고·가격 말은 쓰지 않음. 못 읽은 칸은 비워 둠.</p>
+    </div>
+    <div class="cell out">
+      <span class="tag ai">AI</span><b>Claude</b><p>사진 속 박스 글자·품목 읽기</p>
+    </div>
+
+    <!-- 보내기 -->
+    <div class="row-name"><b>보내기</b><span>세 기능 공통</span></div>
+    <div class="cell ph">
+      <p style="margin-top:0">휴대폰 공유 창(navigator.share)으로 표 그림·영상·영수증 글을 <b>사장님이 직접</b> 카톡 단톡방에 올립니다. 자동 발송은 하지 않습니다.</p>
+    </div>
+    <div class="gate">
+      <div class="x direct">파일·글 (사장님이 고른 방으로)</div>
+    </div>
+    <div class="cell sv skip"><span>서버 안 거침</span></div>
+    <div class="cell out">
+      <span class="tag us">카카오톡</span><b>거래처 단톡방</b><p>나에게 보내기도 됨</p>
+    </div>
+
+    <!-- 조원 밤 알림 -->
+    <div class="row-name staff"><b>조원 알림</b><span>상인 화면 밖</span></div>
+    <div class="cell ph staffrow">
+      <p style="margin-top:0;color:var(--ink2)">상인이 쓰는 화면이 아닙니다. 매일 밤 시세가 제대로 모이는지 조원이 카톡으로 받아 봅니다.</p>
+    </div>
+    <div class="gate"><div class="none">휴대폰에서 보내는 것 없음</div></div>
+    <div class="cell sv">
+      <span class="fn"><code>/api/sise</code> <i>매일 밤 11시 예약 실행, 가락·오정 기록으로 카톡 글</i></span>
+      <span class="fn"><code>/api/kakao-login</code> · <code>callback</code> <i>처음 한 번 카톡 보내기 동의</i></span>
+    </div>
+    <div class="cell out">
+      <span class="tag us">카카오톡</span><b>조원 나에게 보내기</b>
+    </div>
+  </div>
+
+  <div class="keep">
+    <div>
+      <h3>휴대폰에만 남는 것</h3>
+      <ul>
+        <li>내 품목, 받을 시간</li>
+        <li>거래처 그룹 (파일로 내보내기 가능)</li>
+        <li>구글 시트 주소·연결 코드</li>
+        <li>가게 이름·전화 ('기억하기'를 켰을 때)</li>
+        <li>날짜별 순이익 숫자 하나 (예시는 안 남김)</li>
+        <li>안내문 색</li>
+      </ul>
+    </div>
+    <div>
+      <h3>어디에도 남지 않는 것</h3>
+      <p>장부 숫자, 카톡 글, 사진은 서버에 저장하지 않습니다. 화면을 새로 고치면 지워집니다.</p>
+    </div>
+    <div>
+      <h3>숫자는 코드가, 글은 AI가</h3>
+      <p>원가·순이익·전날 대비 %는 정해진 규칙으로 계산합니다. AI 읽기는 담당자가 종이로 나눠 준 시범 코드가 있어야 열립니다.</p>
+    </div>
+  </div>
+
+  <footer class="ft"><span>AX 과정 6조 「오늘 오정」 · ojeong-merchant-tools.vercel.app</span><span>12/16 배포된 화면·서버 코드 기준</span></footer>
+</section>
+
+<!-- ===================== 2장 ===================== -->
+<section class="page">
+  <header class="hd">
+    <div>
+      <h1>새벽 3시 반부터 오전 11시까지, 사장님 하루에 맞췄습니다</h1>
+      <p>12/15 오정 경매장 관찰 기준입니다. 과일 경매는 4시 35분에 시작해 7시 30분~8시 30분에 끝났고, 사장님은 3시 30분쯤 휴대폰으로 가락 시세를 봅니다.</p>
+    </div>
+    <div class="pg"><span class="d">2/2</span>하루와 기능별 흐름</div>
+  </header>
+
+  <!-- 새벽 띠: 03:00(0%) ~ 12:00(100%), 1시간 = 11.111% -->
+  <div class="day">
+    <div class="sky">
+      <div class="span" style="left:17.6%;width:43.5%">과일 경매 04:35 ~ 08:30</div>
+      <div class="span dk" style="left:77.8%;width:11.1%">정산</div>
+      <div class="ev" style="left:5.6%"><span>03:30 가락 시세 확인<small>휴대폰, 표 그림</small></span></div>
+      <div class="ev" style="left:17.6%"><span>04:35 응찰 시작</span></div>
+      <div class="ev" style="left:50%"><span>07:30~ 경매 끝,<small>가게로 옮겨 출고</small></span></div>
+      <div class="ev dk" style="left:66.7%"><span>오전 입고 영상<small>보조</small></span></div>
+      <div class="ev dk" style="left:77.8%"><span>순이익 확인<small>카톡 글 + 영수증</small></span></div>
+      <div class="tick" style="left:0"></div><div class="tl" style="left:3%">03시</div>
+      <div class="tick" style="left:11.11%"></div><div class="tl" style="left:11.11%">04</div>
+      <div class="tick" style="left:22.22%"></div><div class="tl" style="left:22.22%">05</div>
+      <div class="tick" style="left:33.33%"></div><div class="tl" style="left:33.33%">06</div>
+      <div class="tick" style="left:44.44%"></div><div class="tl" style="left:44.44%">07</div>
+      <div class="tick" style="left:55.55%"></div><div class="tl" style="left:55.55%">08</div>
+      <div class="tick dk" style="left:66.66%"></div><div class="tl dk" style="left:66.66%">09</div>
+      <div class="tick dk" style="left:77.77%"></div><div class="tl dk" style="left:77.77%">10</div>
+      <div class="tick dk" style="left:88.88%"></div><div class="tl dk" style="left:88.88%">11</div>
+      <div class="tl dk" style="left:97%">12시</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="st"><span class="d light">처음 한 번</span><b>알림 맞추기</b><p>내 품목과 받을 시간을 고릅니다.</p></div>
+    <div class="st"><span class="d">03:30</span><b>아침 시세 받기</b><p>가락 경매 결과를 오정 값과 한 장으로 봅니다.</p></div>
+    <div class="st"><span class="d">04:35</span><b>경매 · 장사</b><p>응찰기로 낙찰받아 가게로 옮기고 거래처에 출고합니다.</p></div>
+    <div class="st aux"><span class="d light">오전</span><b>입고 영상</b><p>사진 몇 장으로 거래처 단톡방에 알립니다.</p></div>
+    <div class="st"><span class="d">10:00</span><b>정산</b><p>주문 카톡 글과 영수증 사진으로 순이익을 봅니다.</p></div>
+  </div>
+
+  <div class="lanes">
+    <div class="lh">아침 시세<small>가락 먼저</small></div>
+    <div class="s who-p"><em>사람</em>품목 고르기 (처음 한 번)</div>
+    <div class="s who-a"><em>aT</em>가락·오정 낙찰 기록</div>
+    <div class="s who-s"><em>서버</em>규격별 평균, 전날 대비 % 계산</div>
+    <div class="s who-ph"><em>휴대폰</em>내 품목 표 그림 만들기</div>
+    <div class="s who-p end"><em>사람</em>보고 카톡방에 올리기</div>
+
+    <div class="lh">정산<small>카톡 글 + 영수증</small></div>
+    <div class="s who-p"><em>사람</em>주문 카톡 글 붙여 넣기, 영수증 사진 찍기</div>
+    <div class="s who-ai"><em>AI</em>글·사진을 표 줄로 읽기</div>
+    <div class="s who-c"><em>사람 확인</em>읽은 줄·단가 고치기</div>
+    <div class="s who-ph"><em>휴대폰</em>원가·순이익, 거래처별 영수증 글</div>
+    <div class="s who-p end"><em>사람</em>거래처에 보내기, 시트 채우기</div>
+
+    <div class="lh">입고 영상<small>보조</small></div>
+    <div class="s who-p"><em>사람</em>상품·박스 사진 고르기</div>
+    <div class="s who-ai"><em>AI</em>품목·산지 읽고 장면 글 제안 (가격 없음)</div>
+    <div class="s who-c"><em>사람 확인</em>글 고치기, 못 읽은 칸 채우기</div>
+    <div class="s who-ph"><em>휴대폰</em>15초 세로 영상 그리고 녹화</div>
+    <div class="s who-p end"><em>사람</em>거래처 그룹 골라 공유</div>
+  </div>
+  <div class="legend">
+    <span style="--c:var(--or)"><i></i>사람</span><span style="--c:var(--or)"><i style="height:3mm;background:var(--or-bg);border-top:1.1mm solid var(--or)"></i>사람이 확인 (칸 색칠)</span><span style="--c:var(--am)"><i></i>AI</span><span style="--c:var(--gr)"><i></i>aT 공공 자료</span><span style="--c:var(--night)"><i></i>우리 서버</span><span style="--c:var(--ink2)"><i></i>휴대폰</span>
+  </div>
+
+  <div class="bottom">
+    <div>
+      <h3>지금 되는 것과 다음 단계</h3>
+      <table>
+        <thead><tr><th>기능</th><th>지금 (12/16)</th><th>다음 단계</th></tr></thead>
+        <tbody>
+          <tr><td>아침 시세</td><td>가락 먼저 표 그림을 화면에서 만들어 직접 공유</td><td>새벽 자동 발송 (알림톡 사업자 심사·비용)</td></tr>
+          <tr><td>정산</td><td>카톡 글·영수증 사진 읽기, 순이익, 오정 평균과 비교, 구글 시트 채우기</td><td>농협 낙찰 내역 원본 파일 그대로 읽기, 거래처별 외상</td></tr>
+          <tr><td>입고 영상</td><td>휴대폰 브라우저에서 15초 영상 만들기·공유</td><td>실제 아이폰 촬영 사진으로 시험</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="why">
+      <h3>사람이 확인하는 이유</h3>
+      <p>사진 읽기는 틀릴 수 있습니다. 시험에서 참외를 달걀로 읽은 적이 있습니다.</p>
+      <p>그래서 AI가 읽은 결과는 사장님이 확인한 뒤에만 계산하고 보냅니다. 영상에는 가격이 나가지 않고, 시세는 aT 기록만 씁니다.</p>
+    </div>
+  </div>
+
+  <footer class="ft"><span>AX 과정 6조 「오늘 오정」 · 하루 시각: 12/15 현장 관찰 기록표, 12/10 인터뷰</span><span>시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록</span></footer>
+</section>
+</body>
+</html>

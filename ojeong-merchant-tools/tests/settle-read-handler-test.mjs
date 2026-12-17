@@ -106,6 +106,48 @@ ok(cr.buys[0].photo === 0 && cr.buys[0].date === '' && cr.buys[0].variety === '�
   '산 것: 없는 사진 번호·날짜 모양·탭 글자·음수 단가를 다듬고 품종이 비면 품목으로');
 ok(cr.sales[0].customer.length <= 30 && cr.sales[0].price === 50_000_000 && cr.sales[0].buy === -1, '판 것: 긴 이름 자르기, 터무니없는 단가는 상한, 없는 산 것 번호는 -1');
 
+// 7. 12/16 손으로 쓴 판매 영수증 사진 (docs/intent/ojeong-settle-handwritten-receipt.md) — 사진 바이트·거래처는 만든 예시
+const IMG2 = Buffer.from('가짜 판매 영수증'.repeat(50)).toString('base64');
+const RC = { readable: true, problem: '',
+  buys: [{ photo: 0, date: '2026-12-09', item: '딸기', variety: '설향', spec: '2kg 상자', qty: 20, price: 11000, amount: 220000, sure: '확실' }],
+  sales: [
+    { receipt: -1, date: '', customer: '가 식당', said: '설향 2키로 10박스', variety: '설향', spec: '2kg 상자', qty: 10, price: 0, amount: 0, buy: 0, sure: '확실' },
+    { receipt: 0, date: '2026-12-09', customer: '라 반찬가게 귀하', said: '설향 2kg 8 14,000 112,000', variety: '설향', spec: '2kg 상자', qty: 8, price: 14000, amount: 112000, buy: 0, sure: '확실' },
+    { receipt: 0, date: '12/9', customer: '라반찬', said: '대추방울 5kg 6 13,000 78,000 (010-1234-5678)', variety: '대추방울', spec: '5kg 상자', qty: 6, price: 13000, amount: 78000, buy: -1, sure: '애매' },
+    { receipt: 1, date: '2026-12-09', customer: '마 청과 귀하 123-45-67890', said: '후지 10kg 5 33,000 165,000', variety: '후지', spec: '10kg 상자', qty: 5, price: 33000, amount: 165000, buy: -1, sure: '확실' },
+    { receipt: 1, date: '2026-12-09', customer: '마 청과', said: '합계', variety: '', spec: '', qty: 0, price: 0, amount: 315000, buy: -1, sure: '확실' },
+    { receipt: 5, date: '2026-12-09', customer: '없는 영수증', said: '조생귤', variety: '조생귤', spec: '5kg 상자', qty: 2, price: 0, amount: 20000, buy: -1, sure: '확실' }],
+  notes: ['공급자 계좌 301-1234-5678-91 은 안 옮겼어요'] };
+_resetCounters(); calls = []; next = () => answer(RC);
+r = await call({ images: [{ data: IMG }], saleImages: [{ data: IMG2 }, { data: 'data:image/png;base64,' + IMG2, type: 'image/png' }], text: KAKAO }, H);
+ok(r.code === 200 && r.body.ok, '판매 영수증 2장 + 산 것 1장 + 카톡 글: 200');
+const rc = calls[0].p.messages[0].content;
+ok(rc.length === 5 && rc[0].type === 'image' && rc[0].source.data === IMG && rc[1].type === 'text' && /판매 영수증/.test(rc[1].text)
+  && rc[2].type === 'image' && rc[2].source.data === IMG2 && rc[3].source.media_type === 'image/png' && rc[4].type === 'text' && rc[4].text.includes(KAKAO),
+  '산 것 사진 → "여기부터 판매 영수증" 글 → 판매 영수증 사진 → 카톡 글 순서로 보냄 (산 것과 구분)');
+ok(/영수증 번호는 0부터 1까지/.test(rc[4].text) && /공급자 칸은 옮기지/.test(rc[4].text) && /공급자 칸/.test(calls[0].p.system), '영수증 수·한 장=거래처 하나·공급자 칸 안 옮김을 AI에게 알림');
+const rs = r.body.result.sales;
+ok(rs.length === 5, '판 것: 카톡 1줄 + 영수증 4줄 (합계 줄은 뺌) — 같은 설향이 겹쳐도 자동으로 빼지 않음');
+ok(rs[0].receipt === -1 && rs[0].date === '' && rs[0].amount === 0, '카톡 줄은 receipt -1, 날짜·금액 없음');
+ok(rs[1].receipt === 0 && rs[1].customer === '라 반찬가게' && rs[2].customer === '라 반찬가게', "영수증 한 장 = 거래처 하나: '귀하'를 떼고, 같은 영수증 줄은 같은 거래처로");
+ok(rs[2].date === '' && rs[1].date === '2026-12-09' && rs[1].amount === 112000, '영수증 날짜는 YYYY-MM-DD만, 금액(공급대가)은 그대로');
+ok(!/010|1234-5678/.test(rs[2].said) && rs[3].customer === '마 청과' && !/123-45/.test(JSON.stringify(r.body.result)) && !/301-1234/.test(JSON.stringify(r.body.result)),
+  '전화·사업자번호·계좌처럼 보이는 숫자는 결과에서 지움 (공급자 칸이 섞여 와도)');
+ok(rs[4].receipt === -1 && rs[4].amount === 0, '없는 영수증 번호는 -1 (카톡 줄로 보고 금액도 버림)');
+const u2 = JSON.parse(logs.filter((l) => l.includes('settle-read-usage')).at(-1));
+ok(u2.photos === 1 && u2.salePhotos === 2 && u2.sales === 5 && !logs.some((l) => l.includes('라 반찬가게') || l.includes(IMG2.slice(0, 40))), '기록에는 판매 영수증 수만 (거래처·사진은 안 남김)');
+calls = [];
+r = await call({ saleImages: [{ data: IMG2 }] }, H);
+ok(r.code === 200 && calls[0].p.messages[0].content.length === 3 && /산 것 사진은 없어요/.test(calls[0].p.messages[0].content[2].text), '판매 영수증만 넣어도 됨 (카톡·산 것 없이)');
+calls = [];
+r = await call({ saleImages: [{ data: IMG2 }, { data: IMG2 }, { data: IMG2 }, { data: IMG2 }] }, H);
+ok(r.code === 413 && /판매 영수증/.test(r.body.why) && calls.length === 0, '판매 영수증 4장은 막음 (3장까지)');
+r = await call({ images: [{ data: IMG }], saleImages: [{ data: '!!!' }] }, H);
+ok(r.code === 400 && calls.length === 0, '판매 영수증 사진이 이상하면 400');
+r = await call({ images: [{ data: 'A'.repeat(1_400_000) }, { data: 'A'.repeat(1_400_000) }], saleImages: [{ data: 'A'.repeat(1_400_000) }] }, H);
+ok(r.code === 413 && calls.length === 0, '산 것 + 판매 영수증을 모두 합쳐 너무 크면 막음');
+ok(userText(2, KAKAO) === userText(2, KAKAO, 0) && !/판매 영수증/.test(userText(2, KAKAO)), '판매 영수증이 없으면 AI에게 보내는 글은 전과 같음 (산 것 읽기 그대로)');
+
 // 6. 한도
 _resetCounters(); process.env.SETTLE_READ_HOURLY_PER_IP = '2'; next = () => answer(GOOD);
 await call({ text: KAKAO }, H); await call({ text: KAKAO }, H);

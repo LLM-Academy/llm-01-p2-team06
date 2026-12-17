@@ -175,7 +175,7 @@ body.typing .t-tabs{display:none}
 .t-sheet a:active{background:#F2F4F6}
 .t-sheet a i{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center}
 .t-sheet a i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.t-sheet .c1{background:#FFF6D9;color:#B07800}.t-sheet .c2{background:#E8F5EC;color:#1F9D55}.t-sheet .c3{background:#EAF2FE;color:#2F6FDB}.t-sheet .c4{background:#F3EEFF;color:#7048E8}.t-sheet .c5{background:#F2F4F6;color:#4E5968}
+.t-sheet .c1{background:#FFF6D9;color:#B07800}.t-sheet .c2{background:#E8F5EC;color:#1F9D55}.t-sheet .c3{background:#EAF2FE;color:#2F6FDB}.t-sheet .c4{background:#F3EEFF;color:#7048E8}.t-sheet .c5{background:#F2F4F6;color:#4E5968}.t-sheet .c6{background:#FFF0E5;color:#C2410C}
 .t-sheet a span{font-size:13.5px;line-height:1.4;color:var(--t-ink3)}
 .t-sheet a b{display:block;font-size:16px;color:var(--ink)}
 @keyframes t-fade{from{opacity:0}}

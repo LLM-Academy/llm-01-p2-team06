@@ -4,6 +4,9 @@
 // 시세는 /api/live?item=키&view=garak (12/16 사용자: 알림도 가락 먼저. 가락만 → aT를 덜 부름. 전에는 view=ojeong).
 //   첫 화면 ↔ 시세 화면 ↔ 알림 화면을 오가도 3분 안에는 다시 부르지 않는다 (sessionStorage).
 //   오늘 기록이 없을 때 지난 장날로 거슬러 가는 것은 '새벽 9시 전이거나 일요일'일 때만, 이틀까지 (aT를 덜 부르려고).
+// 12/17: 기본 5품목(딸기·대추방울·감귤·사과·배, api/_lib/sise-items.js)은 따로 부르지 않고 첫 화면·시세 화면이 받는
+//   /api/live 기본 답에서 그 품목만 꺼내 쓴다. 같은 화면에서 같은 주소를 두 번 보내지 않게 fetchShared 로 한 번만 받아 나눠 쓴다
+//   (home.js·live.js 도 기본 답을 이것으로 받음). 첫 화면 한 번에 서버 실행이 4개 → 1개 (aT 429를 줄이려고, Vercel 로그 12/17 확인).
 (function () {
   'use strict';
   var KEY = 'ojeong-my-items', CACHE = 'ojeong-my-cache:', TTL = 3 * 60 * 1000, MAX = 5, WAIT_MS = 32000;
@@ -55,10 +58,41 @@
   }
 
   // ---------- 시세 받기 ----------
+  // 기본 답(/api/live, ?date=)을 한 화면 안에서 한 번만 받아 나눠 쓴다. 받는 중이거나 받은 지 15초 안이면 같은 답을 복사해 준다.
+  //   (메모리에만, 화면을 닫으면 없어짐. 지난 날 숫자를 저장해 두는 것이 아님)
+  var BASE = { '0804': '딸기', '080603': '대추방울', '0614': '감귤', '0601': '사과', '0602': '배' };
+  var SHARE_MS = 15000, shared = {};
+  function isMain(url) { return /^\/?api\/live(\?date=\d{4}-\d{2}-\d{2})?$/.test(url); }
+  function fetchShared(url, ms) {
+    var key = new URL(url, location.href).href, s = shared[key];
+    if (!s || (!s.pending && Date.now() - s.at > SHARE_MS)) {
+      s = shared[key] = { pending: true, at: Date.now() };
+      s.p = fetch(url).then(function (r) { s.pending = false; s.at = Date.now(); return r; },
+        function (e) { if (shared[key] === s) delete shared[key]; throw e; });
+    }
+    var p = s.p.then(function (r) { return r.clone(); });
+    if (!ms) return p;
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { var e = new Error('시간 넘음'); e.name = 'AbortError'; no(e); }, ms);
+      p.then(function (r) { clearTimeout(t); ok(r); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
+  // 기본 답에서 품목 하나만 꺼내 품목 답(?item=키&view=시장)과 같은 모양으로
+  function pickItem(j, key, m) {
+    if (!j || !j.ok) return j;
+    var name = BASE[key], mk = j.markets && j.markets[m];
+    if (!mk) return { ok: false, why: '시세 답에 ' + NAME[m] + ' 기록이 없어요.' };
+    var mine = function (x) { x = String(x); return x.indexOf(name + ' (') === 0 || x.indexOf(name + ':') === 0; };
+    var it = (mk.items || []).filter(function (x) { return x.kw === name; })[0];
+    var one = { asOf: mk.asOf, prevDate: mk.prevDate, missing: (mk.missing || []).filter(mine), errors: (mk.errors || []).filter(mine), items: it ? [it] : [] };
+    var out = { ok: true, date: j.date, madeAt: j.madeAt, busy: j.busy, item: { key: key, name: name }, markets: {} };
+    out.markets[m] = one;
+    return out;
+  }
   function fetchJson(url) {
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT_MS);
-    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+    return (isMain(url) ? fetchShared(url, WAIT_MS) : fetch(url, ctl ? { signal: ctl.signal } : {})).then(function (r) {
       if (!/json/.test(r.headers.get('content-type') || '')) throw new Error(r.status === 429 ? '시세 서버에 접속이 몰려 잠시 못 받았어요.' : '시세 서버에 잠시 연결이 안 돼요.');
       return r.json();
     }).then(function (j) { clearTimeout(t); return j; }, function (e) {
@@ -78,6 +112,9 @@
     var url = 'api/live?item=' + encodeURIComponent(key) + '&view=' + mkt(m) + (date ? '&date=' + date : '');
     var c = cached(url);
     if (c) return Promise.resolve(c);
+    if (Object.prototype.hasOwnProperty.call(BASE, key)) {
+      return fetchJson('api/live' + (date ? '?date=' + date : '')).then(function (j) { j = pickItem(j, key, mkt(m)); if (j && j.ok) keep(url, j); return j; });
+    }
     return fetchJson(url).then(function (j) { if (j && j.ok) keep(url, j); return j; });
   }
   function rowsOf(j, m) {
@@ -145,5 +182,5 @@
   }
 
   window.MyItems = { MKT: MKT, MK: MK, MAX: MAX, TIMES: TIMES, get: get, set: set, byKey: byKey, timeOf: timeOf, latest: latest, loadAll: loadAll,
-    move: move, label: label, won: won, render: render };
+    move: move, label: label, won: won, render: render, isMain: isMain, fetchShared: fetchShared };
 })();

@@ -36,6 +36,8 @@
   var pic = null;       // { key, blob, url, name } 만든 표 그림
   var textBusy = null;   // 2차 E4(B4-10): 글 요청이 나가 있는 날짜 (같은 날 글을 겹쳐 부르지 않게)
   var loading = false, failed = false, loadedAt = 0, today = null;
+  // 12/17: aT에 요청이 잠시 몰려(429) 못 받았으면 25·50·75초 뒤 저절로 다시 (3번까지). 서버는 그 실패 답을 20초 동안 같이 쓴다
+  var AUTO_MAX = 3, AUTO_MS = 25000, autoTry = 0, autoT = null;
   var todayGarak = false;   // 2차 E1(B1-6): 오늘 가락 기록이 이미 있나 (오정은 아직 없어 지난 장날을 보여 줄 때 링크 글을 바꾼다)
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -309,7 +311,9 @@
   function fetchJson(url) {
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT_MS);
-    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+    // 12/17: 기본 답(/api/live)은 '내 품목'(js/my-items.js)과 한 번만 받아 나눠 쓴다 (같은 화면에서 aT를 두 번 부르지 않게)
+    var M = window.MyItems, share = M && M.isMain && M.isMain(url);
+    return (share ? M.fetchShared(url, WAIT_MS) : fetch(url, ctl ? { signal: ctl.signal } : {})).then(function (r) {
       var type = r.headers.get('content-type') || '';
       // 2차 E4(B4-8): 오류 번호가 있는 글 답(429·500·504)은 서버 쪽 문제. 와이파이 안내는 200인데 JSON이 아닐 때만
       if (!/json/.test(type)) { var e0 = new Error('json 아님 ' + r.status); if (r.ok) e0.portal = true; else { e0.server = true; e0.status = r.status; e0.plain = true; } throw e0; }
@@ -325,7 +329,8 @@
     if (e && e.timeout) return '30초를 기다려도 시세 서버가 답이 없어요.';
     if (e && e.server && e.status === 429 && e.plain) return '시세 서버에 접속이 몰려 잠시 못 받았어요.';
     if (e && e.portal) return '와이파이 로그인 화면이 떠 있거나 다른 곳으로 연결돼 시세를 못 받았어요.';
-    if (e && e.server && /429|LIMIT|한도/i.test(e.message || '')) return 'aT에 접속이 몰렸거나 오늘 조회 한도를 다 써서 시세를 못 받았어요.';
+    // 12/17: 하루 한도가 아니라 잠깐 몰린 것 [확인: Vercel 로그 12/17]
+    if (e && (e.limited || (e.server && /429|LIMIT|한도/i.test(e.message || '')))) return 'aT에 요청이 잠시 몰려 시세를 못 받았어요.';
     if (e && e.server) return e.status >= 500 ? '시세 서버에 문제가 생겨 시세를 못 받았어요.' : 'aT 시세 자료를 지금 못 받았어요.';
     return navigator.onLine === false ? '인터넷 연결이 안 돼요.' : '인터넷이나 시세 서버 연결이 안 돼요.';
   }
@@ -334,6 +339,11 @@
   function load() {
     if (inArtifact) { useSample('미리 보기 화면이라 예시를 보여 드려요.'); return; }
     if (loading) return;
+    // 12/16 앱 설치(PWA): 인터넷이 없으면 aT를 부르지 않고 바로 알린다. 연결되면 아래 'online'에서 다시 부름 (지난 시세를 저장해 두지 않음)
+    if (navigator.onLine === false) {
+      if (lastReal && loadedAt) keepOld('인터넷이 필요해요'); else useSample('인터넷이 필요해요. 연결되면 오늘 시세를 다시 가져와요.');
+      return;
+    }
     loading = true;
     var prevToday = today;
     refreshing = !!(lastReal && loadedAt);
@@ -342,12 +352,12 @@
     // 2차 E4(B4-6): 처음 열 때 15초 넘게 걸리면 아직 기다리는 중이라고 바꿔 적는다
     if (!shown && !lastReal) setTimeout(function () { if (loading && !shown && !lastReal) state('aT 기록이 느려 아직 가져오는 중이에요. 30초까지 기다려요…'); }, 15000);
     get(null).then(function step(d) {
-      if (!d.ok) { var e = new Error(d.why || '가져오지 못함'); e.server = true; throw e; }
+      if (!d.ok) { var e = new Error(d.why || '가져오지 못함'); e.server = true; e.limited = !!d.limited; throw e; }
       if (!today) { today = d.date; todayGarak = d.markets.garak.items.some(function (it) { return it.rows.length; }); }
       var foj = failedOf(d.markets[MAIN]), fga = failedOf(d.markets.garak);
       if (hasRows(d)) {
         var m = d.markets;
-        failed = false; loadedAt = Date.now();
+        failed = false; loadedAt = Date.now(); autoTry = 0; clearTimeout(autoT); autoT = null;
         text = null; textFor = null; textWhy = ''; table = null;   // 다시 가져왔으면 글도 늘 새로 (2차 E2 B2-2: 자정·일요일을 넘겨 지난 장날 값을 다시 받아도)
         var sun = new Date(today + 'T00:00:00Z').getUTCDay() === 0;
         show({ date: d.date, label: label(d.date), rows: rowsOf(d), ojeongAsOf: hm(m.ojeong.asOf), garakAsOf: hm(m.garak.asOf), prevDate: m[MAIN].prevDate,
@@ -362,8 +372,15 @@
       if (back === 1 && !refreshing) state('오늘(' + label(today) + ') ' + MK + ' 기록이 아직 없어 지난 장날 기록을 찾는 중이에요…');
       return get(addDays(today, -back)).then(step);
     }).catch(function (e) {
-      if (lastReal && loadedAt) { today = today || prevToday; keepOld(whyOf(e)); }
-      else useSample(whyOf(e));
+      var why = whyOf(e), busyAt = e && (e.limited || (e.server && /429|LIMIT/i.test(e.message || '')));
+      // 이미 기다리는 중이면(그 사이 탭 전환 등으로 한 번 더 실패) 시간을 늘리지 않고 그대로 둔다
+      if (busyAt && !autoT && autoTry < AUTO_MAX) {
+        autoTry++;
+        autoT = setTimeout(function () { autoT = null; if (failed && !loading && document.visibilityState === 'visible') load(); }, AUTO_MS * autoTry);
+      }
+      if (busyAt && autoT) why = why.replace(/[.。]\s*$/, '') + '. 잠깐 뒤 저절로 다시 가져와요.';
+      if (lastReal && loadedAt) { today = today || prevToday; keepOld(why); }
+      else useSample(why);
     }).then(function () { loading = false; refreshing = false; });
   }
   $('again').addEventListener('click', function () { load(); });

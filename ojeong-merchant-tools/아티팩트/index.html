@@ -11,12 +11,30 @@
 <!-- 2차 E4(B4-9): og:image(대추방울 홍보 포스터)를 뺌. 매일 시세 글의 링크 미리보기에 "오늘 경매에서 골라 온 대추방울토마토·나주" 그림이 붙지 않게. 날짜 없는 시세판 그림을 따로 만들면 그때 넣는다 -->
 <meta property="og:url" content="https://ojeong-merchant-tools.vercel.app/">
 <meta name="theme-color" content="#F2F4F6">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles/site.css?v=23">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=27">
 <link rel="stylesheet" href="styles/home2.css?v=3">
 <!-- 12/16 시작 화면 v2(9장면 약 31초): 새로 열 때만 홈 위에 뜨는 기능 소개 (js/intro.js). 먼저 읽어 홈이 번쩍 보이지 않게 head 안에 둠 -->
 <link rel="preload" href="fonts/paperlogy-8.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles/intro.css?v=6">
+<link rel="stylesheet" href="styles/intro.css?v=7">
 <link rel="stylesheet" href="styles/desk.css?v=1">
 <script src="js/intro.js?v=8"></script>
 </head>
@@ -74,6 +92,9 @@
       </div>
       <p class="t-note">▲▼ <span id="prevWhen">전날</span> 경매 평균보다 · 한 상자 경매값(판매가 아님) · <span id="subNote">오정은 같은 규격 대전 값</span><br>시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록</p>
     </section>
+
+    <!-- 12/16 홈 화면 설치(PWA): 작은 버튼 하나. 저절로 뜨는 창 없음. 앱으로 열었으면 숨김 (js/pwa.js) -->
+    <p class="pwa-get" id="pwaGet" hidden><button type="button" id="pwaBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg>앱으로 설치</button><span id="pwaSay" role="status"></span></p>
   </main>
 
   <nav class="t-tabs" aria-label="화면 이동">
@@ -89,10 +110,37 @@
     <div class="t-sheet">
       <div class="t-sheeth"><h2 id="more-t" tabindex="-1">더보기</h2><button type="button" class="t-x" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <a href="https://ojeong-merchant-tools.vercel.app/alert.html" target="_blank" rel="noopener"><i class="c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i><span><b>시세 알림 · 내 품목</b>받을 품목과 시간 고르기</span></a>
+      <!-- 12/17: 앱 아이콘 길게 누르기 바로가기와 같은 '영수증 찍기' (manifest shortcuts, settle.html#kt) -->
+      <a href="settle.html#kt"><i class="c6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span><b>영수증 찍기</b>판매·낙찰 영수증을 찍어 정산</span></a>
       <a href="settle.html#sheet"><i class="c2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16"/></svg></i><span><b>구글 시트 자동 채우기</b>시트로 장부 쓰는 분</span></a>
       <a class="ext" href="https://ojeong-merchant-tools.vercel.app/card.html" target="_blank" rel="noopener"><i class="c3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></i><span><b>거래처 카톡 안내문</b>오늘 들어온 물건을 카톡 그림·글로</span></a>
       <a href="guide.html"><i class="c4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/></svg></i><span><b>따라 하기</b>처음이면 여기부터</span></a>
       <a href="about.html"><i class="c5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11.5" rx="2"/><path d="M12 16.5V20M8.5 20h7"/></svg></i><span><b>이 도구 소개 · 발표 자료</b>대전 오정시장 사장님을 위한 도구</span></a>
+    </div>
+  </div>
+
+  <!-- 12/16 '앱으로 설치'를 눌렀는데 설치 창을 띄울 수 없을 때(아이폰·카톡 안 창 등) 보여 주는 짧은 그림 안내 (js/pwa.js) -->
+  <div class="t-more pwa-how" id="pwaHow" role="dialog" aria-modal="true" aria-labelledby="pwaHowT" hidden>
+    <div class="t-dim" data-close></div>
+    <div class="t-sheet">
+      <div class="t-sheeth"><h2 id="pwaHowT" tabindex="-1">홈 화면에 '오늘 오정' 놓기</h2><button type="button" class="t-x" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <ol class="pwa-steps" data-for="ios">
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/></svg></i><span><b>공유 버튼 누르기</b>사파리 아래 가운데(또는 주소창 옆) 네모에 위 화살표</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span><b>'홈 화면에 추가' 누르기</b>안 보이면 목록을 위로 밀어 찾아요</span></li>
+        <li><i class="pwa-app"><img src="assets/icon/apple-touch-icon.png" alt="" width="44" height="44"></i><span><b>오른쪽 위 '추가' 누르기</b>홈 화면에 '오늘 오정'이 생겨요</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="kakao-ios" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>카톡 안에서는 설치가 안 돼요</b>오른쪽 아래 공유(또는 ⋯) → 'Safari로 열기'</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/></svg></i><span><b>사파리에서 공유 → '홈 화면에 추가'</b>오른쪽 위 '추가'를 누르면 끝</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="kakao-and" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>카톡 안에서는 설치가 안 돼요</b>오른쪽 위 ⋮ → '다른 브라우저로 열기'</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg></i><span><b>크롬에서 다시 '앱으로 설치'</b>뜨는 창에서 '설치'를 누르면 끝</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="other" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>브라우저 메뉴(⋮) 누르기</b>주소창 오른쪽 점 세 개</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span><b>'홈 화면에 추가' 또는 '앱 설치'</b>홈 화면에 '오늘 오정'이 생겨요</span></li>
+      </ol>
     </div>
   </div>
 </div>
@@ -125,6 +173,7 @@
 <script src="js/item-pic.js?v=1"></script>
 <script src="js/my-items.js?v=4"></script>
 <script src="js/sise-pic.js?v=2"></script>
-<script src="js/home.js?v=22"></script>
+<script src="js/home.js?v=23"></script>
+<script src="js/pwa.js?v=5"></script>
 </body>
 </html>

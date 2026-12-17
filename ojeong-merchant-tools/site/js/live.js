@@ -11,18 +11,23 @@
   var view = 'now', size = null, sizeBusy = false;   // 크기·등급별 값 (가락 aT 정산 기록)
   var EVERY = 180000, RETRY = 60000, RETRY_MAX = 5, WAIT_MS = 32000, STALE_MS = 10 * 60 * 1000;
   var lastAt = 0, retries = 0, stale = '';   // stale: 받아 둔 기록을 두고 새로 못 받았을 때 그 시각 (2차 E4 B4-1)
+  var limited = false;   // 12/17: 서버가 'aT에 잠시 몰림(429)'이라고 답함 → 첫 두 번은 25·50초 뒤 다시 (보통 실패는 1·2·4분…)
   // 12/13 통합(D3 A3-19): 기술 용어 대신 쉬운 말
   function plain(why) {
     why = String(why || '');
-    if (/429|LIMIT|한도|Too Many/i.test(why)) return 'aT에 접속이 몰렸거나 오늘 조회 한도를 다 써서 시세를 못 가져왔어요.';
+    if (/429|LIMIT|한도|Too Many/i.test(why)) return 'aT에 요청이 잠시 몰려 시세를 못 가져왔어요.';   // 12/17: 하루 한도가 아니라 잠깐 몰림 [확인: Vercel 로그]
     if (/aT/.test(why) && /Error|API|가져오지 못했어요/.test(why)) return 'aT 시세 자료를 지금 못 받았어요.';
     return why.replace(/:\s*\w*Error.*$/, '') || '가져오지 못했어요';
   }
   // 12/13 통합(D3 A3-12): 답이 없으면 끊는다. 2차 E4(B4-6): 서버 한도 30초보다 길게 32초. cache:'no-store'는 뺐다 (D3 A3-4·D4 A4-1)
   function getJson(url) {
+    // 12/16 앱 설치(PWA): 인터넷이 없으면 서버를 부르지 않고 바로 알린다 (지난 시세는 저장해 두지 않음)
+    if (navigator.onLine === false) return Promise.reject(new Error('인터넷이 필요해요. 연결되면 다시 열어 주세요.'));
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT_MS);
-    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+    // 12/17: 기본 답(/api/live)은 '내 품목'(js/my-items.js)과 한 번만 받아 나눠 쓴다 (같은 화면에서 aT를 두 번 부르지 않게)
+    var M = window.MyItems, share = M && M.isMain && M.isMain(url);
+    return (share ? M.fetchShared(url, WAIT_MS) : fetch(url, ctl ? { signal: ctl.signal } : {})).then(function (r) {
       // 2차 E4(B4-8): JSON이 아닌 오류 답(429·500·504 글)은 서버 쪽 문제로 알린다
       if (!r.ok && !/json/.test(r.headers.get('content-type') || '')) { var e0 = new Error(r.status === 429 ? '시세 서버에 접속이 몰려 잠시 못 받았어요.' : '시세 서버에 문제가 생겨 잠시 못 받았어요.'); e0.keep = true; throw e0; }
       return r.json();
@@ -301,6 +306,7 @@
     if (user) setState('가져오는 중…', false);
     if (user) retries = 0;
     getJson('api/live').then(function (j) {
+      limited = !!(j && !j.ok && (j.limited || /429/.test(j.why || '')));
       if (!j.ok && data && data.ok) { keep(plain(j.why)); return; }   // 2차 E4(B4-1): 받아 둔 기록은 그대로
       var same = user && data && data.ok && j.ok && data.madeAt === j.madeAt && data.date === j.date;   // 2차 E2(B2-14)
       data = j; lastAt = Date.now(); stale = ''; if (j.ok) retries = 0; autoTab(); draw();
@@ -311,6 +317,7 @@
       $('say').textContent = j.ok ? (same ? '방금과 같은 기록이에요. 1~3분 뒤 다시 눌러 주세요.' : '시세를 새로 가져왔어요.') : '시세를 가져오지 못했어요.';
       schedule();
     }).catch(function (e) {
+      limited = false;
       if (data && data.ok) { keep(e.message); return; }
       data = { ok: false, why: e.message }; lastAt = Date.now(); draw(); setState('가져오지 못했어요', false); schedule();
     }).then(function () { busyFetch = false; $('again').disabled = false; });
@@ -326,7 +333,7 @@
     if (document.visibilityState !== 'visible') return;
     if (data && data.ok && data.busy && !stale) timer = setTimeout(function () { load(); loadFound(); }, EVERY);
     // 12/13 통합(D3 A3-19): 오류 뒤에는 다시 (5번까지). 2차 E4(B4-15): 간격을 1·2·4·8·16분으로 늘려 aT 한도 날 호출을 줄인다
-    else if (((data && !data.ok) || stale) && retries < RETRY_MAX) timer = setTimeout(function () { retries++; load(); }, RETRY * Math.pow(2, retries));
+    else if (((data && !data.ok) || stale) && retries < RETRY_MAX) timer = setTimeout(function () { retries++; load(); }, limited && retries < 2 ? 25000 * (retries + 1) : RETRY * Math.pow(2, retries));
   }
   // 12/13 통합(D3 A3-11): 돌아왔을 때 실패 상태이거나 10분 넘게 지났으면 경매 시간 밖이어도 다시
   function back2() {

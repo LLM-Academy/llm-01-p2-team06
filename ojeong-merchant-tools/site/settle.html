@@ -11,11 +11,29 @@
 <meta name="description" content="거래처 주문 카톡 글을 붙이고 낙찰 영수증을 찍으면 AI가 읽고 오늘 순이익과 거래처별·품목별 카드가 나옵니다. 농협 낙찰 내역 파일과 판매 장부 파일(엑셀·CSV·PDF)을 넣거나 붙여 넣으면 품종별 원가·판매, 순이익, 거래처 영수증 글이 나옵니다. 휴대폰 안에서만 계산하고, 누를 때만 AI가 그날 짚어 볼 곳을 설명합니다. 영수증 사진을 찍으면 AI가 운송비·포장재 같은 칸으로 나눠 줍니다.">
 <meta name="theme-color" content="#F2F4F6">
 <link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles/site.css?v=24">
-<link rel="stylesheet" href="styles/settle-design.css?v=3">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=27">
+<link rel="stylesheet" href="styles/settle-design.css?v=5">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
-<link rel="stylesheet" href="styles/hannun.css?v=12">
+<link rel="stylesheet" href="styles/hannun.css?v=13">
 <link rel="stylesheet" href="styles/desk.css?v=1">
 </head>
 <body class="pg-settle">
@@ -27,8 +45,8 @@
       <p>주문 카톡과 낙찰 영수증으로<br>오늘 순이익을 확인해요.</p>
     </div>
     <details class="lockmore">
-      <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>AI 전송·저장 안내</summary>
-      <p><b>AI로 읽고 순이익 보기</b>를 누를 때 카톡 글과 사진을, <b>AI 설명 받기</b>를 누를 때 정산 결과 숫자를 AI로 보내요. 전송한 내용은 저장하지 않아요. 계산은 이 휴대폰에서 하고, 화면을 새로 고치면 지워져요. 단, 맨 위 '지난 정산' 칸에 보이도록 <b>날짜별 순이익 숫자 하나만</b> 이 휴대폰에 남겨요(예시는 안 남김, 지우기 버튼 있음).</p>
+      <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>AI로 보내는 것 · 남는 것</summary>
+      <p><b>AI로 읽고 순이익 보기</b>를 누를 때 카톡 글과 사진(판매 영수증·낙찰 영수증)을, <b>AI 설명 받기</b>를 누를 때 정산 결과 숫자를 AI로 보내요. 전송한 내용은 저장하지 않아요. 계산은 이 휴대폰에서 하고, 화면을 새로 고치면 지워져요. 단, 맨 위 '지난 정산' 칸에 보이도록 <b>날짜별 순이익 숫자 하나만</b> 이 휴대폰에 남겨요(예시는 안 남김, 지우기 버튼 있음).</p>
     </details>
   </div>
 </header>
@@ -46,7 +64,7 @@
   </section>
   <section class="try" id="try" aria-labelledby="try-t">
     <div class="settle-try-copy"><b id="try-t">정산이 처음이라면</b><p>예시로 순이익을 확인해요.</p></div>
-    <div class="trybtns"><button class="btn btn-line" id="ktTry" type="button">예시로 해 보기</button><button class="btn btn-line" id="ktNew" type="button" hidden>새로 쓰기</button></div>
+    <div class="trybtns"><button class="btn btn-line" id="ktTry" type="button">예시로 해 보기</button><button class="btn btn-line" id="ktTryR" type="button">영수증 예시로 해 보기</button><button class="btn btn-line" id="ktNew" type="button" hidden>새로 쓰기</button></div>
     <p class="msg" id="ktTrySay" role="status" aria-live="polite"></p>
   </section>
 
@@ -56,14 +74,17 @@
     <p class="kt-codenote">내 장사로 하려면 <b>시범 코드</b>가 필요해요. 코드는 담당자가 종이로 나눠 드려요. 없으면 위 <b>예시로 해 보기</b>부터 해 보세요. <button type="button" class="linkish" id="ktCodeHas">코드 넣기</button></p>
     <div class="ktbox">
       <div class="kthd"><span class="ktart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.3 0 .7.1 1 .1 5 0 9-3.1 9-7s-4-7.3-9-7.3z"/></svg><img class="art" src="assets/art/settle-kakao-warm.webp" alt="" hidden></span>
-        <div><b><span class="kt-step-num" aria-label="1단계">1</span> 판 것 · 주문 카톡</b><span>거래처 주문 글을 붙여 넣어요.</span></div></div>
+        <div><b><span class="kt-step-num" aria-label="1단계">1</span> 판 것 · 주문 카톡 · 판매 영수증</b><span>거래처 주문 카톡 글을 붙이거나, 판매 영수증을 사진으로 찍어요.</span></div></div>
       <label class="sr" for="ktText">거래처 주문 카톡 글</label>
       <textarea id="ktText" placeholder="예: 사장님 설향 2키로 10박스 내일 아침에요" spellcheck="false" autocomplete="off"></textarea>
-      <div class="btns"><button type="button" class="b2" id="ktPaste">복사한 카톡 붙이기</button></div>
+      <!-- 12/16 손으로 쓴 판매 영수증 (docs/intent/ojeong-settle-handwritten-receipt.md): 카톡 붙이기 옆에 더함 -->
+      <div class="btns two"><button type="button" class="b2" id="ktPaste">복사한 카톡 붙이기</button><button type="button" class="b2" id="ktSalePick">판매 영수증 찍기</button><input type="file" id="ktSaleFile" accept="image/*" multiple hidden></div>
+      <div class="ktphotos" id="ktSalePhotos"></div>
+      <p class="hint small" id="ktSaleHint">손으로 써 준 판매 영수증도 돼요. 한 장에 거래처 하나, 3장까지.</p>
     </div>
     <div class="ktbox">
       <div class="kthd"><span class="ktart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><img class="art" src="assets/art/settle-photo-warm.webp" alt="" hidden></span>
-        <div><b><span class="kt-step-num" aria-label="2단계">2</span> 산 것 · 낙찰 영수증</b><span>낙찰 영수증이나 외상판매내역서를 찍어요.</span></div></div>
+        <div><b><span class="kt-step-num" aria-label="2단계">2</span> 산 것 · 낙찰 영수증 사진</b><span>경매 낙찰 영수증이나 외상판매내역서를 사진으로 찍어요.</span></div></div>
       <div class="ktphotos" id="ktPhotos"></div>
       <div class="btns"><button type="button" class="b2" id="ktPick">사진 찍기 · 고르기</button><input type="file" id="ktFile" accept="image/*" multiple hidden></div>
       <p class="hint small" id="ktPhotoHint">한 번에 3장까지. 사진은 남기지 않아요.</p>
@@ -80,14 +101,14 @@
   </section>
 
   <section class="card result" aria-labelledby="s3">
-    <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg></i><h2 id="s3">오늘 정산</h2></div>
+    <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg></i><h2 id="s3">오늘 정산 결과</h2></div>
     <div id="ktCards" class="kcards" aria-live="polite" hidden></div>
     <details class="resmore" id="resMore">
-      <summary>숫자 표 · 영수증 글 · 엑셀로 받기</summary>
+      <summary>자세한 숫자 · 거래처 영수증 글 · 엑셀 받기</summary>
       <div id="resOut" aria-live="polite"><p class="empty">카톡 글과 사진을 넣고 "AI로 읽고 순이익 보기"를 누르면 여기에 나와요.</p></div>
     </details>
     <div class="aibox" id="aiBox">
-      <h3>AI 설명</h3>
+      <h3>AI 설명 · 다시 볼 곳 짚기</h3>
       <p class="hint small">손해 본 품종, 수량이 안 맞는 줄을 짚어 줘요.</p>
       <div class="btns"><button type="button" class="b2" id="aiGo" disabled>AI 설명 받기</button></div>
       <div id="aiCode" class="note" hidden>
@@ -101,15 +122,15 @@
 
   <!-- 12/15 한눈: 지난 정산 7일 (순이익 숫자만, 이 휴대폰에) -->
   <section class="hn-card hn-weekcard" aria-labelledby="hnWeekT">
-    <div class="hn-ct"><h2 id="hnWeekT">지난 정산 · 7일</h2><button type="button" class="hn-x" id="hnWeekClear" hidden>기록 지우기</button></div>
+    <div class="hn-ct"><h2 id="hnWeekT">지난 7일 순이익</h2><button type="button" class="hn-x" id="hnWeekClear" hidden>기록 지우기</button></div>
     <div class="hn-week" id="hnWeek"></div>
     <p class="hn-sub" id="hnWeekSay"></p>
   </section>
 
   <details class="oldin" id="oldIn">
-    <summary>엑셀 파일로 넣기 · 직접 적기</summary>
+    <summary>다른 방법: 파일 넣기 · 손으로 적기 · 쓴 돈 영수증</summary>
     <section class="card filecard" id="fileCard" aria-labelledby="s0">
-      <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4.5M7.5 9 12 4.5 16.5 9"/><path d="M5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg></i><h2 id="s0">파일로 한 번에 넣기</h2></div>
+      <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4.5M7.5 9 12 4.5 16.5 9"/><path d="M5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg></i><h2 id="s0">농협 낙찰 파일 · 판매 장부 파일 넣기</h2></div>
       <p class="hint"><b>낙찰 내역 파일</b>과 <b>판매 장부 파일</b>을 함께 골라요. 엑셀, CSV, PDF 모두 돼요.</p>
       <details class="howsheet">
         <summary id="hs-h">판매 · 거래처 장부 적는 법 보기</summary>
@@ -151,7 +172,7 @@
     </section>
 
     <section class="card" aria-labelledby="s1">
-      <div class="step"><i>1</i><h2 id="s1">낙찰 내역 붙여 넣기</h2></div>
+      <div class="step"><i>1</i><h2 id="s1">산 것 · 낙찰 내역 표 붙여 넣기</h2></div>
       <p class="hint">파일이 없을 때만, 낙찰 내역 표를 맨 윗줄부터 붙여 넣어요.</p>
       <label class="sr" for="buyText">낙찰 내역</label>
       <textarea id="buyText" placeholder="여기를 길게 누르고 '붙여넣기'" spellcheck="false" autocomplete="off"></textarea>
@@ -164,7 +185,7 @@
     </section>
 
     <section class="card" aria-labelledby="s2">
-      <div class="step"><i>2</i><h2 id="s2">판 것 적기</h2></div>
+      <div class="step"><i>2</i><h2 id="s2">판 것 · 거래처별로 적기</h2></div>
       <p class="hint">거래처마다 한 줄씩 적어요.</p>
       <div id="sales"></div>
       <div class="btns"><button type="button" class="b2" id="addSale">+ 한 줄 더</button></div>
@@ -176,7 +197,7 @@
         <div id="saleOut" aria-live="polite"></div>
       </details>
       <details id="moreBox">
-        <summary>기타 비용 · 정산 날짜 <small>(선택)</small></summary>
+        <summary>운임·하차비 · 정산 날짜 <small>(선택)</small></summary>
         <label class="f" for="other">기타 비용 (영수증 없는 운임·하차비 등, 원)</label>
         <input class="t" id="other" inputmode="numeric" autocomplete="off" placeholder="0">
         <label class="f" for="day">정산 날짜 (영수증에 들어가요, 처음엔 오늘)</label>
@@ -185,7 +206,7 @@
     </section>
 
     <section class="card" aria-labelledby="s2b">
-      <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5l3.5 11 4.5-11 4.5 11 3.5-11"/><path d="M3.5 10.5h17M3.5 13.5h17"/></svg></i><h2 id="s2b">쓴 돈 · 영수증 사진</h2></div>
+      <div class="step"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5l3.5 11 4.5-11 4.5 11 3.5-11"/><path d="M3.5 10.5h17M3.5 13.5h17"/></svg></i><h2 id="s2b">쓴 돈 · 운임·박스·수수료 영수증 찍기</h2></div>
       <p class="hint">영수증을 찍으면 AI가 나눠요. <b>확인</b>을 눌러야 쓴 돈에 들어가요.</p>
       <div class="btns">
         <button type="button" class="b2" id="rcptPick">사진 찍기 · 고르기</button>
@@ -243,7 +264,7 @@
 <div class="undo glass-dark" id="undoBar" hidden><span>모두 지웠어요</span><button type="button" id="undo">되돌리기</button></div>
 <p class="sr" id="say" role="status" aria-live="polite"></p>
 <footer class="site wrap">
-  <p>"예시로 해 보기"의 카톡 글·낙찰 종이·AI 답은 만든 예시예요 (실제 상인 카톡이 아님). 카톡 글·사진 읽기는 AI(Claude)가 하고 틀릴 수 있어요. 예시 버튼·예시 파일의 숫자는 예시이며 실제 장사 숫자가 아닙니다. 영수증 분류와 AI 설명은 AI(Claude)가 하고 틀릴 수 있어서, 영수증은 상인이 확인한 것만 넣어요. 쓴 돈에서 영수증의 물건값은 낙찰 원가와 겹쳐서 빼지 않아요. 엑셀 읽기·만들기는 SheetJS, PDF 읽기는 pdf.js(둘 다 Apache-2.0)를 이 사이트 안에 두고 써요. 오정 경매 평균은 aT 전국 공영도매시장 실시간 경매정보(공공데이터포털)이고, 누를 때만 날짜와 품목 이름을 보내요.</p>
+  <p>"예시로 해 보기"·"영수증 예시로 해 보기"의 카톡 글·판매 영수증·낙찰 종이·AI 답은 만든 예시예요 (실제 상인 카톡·영수증이 아님). 카톡 글·사진 읽기는 AI(Claude)가 하고 틀릴 수 있어요. 예시 버튼·예시 파일의 숫자는 예시이며 실제 장사 숫자가 아닙니다. 영수증 분류와 AI 설명은 AI(Claude)가 하고 틀릴 수 있어서, 영수증은 상인이 확인한 것만 넣어요. 쓴 돈에서 영수증의 물건값은 낙찰 원가와 겹쳐서 빼지 않아요. 엑셀 읽기·만들기는 SheetJS, PDF 읽기는 pdf.js(둘 다 Apache-2.0)를 이 사이트 안에 두고 써요. 오정 경매 평균은 aT 전국 공영도매시장 실시간 경매정보(공공데이터포털)이고, 누를 때만 날짜와 품목 이름을 보내요.</p>
 </footer>
 <script src="js/live-items.js?v=6"></script>
 <script src="js/item-alias.js?v=2"></script>
@@ -254,9 +275,10 @@
 <script src="settle-ai.js?v=2"></script>
 <script src="settle-file-ui.js?v=8"></script>
 <script src="js/item-pic.js?v=1"></script>
-<script src="settle-kakao.js?v=10"></script>
+<script src="settle-kakao.js?v=11"></script>
 <script src="js/sheet-link.js?v=4"></script>
-<script src="js/nav.js?v=3"></script>
+<script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<script src="js/pwa.js?v=5"></script>
 </body>
 </html>
