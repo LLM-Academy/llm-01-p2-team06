@@ -2,7 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>발표 자료 · 오정시장 상인 도구</title>
 <meta name="description" content="오정시장 상인 도구 기획 시제품의 근거, 기능 현황, 쓰는 흐름, 일정.">
 <meta name="theme-color" content="#F2F4F6">
@@ -189,6 +190,8 @@
 <footer class="site wrap">
   <p>오정시장 상인 도구 · AX 과정 6조 기획 시제품</p>
   <p>시세 숫자 출처: 한국농수산식품유통공사(aT) 공공 경매 기록, 12/10. 가게 이름, 전화번호, 정산 숫자는 예시입니다.</p>
+  <p>이용 데이터: 시장 흐름 조사와 개선을 위해 누른 화면·단추, 찾은 품목·내 품목·알림 품목, 정산 결과의 품목·규격·산 값·판 값·수량·이익을 이름 없이 모아 운영자만 봐요. 거래처 이름·전화·계좌, 사장님 이름·연락처, 사진, 카톡 글·영수증 원문은 모으지 않아요.</p>
+  <p>© 2026 오늘 오정 (AX 과정 6조). 이 사이트의 글·그림·화면 구성을 허락 없이 복제하거나, 로봇으로 자동 수집(크롤링·AI 학습)하지 말아 주세요.</p>
   <p><a href="index.html">처음으로</a> · <a href="settle.html">정산 화면</a></p>
 </footer>
 
@@ -196,6 +199,9 @@
 <script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

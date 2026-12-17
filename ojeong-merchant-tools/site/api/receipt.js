@@ -13,6 +13,7 @@
 // 진짜 돈 한도는 Claude Console → Limits 의 월 사용 한도로 건다 (코드 한도는 서버가 새로 뜨면 0부터 다시 센다).
 import Anthropic from '@anthropic-ai/sdk';
 import { timingSafeEqual } from 'node:crypto';
+import { loginUser } from './_lib/auth.js';
 import { SCHEMA, SYSTEM, USER_TEXT, cleanResult, costUSD } from './_lib/receipt-core.js';
 
 const MAX_B64 = 3_000_000;          // base64 글자 수 ≈ 2.2MB 사진. 화면은 긴 변 1600px JPEG(보통 0.3~0.8MB)로 줄여 보낸다
@@ -62,7 +63,9 @@ export function makeHandler(getClient = () => new Anthropic({ timeout: 50_000, m
     if (!process.env.ANTHROPIC_API_KEY) return fail(503, 'AI 키가 아직 없어요. 관리자가 Vercel에 넣어야 해요');
     // 12/13 통합(D3 A3-13): 시범 코드가 없으면 공개 주소로 누구나 AI를 쓰게 되므로 닫는다
     if (!code) { console.error('RECEIPT_CODE 없음: AI 닫힘'); return fail(503, 'AI 기능은 지금 닫혀 있어요. AI 없이 하는 계산·직접 쓰기는 그대로 돼요.'); }   // 2차 E4(B4-11): 상인에게 '관리자'를 찾게 하지 않는다
-    if (!sameCode(req.headers['x-receipt-code'], code)) return fail(401, '시범 코드를 넣어 주세요', { needCode: true });
+    // 12/17 로그인(docs/intent/ojeong-login.md): 카카오로 로그인했거나, 비상용 시범 코드가 맞으면 연다
+    const who = loginUser(req);
+    if (!who && !sameCode(req.headers['x-receipt-code'], code)) return fail(401, req.headers['x-receipt-code'] ? '시범 코드가 맞지 않아요. 다시 넣거나 카카오로 로그인해 주세요' : '카카오로 로그인해 주세요', { needCode: true, needLogin: true });
 
     const body = readBody(req);
     const image = body && typeof body.image === 'string' ? body.image.replace(/^data:[^,]*,/, '') : '';
@@ -71,7 +74,7 @@ export function makeHandler(getClient = () => new Anthropic({ timeout: 50_000, m
     if (image.length > MAX_B64) return fail(413, '사진이 너무 커요. 다시 골라 주세요');
 
     const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
-    const limited = allow(ip);
+    const limited = allow(who && !who.c ? 'k:' + who.id : ip);   // 한 시간 한도: 로그인한 사람마다, 코드로 열었으면 접속 주소마다
     if (limited) return fail(429, limited);
 
     const model = process.env.RECEIPT_MODEL || 'claude-opus-5-5';

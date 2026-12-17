@@ -16,8 +16,11 @@ mkdirSync(out, { recursive: true });
 cpSync(art, out, { recursive: true, filter: (p) => !p.endsWith('.DS_Store') });
 cpSync(join(site, 'api'), join(out, 'api'), { recursive: true });
 for (const f of ['vercel.json', 'package.json', 'package-lock.json', '.vercelignore', 'live.html', 'reel.html', 'card.html', 'alert.html']) cpSync(join(site, f), join(out, f));
+// 12/17 무단 복제·수집 막기: AI 수집 로봇 막는 robots.txt (site/robots.txt 가 원본)
+cpSync(join(site, 'robots.txt'), join(out, 'robots.txt'));
 // 12/15: 알림 화면 alert·my-items, 표 그림 sise-pic
-for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'guide-swipe', 'intro']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
+// 12/17 이용 데이터: usage-clean(거르기)·usage(모아 보내기). 받는 문은 api/usage.js (api 폴더째 복사)
+for (const f of ['live', 'live-items', 'live-text', 'reel', 'reel-render', 'card', 'alert', 'my-items', 'sise-pic', 'sheet-link', 'item-pic', 'menubar', 'hn-steps', 'guide-cards', 'guide-swipe', 'intro', 'vt', 'usage-clean', 'usage', 'login', 'gate']) cpSync(join(site, 'js', f + '.js'), join(out, 'js', f + '.js'));
 // 12/15 한눈 홈 · 아래 메뉴판 · 화면별 새 스타일과 그림 (12/15 배포 때 빠져 있던 것들)
 // 12/17: theme-c·theme-kraft(12/15 시안)는 어느 화면도 부르지 않고 커밋에도 없어 뺐다 (커밋 상태로 묶을 때 여기서 멈췄음)
 for (const f of ['home2', 'menubar', 'live-design', 'reel-design', 'settle-design', 'guide-design', 'card-design', 'hannun', 'intro', 'desk']) cpSync(join(site, 'styles', f + '.css'), join(out, 'styles', f + '.css'));

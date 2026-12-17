@@ -453,7 +453,7 @@
     if (day > ymd(today) || day < ymd(from)) { box.appendChild(h('p', { class: 'empty' }, '공공 시세는 최근 14일 것만 불러와요. 이 낙찰 내역은 ' + day + '이라 비교하지 않아요.')); return; }
     var sz = siseFor(day);
     if (!sz) {
-      box.appendChild(h('p', { class: 'hint' }, '내 평균 낙찰 단가를 그날(' + day + ') 오정시장 경매 평균(aT 공공 자료)과 나란히 봐요. 날짜와 품목 이름만 보내고, 내 장부 숫자는 보내지 않아요.'));
+      box.appendChild(h('p', { class: 'hint' }, '내 평균 낙찰 단가를 그날(' + day + ') 오정시장 경매 평균(aT 공공 자료)과 나란히 봐요. 시세를 받을 때는 날짜와 품목 이름만 보내요.'));
       box.appendChild(h('div', { class: 'btns' }, h('button', { type: 'button', class: 'b2', on: { click: function () { siseRun(day); } } }, '오정 경매 평균 불러오기')));
       return;
     }
@@ -496,7 +496,7 @@
         function (e) { btn.textContent = t; say(e.message); alert(e.message); });
     } } }, '오늘 정산 엑셀로 받기');
     box.appendChild(h('h3', null, '오늘 정산 저장'));
-    box.appendChild(h('p', { class: 'hint' }, '날짜별 순이익 숫자만 이 휴대폰에 남고, 나머지 결과는 닫으면 사라져요. 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
+    box.appendChild(h('p', { class: 'hint' }, '이 휴대폰에는 날짜별 순이익 숫자만 남고, 나머지 결과는 닫으면 화면에서 사라져요(품목별 산 값·판 값·수량·이익은 시장 흐름 조사를 위해 이름 없이 모아요). 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
     box.appendChild(h('div', { class: 'btns' }, btn));
   }
   function exportXlsx(X) {

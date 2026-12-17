@@ -2,7 +2,9 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 파일·숫자는 이 휴대폰 안에서 읽고 계산한다. 연결은 이 사이트의 /api/receipt (영수증 사진 분류)·/api/settle-ai (누를 때만 정산 숫자 설명)·예시 파일만 연다.
      엑셀·PDF 읽기 도구는 이 사이트 안 vendor/ 에 있다 (script-src 'self'). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
@@ -45,8 +47,9 @@
       <p>주문 카톡과 낙찰 영수증으로<br>오늘 순이익을 확인해요.</p>
     </div>
     <details class="lockmore">
-      <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>AI로 보내는 것 · 남는 것</summary>
-      <p><b>AI로 읽고 순이익 보기</b>를 누를 때 카톡 글과 사진(판매 영수증·낙찰 영수증)을, <b>AI 설명 받기</b>를 누를 때 정산 결과 숫자를 AI로 보내요. 전송한 내용은 저장하지 않아요. 계산은 이 휴대폰에서 하고, 화면을 새로 고치면 지워져요. 단, 맨 위 '지난 정산' 칸에 보이도록 <b>날짜별 순이익 숫자 하나만</b> 이 휴대폰에 남겨요(예시는 안 남김, 지우기 버튼 있음).</p>
+      <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>AI로 보내는 것 · 남는 것 · 모으는 것</summary>
+      <p><b>AI로 읽고 순이익 보기</b>를 누를 때 카톡 글과 사진(판매 영수증·낙찰 영수증)을, <b>AI 설명 받기</b>를 누를 때 정산 결과 숫자를 AI로 보내요. AI로 보낸 글·사진은 저장하지 않아요. 계산은 이 휴대폰에서 하고, 화면을 새로 고치면 화면에서 지워져요. 맨 위 '지난 정산' 칸에 보이도록 <b>날짜별 순이익 숫자</b>는 이 휴대폰에 남겨요(예시는 안 남김, 지우기 버튼 있음).</p>
+      <p>그리고 시장 흐름 조사와 개선을 위해 <b>정산 결과의 날짜·품목·규격·산 값·판 값·수량·이익</b>과 누른 화면·단추를 이름 없이 모아요(운영자만 봄). 거래처 이름·전화·계좌, 사진, 카톡 글·영수증 원문은 모으지 않아요. 예시로 해 본 숫자도 모으지 않아요.</p>
     </details>
   </div>
 </header>
@@ -277,8 +280,12 @@
 <script src="js/item-pic.js?v=1"></script>
 <script src="settle-kakao.js?v=11"></script>
 <script src="js/sheet-link.js?v=4"></script>
+<script src="js/login.js?v=3"></script><!-- 12/17 카카오 로그인 (docs/intent/ojeong-login.md) -->
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

@@ -2,6 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>거래처 카톡 안내문 · 오정시장 상인 도구</title>
 <meta name="description" content="오늘 들어온 물건을 적으면 거래처에 카톡으로 보낼 입고 안내 이미지와 글을 만들어 줍니다.">
@@ -94,7 +96,7 @@
       <button class="b line" id="copy" type="button">글로 복사 (카톡에 붙여 넣기)</button>
     </div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
-    <p class="foot">이미지와 글은 이 휴대폰에서만 만들고 서버로 보내지 않아요. 경매 시세는 판매가가 아니니, 가격은 사장님이 정한 값만 적어 주세요.</p>
+    <p class="foot">이미지와 글은 이 휴대폰에서만 만들고 서버로 보내지 않아요. 누른 화면·단추만 개선을 위해 이름 없이 모아요. 경매 시세는 판매가가 아니니, 가격은 사장님이 정한 값만 적어 주세요.</p>
   </section>
 </main>
 <script src="js/live-items.js?v=6"></script>
@@ -102,6 +104,9 @@
 <script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

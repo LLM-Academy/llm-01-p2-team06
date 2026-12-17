@@ -1,7 +1,11 @@
 // 12/16 홈 화면 설치 웹앱(PWA): 인터넷 없이도 화면 틀·글꼴·그림·예시가 열리게 하는 service worker
 //   의도: docs/intent/ojeong-pwa-install.md
-//   - 화면(html): 인터넷 먼저 → 4초 넘게 답이 없거나 끊겼으면 저장해 둔 화면. 배포가 바뀌면 바로 새 화면.
-//   - 스타일·스크립트(js·css): 화면과 같이 인터넷 먼저 (같은 ?v 로 내용만 고친 배포도 바로 반영). 느리거나 끊겼으면 저장본.
+//   - 화면(html)·스타일·스크립트(js·css): 12/17부터 '이 배포의 저장본 먼저' (사용자: 탭 옮길 때 느림 → 빨라지게).
+//       저장본은 배포마다 통째로 새로 받고(VER = 파일 내용), 한 배포 안에서는 내용이 안 바뀌므로 먼저 써도 서로 어긋나지 않는다.
+//       새 배포가 나오면: 그 순간 열린 화면은 저장본(옛 버전) → 뒤에서 새 저장본을 다 받으면 새 버전으로 바뀜
+//       (방금 연 화면이면 js/pwa.js 가 바로 새로 고치고, 아니면 다음 탭 이동 때부터 새 화면).
+//       저장본에 없으면 예전처럼 인터넷 먼저 → 4초(스크립트 3초) 넘게 답이 없거나 끊겼으면 저장본.
+//       site/ 원본(VER 'dev', 목록 없음)에서는 예전처럼 늘 인터넷 먼저.
 //   - 글꼴·그림·영상·예시 파일: 저장해 둔 것 먼저 (배포마다 새로 받아 둠).
 //   - /api/* (시세·AI 읽기·영상 만들기)는 저장하지 않는다. 그날 숫자만 보여 주고, 사진·카톡 글·장부 숫자도 남기지 않는다.
 //   - 새 배포 = 아래 VER가 바뀜(src/sw-files.mjs 가 파일 내용으로 만듦) → 새 목록을 받아 두고 옛 저장본은 지운다.
@@ -14,7 +18,8 @@ const CACHE = 'ojeong-' + VER;
 const PAGE_WAIT = 4000;
 const CODE_WAIT = 3000;
 const CODE = /\.(js|mjs|css|webmanifest|txt|csv)$/;
-let slowUntil = 0;   // 화면을 저장본으로 열었으면 잠깐 동안은 스크립트도 기다리지 않고 저장본으로
+let slowUntil = 0;
+const BUILT = VER !== 'dev' && FILES.length > 0;   // 배포 묶음(목록을 미리 받아 둠)이면 화면·코드도 저장본 먼저   // 화면을 저장본으로 열었으면 잠깐 동안은 스크립트도 기다리지 않고 저장본으로
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -60,6 +65,7 @@ async function rangeFrom(res, range) {
 async function page(req) {
   const key = pageKey(req.url);
   const c = await caches.open(CACHE);
+  if (BUILT) { const hit = await c.match(key); if (hit) return hit; }   // 12/17 이 배포의 저장본이 있으면 바로 (탭 이동이 인터넷을 안 기다림)
   const net = fetch(req).then((r) => {
     if (r.ok && r.type === 'basic') c.put(key, r.clone());
     slowUntil = 0;
@@ -83,9 +89,10 @@ async function page(req) {
   }
 }
 
-// 스크립트·스타일: 인터넷 먼저(3초), 안 되면 저장본
+// 스크립트·스타일: (배포 묶음이면 저장본 먼저) 인터넷 먼저(3초), 안 되면 저장본
 async function code(req) {
   const c = await caches.open(CACHE);
+  if (BUILT) { const hit = await c.match(req); if (hit) return hit; }   // 12/17 이 배포의 저장본 먼저
   const net = fetch(req).then((r) => {
     if (r.ok && r.status === 200 && r.type === 'basic') c.put(req, r.clone());
     return r;

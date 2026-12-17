@@ -2,6 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>실시간 경매 시세 · 오정시장 상인 도구</title>
 <meta name="description" content="오늘 가락·오정 경매 평균 낙찰가를 aT 실시간 기록에서 바로 가져와 보여 줍니다.">
@@ -103,7 +105,7 @@
     <p id="txSay" role="status" aria-live="polite"></p>
   </section>
   <p class="sr" id="say" role="status" aria-live="polite"></p>
-  <p class="foot">출처: 한국농수산식품유통공사(aT) 공공 실시간 경매 기록. 포장 하나(상자·봉지 등) 평균 낙찰가(물량으로 가중)이고, 경매가는 판매가가 아닙니다. 30상자보다 적거나 하루에 60% 넘게 움직이면 비교하지 않아요. 크기·등급별 값은 aT 정산 기록(농협가락(공) 거래는 빠짐)이고, 오정은 크기·등급 기록이 없어요.</p>
+  <p class="foot">찾은 품목·내 품목과 누른 화면은 시장 흐름 조사와 개선을 위해 이름 없이 모아요. 출처: 한국농수산식품유통공사(aT) 공공 실시간 경매 기록. 포장 하나(상자·봉지 등) 평균 낙찰가(물량으로 가중)이고, 경매가는 판매가가 아닙니다. 30상자보다 적거나 하루에 60% 넘게 움직이면 비교하지 않아요. 크기·등급별 값은 aT 정산 기록(농협가락(공) 거래는 빠짐)이고, 오정은 크기·등급 기록이 없어요.</p>
 </main>
 <script src="js/live-items.js?v=6"></script>
 <script src="js/item-alias.js?v=2"></script>
@@ -114,6 +116,9 @@
 <script src="js/live-text.js?v=5"></script>
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

@@ -2,6 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>홍보 영상 만들기 · 오정시장 상인 도구</title>
 <meta name="description" content="도매상이 오늘 들어온 물건 사진을 고르면 AI가 글을 쓰고, 휴대폰이 15초 입고 안내 영상을 만들어 거래처 카톡 단톡방에 보냅니다.">
@@ -208,7 +210,7 @@
     <a class="b line tocard" id="toCard" href="card.html">이 물건으로 카톡 안내문도 만들기 →</a>
     <details class="sentlog" id="logBox" hidden>
       <summary>보낸 기록 <span id="logN"></span></summary>
-      <p class="hint">"카톡으로 보내기"나 "글 복사"를 누른 시각이에요. 최근 10건만 보여요. 이 휴대폰에만 남아요.</p>
+      <p class="hint">"카톡으로 보내기"나 "글 복사"를 누른 시각이에요. 최근 10건만 보여요. 이 목록은 이 휴대폰에 저장돼요.</p>
       <ul id="logList"></ul>
       <button class="b line sm" id="logClear" type="button">기록 지우기</button>
     </details>
@@ -230,14 +232,18 @@
       </div>
     </details>
   </section>
-  <p class="foot">AI 글은 Claude(Anthropic)가 써요. 보내기 전에 사실인지 확인해 주세요. 사진은 저장하지 않고, 영상·그룹·기록은 이 휴대폰에만 있어요.</p>
+  <p class="foot">AI 글은 Claude(Anthropic)가 써요. 보내기 전에 사실인지 확인해 주세요. 사진은 저장하지 않고, 영상·그룹·보낸 기록 목록은 이 휴대폰에만 있어요. 누른 화면·단추는 개선을 위해 이름 없이 모아요(거래처 이름·글·사진은 빼고).</p>
 </main>
 <script src="js/reel-render.js?v=6"></script>
-<script src="js/reel.js?v=11"></script>
+<script src="js/reel.js?v=12"></script>
+<script src="js/login.js?v=3"></script><!-- 12/17 카카오 로그인 (docs/intent/ojeong-login.md) -->
 <script src="js/try.js?v=4"></script>
 <script src="js/hn-steps.js?v=2"></script>
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

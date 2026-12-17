@@ -2,6 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오정시장 상인 도구</title>
 <meta name="description" content="대전 오정 농수산물도매시장 중도매인 도구: 오늘 새벽 경매 시세가 어제보다 올랐는지 내렸는지, 사진 한 장으로 홍보 영상, 주문 카톡과 영수증 사진으로 정산.">
@@ -34,9 +36,9 @@
 <link rel="stylesheet" href="styles/home2.css?v=3">
 <!-- 12/16 시작 화면 v2(9장면 약 31초): 새로 열 때만 홈 위에 뜨는 기능 소개 (js/intro.js). 먼저 읽어 홈이 번쩍 보이지 않게 head 안에 둠 -->
 <link rel="preload" href="fonts/paperlogy-8.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles/intro.css?v=7">
+<link rel="stylesheet" href="styles/intro.css?v=9">
 <link rel="stylesheet" href="styles/desk.css?v=1">
-<script src="js/intro.js?v=8"></script>
+<script src="js/intro.js?v=10"></script>
 </head>
 <body class="pg-index">
 
@@ -104,6 +106,7 @@
     <a class="t4" href="settle.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/></svg></i>정산</a>
     <button type="button" class="t5 t-menu" aria-haspopup="dialog" aria-controls="more"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></i>더보기</button>
   </nav>
+  <i id="oj-mb" hidden></i><!-- 12/17 메뉴판까지 읽은 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 
   <div class="t-more" id="more" role="dialog" aria-modal="true" aria-labelledby="more-t" hidden>
     <div class="t-dim" data-close></div>
@@ -175,5 +178,7 @@
 <script src="js/sise-pic.js?v=2"></script>
 <script src="js/home.js?v=23"></script>
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

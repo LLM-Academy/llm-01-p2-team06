@@ -2,6 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=1"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>시세 알림 맞추기 · 오정시장 상인 도구</title>
 <meta name="description" content="내 품목과 받을 시간을 고르면, 가락 새벽 경매 시세가 어떤 표 그림으로 오는지 미리 보고 휴대폰에 저장하거나 카톡방에 올릴 수 있어요.">
@@ -81,7 +83,7 @@
       <a class="go" href="index.html">첫 화면에서 내 품목 보기 →</a>
     </div>
   </section>
-  <p class="foot">시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록 · 한 상자 경매값(판매가 아님). 고른 품목과 시간은 이 휴대폰에만 저장돼요.</p>
+  <p class="foot">시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록 · 한 상자 경매값(판매가 아님). 고른 품목과 시간은 이 휴대폰에 저장돼요. 고른 품목과 누른 화면은 시장 흐름 조사와 개선을 위해 이름 없이 모아요.</p>
 </main>
 
 <script src="js/live-items.js?v=6"></script>
@@ -92,6 +94,9 @@
 <script src="js/alert.js?v=6"></script>
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
 <script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
 </body>
 </html>

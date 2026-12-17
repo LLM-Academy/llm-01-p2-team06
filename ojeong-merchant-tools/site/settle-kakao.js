@@ -375,7 +375,7 @@
       out.appendChild(h('div', { class: (i === 0 ? 'today ' : '') + (v != null ? 'has' + (v < 0 ? ' neg' : '') : '') },
         '일월화수목금토'[d.getDay()], h('b', null, String(d.getDate())), h('small', null, v != null ? hnShort(v) : '—')));
     }
-    $('hnWeekSay').textContent = any ? '정산한 날만 순이익이 붙어요. 숫자는 이 휴대폰에만 남아요.' : '아직 기록이 없어요. 정산하면 그날 순이익이 여기 붙어요 (예시는 안 남겨요).';
+    $('hnWeekSay').textContent = any ? '정산한 날만 순이익이 붙어요. 이 칸 숫자는 이 휴대폰에 저장돼요.' : '아직 기록이 없어요. 정산하면 그날 순이익이 여기 붙어요 (예시는 안 남겨요).';
     $('hnWeekClear').hidden = !any;
   }
   if ($('hnWeekClear')) $('hnWeekClear').addEventListener('click', function () { try { localStorage.removeItem(LOGK); } catch (e) {} hnWeek(); });

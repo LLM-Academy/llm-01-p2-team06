@@ -302,7 +302,7 @@
     fetch('api/reel', { method: 'POST', headers: headers, body: body })
       .then(function (r) { return r.json().catch(function () { return { ok: false, why: '서버 답을 읽지 못했어요 (' + r.status + ')' }; }); })
       .then(function (j) {
-        if (j.needCode) { $('codeBox').hidden = false; $('codeWhy').textContent = j.why || ''; $('code').focus(); return say('msg', '시범 코드를 넣고 다시 눌러 주세요.', true); }
+        if (j.needCode) { $('codeBox').hidden = false; $('codeWhy').textContent = j.why || ''; $('code').focus(); return say('msg', '카카오로 로그인하거나 시범 코드를 넣고 다시 눌러 주세요.', true); }
         if (!j.ok) return say('msg', j.why || 'AI가 글을 쓰지 못했어요.', true);
         if (!j.script.readable) return say('msg', j.script.problem, true);
         ai = j.script; applyAiOrder(ai); say('msg', 'AI가 글을 썼어요. 사진 순서도 AI가 골랐어요. 바꾸려면 위 ◀ ▶ 를 눌러 주세요.');

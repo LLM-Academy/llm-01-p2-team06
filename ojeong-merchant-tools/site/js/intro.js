@@ -8,6 +8,9 @@
 //   주소 끝 ?intro 는 늘 띄움 (발표용). 움직임 줄이기 설정이면 장면은 그대로, 나타났다 사라지기만.
 //   화면이 안 보이는 동안(뒤쪽 탭)은 멈춰 두었다가 보이면 이어서 흐른다.
 // 홈 시세는 뒤에서 그대로 불러 두어, '시작하기'를 누르면 바로 보인다.
+// 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md): 로그인하지 않았으면(js/gate.js 가 html.lg-need 를 붙임)
+//   이 시작 화면을 늘 띄우고, '시작하기' 자리에 '카카오로 시작하기'를 둔다. 아래 작은 버튼은 '시범 코드로 들어가기'(발표장 비상용).
+//   로그인하기 전에는 닫히지 않는다. 다른 화면에서 로그인 안 한 채 오면 gate.js 가 ?back=그 화면 을 붙여 이리로 보낸다.
 // 12/16: 홈 오른쪽 위 '30초 소개'(#introReplay, 12/17 이름 바꿈)를 누르면 언제든 1장면부터 다시 띄운다. 닫으면 초점은 그 버튼으로.
 (function () {
   var KEY = 'ojeong.introSeen', q = new URLSearchParams(location.search), force = q.has('intro');
@@ -39,6 +42,13 @@
   var ICON_CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.7 0 8.5 2.9 8.5 6.5s-3.8 6.5-8.5 6.5c-.8 0-1.6-.1-2.3-.2L5.5 19.5l1-3.3C4.6 15 3.5 13.1 3.5 11c0-3.6 3.8-6.5 8.5-6.5z"/></svg>';
   var ICON_RCPT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>';
   var ICON_GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
+  var ICON_KAKAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.3 0 .7.1 1 .1 5 0 9-3.1 9-7s-4-7.3-9-7.3z"/></svg>';
+  function needLogin() { return html.classList.contains('lg-need'); }
+  function backPath() {
+    var b = q.get('back') || '/';
+    return /^\/(?![\/\\])[A-Za-z0-9._\-\/]{0,80}$/.test(b) && b.indexOf('..') < 0 ? b : '/';
+  }
+  var toLoginMode = null;   // 떠 있는 시작 화면을 로그인 모양으로 바꾸는 함수 (build 안에서 채움)
   var SRC = '<b>aT 공공 경매 기록</b> · 평균 낙찰가 · 판매가 아님';
 
   var prog = '<div class="oi-prog" aria-hidden="true">' + IN.map(function (t, i) {
@@ -121,6 +131,9 @@
   function build(back) {
     var box = document.createElement('div'); box.innerHTML = MARKUP;
     var root = box.firstElementChild; document.body.insertBefore(root, document.body.firstChild);
+    // 12/17: 흐림이 풀리며 나타나는 글자(oi-sp·oi-fu·oi-ch)는 다 나타난 뒤 흐림 효과를 아예 떼어 낸다.
+    //   애니메이션 끝 값이 blur(0px)로 남아 있으면 아이폰이 글자를 그림처럼 굳혀 계속 흐릿하게 보임 (styles/intro.css .oi-clear)
+    root.addEventListener('animationend', function (e) { if (/^oi-(sp|fu|ch)$/.test(e.animationName)) e.target.classList.add('oi-clear'); });
     // 한 글자씩 (장면 8 제목, 장면 9 이름). em 안 글자도 나눔
     root.querySelectorAll('.oi-chs').forEach(function (el) {
       var i = 0, label = el.textContent;
@@ -178,7 +191,8 @@
     var done = false;
     function esc(e) { if (e.key === 'Escape') enter(); }
     function enter() {
-      if (done) return; done = true;
+      if (done || needLogin()) return; done = true;   // 로그인 전에는 닫지 않음
+      toLoginMode = null;
       document.removeEventListener('visibilitychange', hold); document.removeEventListener('keydown', esc);
       root.classList.add('oi-leave');
       setTimeout(function () {
@@ -190,6 +204,50 @@
     root.querySelector('#introGo').addEventListener('click', enter);
     document.addEventListener('keydown', esc);
     root.querySelector('#introGo').focus({ preventScroll: true });   // 시작하기는 처음부터 아래에 고정, 처음 초점도 여기
+
+    // 로그인 모양: 시작하기 → 카카오로 시작하기, 따라 하기 → 시범 코드로 들어가기
+    function loginMode() {
+      if (root.querySelector('.oi-kko') || done) return;
+      var back = backPath(), go = root.querySelector('#introGo'), tut = root.querySelector('.oi-tut');
+      var a = document.createElement('a'); a.className = 'oi-go oi-kko'; a.id = 'introKakao';
+      a.href = 'api/login?back=' + encodeURIComponent(back); a.style.setProperty('--d', '.3s');
+      a.innerHTML = ICON_KAKAO + '<span>카카오로 시작하기</span>';
+      var hadFocus = document.activeElement === go;
+      go.replaceWith(a);
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'oi-tut'; c.style.setProperty('--d', '.9s');
+      c.innerHTML = '카카오가 안 되면 <b>시범 코드로 들어가기</b>';
+      tut.replaceWith(c);
+      var box = document.createElement('div'); box.className = 'oi-lg';
+      box.innerHTML = '<p class="oi-lg-say" role="status" aria-live="polite"></p>' +
+        '<div class="oi-lg-code" hidden><label for="oiCode">시범 코드</label>' +
+        '<div class="oi-lg-row"><input id="oiCode" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button">들어가기</button></div>' +
+        '<p class="oi-lg-note">담당자에게 받은 코드예요. 카카오 로그인이 안 될 때만 써 주세요.</p></div>';
+      root.querySelector('.oi-col').appendChild(box);
+      var sayEl = box.querySelector('.oi-lg-say'), code = box.querySelector('.oi-lg-code'), inp = box.querySelector('input'), btn = box.querySelector('button');
+      function say(t) { sayEl.textContent = t || ''; box.classList.toggle('oi-lg-on', !!t || !code.hidden); }
+      if (q.get('login') === 'no') say('로그인을 취소했어요. 카카오로 시작하기를 다시 눌러 주세요.');
+      c.addEventListener('click', function () { code.hidden = false; c.hidden = true; say(sayEl.textContent); inp.focus({ preventScroll: true }); });
+      function send() {
+        var v = inp.value.trim(); if (!v) { inp.focus({ preventScroll: true }); return; }
+        btn.disabled = true; say('확인하고 있어요…');
+        fetch('api/login?code=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: v }) })
+          .then(function (r) { return r.json().catch(function () { return { ok: false, why: '서버 답을 읽지 못했어요' }; }); })
+          .then(function (o) {
+            if (!o.ok) { say(o.why || '들어가지 못했어요'); btn.disabled = false; return; }
+            try { localStorage.setItem('ojeong.login', JSON.stringify({ nick: o.nick || '', until: Date.now() + 30 * 864e5 })); } catch (e) { /* 저장 못 해도 됨 */ }
+            html.classList.remove('lg-need');
+            if (back !== '/' && back !== '/index.html') { location.replace(back); return; }
+            try { history.replaceState(history.state, '', location.pathname); } catch (e) { /* 그대로 둠 */ }
+            enter();
+          }, function () { say('인터넷에 연결되지 않았어요. 연결된 뒤 다시 해 주세요.'); btn.disabled = false; });
+      }
+      root.addEventListener('scroll', function () { root.scrollTop = 0; root.scrollLeft = 0; });
+      btn.addEventListener('click', send);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+      if (hadFocus) a.focus({ preventScroll: true });
+    }
+    toLoginMode = loginMode;
+    if (needLogin()) loginMode();
     // 확인용: ?intro&introT=밀리초 로 그 순간에 멈춤 (녹화 도구는 window.seek 로 넘김)
     if (q.has('introT')) document.fonts.ready.then(function () {
       window.seek = function (ms) { root.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; }); };
@@ -202,7 +260,12 @@
   }
   function ready() {
     var b = document.getElementById('introReplay'); if (b) b.addEventListener('click', replay);
-    if (auto) build();
+    if (auto || needLogin()) { html.classList.add('intro-on'); build(); }
   }
+  // 로그인 확인 답이 늦게 오면(js/gate.js) 그때 띄우거나, 떠 있는 화면을 로그인 모양으로
+  document.addEventListener('oj-need-login', function () {
+    if (document.readyState === 'loading') return;   // ready() 가 html.lg-need 를 보고 띄움
+    if (toLoginMode) toLoginMode(); else if (!document.getElementById('intro')) replay();
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

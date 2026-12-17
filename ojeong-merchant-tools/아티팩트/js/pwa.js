@@ -115,9 +115,10 @@
     }
     sw.addEventListener('controllerchange', function () {
       if (!had) { had = true; return; }   // 처음 설치될 때는 새로 고치지 않음
-      // 방금 새로 연 화면은 이미 새 버전(화면·코드는 인터넷에서 먼저 받음)이라 고치지 않는다.
-      // 다른 앱에 갔다 온 화면(아이폰이 이어 보여 주는 예전 화면)만 고친다.
-      if (away) reload();
+      // 12/17 화면·코드를 저장본 먼저 쓰게 바꿈(sw.js): 새 배포 직후 방금 연 화면은 옛 버전일 수 있다.
+      //   → 연 지 15초 안이면(아직 쓰기 전) 바로 새 버전으로 새로 고친다. 그보다 오래 보던 화면은 그대로 두고 다음 탭 이동 때부터 새 화면.
+      // 다른 앱에 갔다 온 화면(아이폰이 이어 보여 주는 예전 화면)은 예전처럼 고친다. (쓰는 중이면 reload() 가 미룸)
+      if (away || performance.now() < 15000) reload();
     });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') { away = true; return; }
