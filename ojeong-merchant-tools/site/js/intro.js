@@ -8,7 +8,7 @@
 //   주소 끝 ?intro 는 늘 띄움 (발표용). 움직임 줄이기 설정이면 장면은 그대로, 나타났다 사라지기만.
 //   화면이 안 보이는 동안(뒤쪽 탭)은 멈춰 두었다가 보이면 이어서 흐른다.
 // 홈 시세는 뒤에서 그대로 불러 두어, '시작하기'를 누르면 바로 보인다.
-// 12/16: 홈 오른쪽 위 '영상 다시보기'(#introReplay)를 누르면 언제든 1장면부터 다시 띄운다. 닫으면 초점은 그 버튼으로.
+// 12/16: 홈 오른쪽 위 '30초 소개'(#introReplay, 12/17 이름 바꿈)를 누르면 언제든 1장면부터 다시 띄운다. 닫으면 초점은 그 버튼으로.
 (function () {
   var KEY = 'ojeong.introSeen', q = new URLSearchParams(location.search), force = q.has('intro');
   var seen = false;
