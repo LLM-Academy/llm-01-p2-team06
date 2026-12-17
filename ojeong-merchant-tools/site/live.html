@@ -27,8 +27,8 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
-<link rel="stylesheet" href="styles/site.css?v=27">
-<link rel="stylesheet" href="styles/live-design.css?v=2">
+<link rel="stylesheet" href="styles/site.css?v=28">
+<link rel="stylesheet" href="styles/live-design.css?v=3">
 <link rel="stylesheet" href="styles/menubar.css?v=1">
 <link rel="stylesheet" href="styles/hannun.css?v=12">
 <link rel="stylesheet" href="styles/desk.css?v=1">
@@ -64,7 +64,7 @@
     <a class="live-share-link" href="#live-share">표 그림 ↓</a>
   </div>
 </div>
-<main class="wrap">
+<main class="wrap lv-wait">
   <!-- 12/15 한눈: 오른 것 · 내린 것 · 비슷 칸 (누르면 그 줄만) + 정렬 칩. js/live.js drawSum -->
   <section class="hn-card hn-sumcard" id="hnSum" aria-labelledby="hnSumT" hidden>
     <div class="hn-ct"><h2 id="hnSumT">한눈 요약</h2></div>
@@ -77,6 +77,9 @@
       <button type="button" class="hn-chip" data-sort="name" aria-pressed="false">이름 순</button>
     </div>
   </section>
+  <!-- 12/17 받는 동안 자리 (사용자: "시세 누르면 밑에 줄이 나오고 제대로 나옴"). 한눈 요약·품목 카드와 같은 크기의 회색 판을 먼저 두어,
+       기록이 오기 전에 맨 아래 '표 그림 만들기'·출처 글이 위로 올라와 보였다가 밀려 내려가지 않게. js/live.js draw()가 기록을 받으면 치움 -->
+  <div class="lv-skel lv-skel-sum" id="lvSkelSum" aria-hidden="true"><b></b><span><i></i><i></i><i></i></span><b class="s"></b></div>
   <!-- 12/15 알림 설정: 저장한 '내 품목'을 맨 위에 (눌러서 그 품목 자세히, js/my-items.js) -->
   <section class="mine" id="mine" aria-labelledby="mine-t" hidden>
     <div class="mh"><h2 id="mine-t">내 품목 · 가락</h2><a href="alert.html">바꾸기 · 알림 시간</a></div>
@@ -92,7 +95,7 @@
   <div id="found" aria-live="polite"></div>
   <p class="note live-record" id="info">오늘 경매 기록을 aT에서 불러오는 중이에요.</p>
   <p class="note live-basis" id="moveBasis" hidden>▲▼ 등락은 각 시장의 직전 경매일과 비교해요.</p>
-  <div id="out" role="tabpanel" aria-labelledby="t-garak"></div>
+  <div id="out" role="tabpanel" aria-labelledby="t-garak"><div class="lv-skel-list" aria-hidden="true"><div class="lv-skel lv-skel-item"><b></b><b class="s"></b><i></i><i></i></div><div class="lv-skel lv-skel-item"><b></b><b class="s"></b><i></i><i></i></div></div></div>
   <section class="share live-share" id="live-share" aria-label="오늘 시세 표 그림">
     <button id="txMake" type="button">오늘 시세 표 그림 만들기</button>
     <div id="txBox" hidden>
@@ -105,13 +108,13 @@
     <p id="txSay" role="status" aria-live="polite"></p>
   </section>
   <p class="sr" id="say" role="status" aria-live="polite"></p>
-  <p class="foot">찾은 품목·내 품목과 누른 화면은 시장 흐름 조사와 개선을 위해 이름 없이 모아요. 출처: 한국농수산식품유통공사(aT) 공공 실시간 경매 기록. 포장 하나(상자·봉지 등) 평균 낙찰가(물량으로 가중)이고, 경매가는 판매가가 아닙니다. 30상자보다 적거나 하루에 60% 넘게 움직이면 비교하지 않아요. 크기·등급별 값은 aT 정산 기록(농협가락(공) 거래는 빠짐)이고, 오정은 크기·등급 기록이 없어요.</p>
+  <p class="foot">찾은 품목·내 품목과 누른 화면은 시장 흐름 조사와 개선을 위해 카카오 닉네임과 함께 모아요. 출처: 한국농수산식품유통공사(aT) 공공 실시간 경매 기록. 포장 하나(상자·봉지 등) 평균 낙찰가(물량으로 가중)이고, 경매가는 판매가가 아닙니다. 30상자보다 적거나 하루에 60% 넘게 움직이면 비교하지 않아요. 크기·등급별 값은 aT 정산 기록(농협가락(공) 거래는 빠짐)이고, 오정은 크기·등급 기록이 없어요.</p>
 </main>
 <script src="js/live-items.js?v=6"></script>
 <script src="js/item-alias.js?v=2"></script>
 <script src="js/item-pic.js?v=1"></script>
 <script src="js/my-items.js?v=5"></script>
-<script src="js/live.js?v=23"></script>
+<script src="js/live.js?v=24"></script>
 <script src="js/sise-pic.js?v=2"></script>
 <script src="js/live-text.js?v=5"></script>
 <script src="js/nav.js?v=4"></script>

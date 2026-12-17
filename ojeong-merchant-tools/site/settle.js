@@ -496,7 +496,7 @@
         function (e) { btn.textContent = t; say(e.message); alert(e.message); });
     } } }, '오늘 정산 엑셀로 받기');
     box.appendChild(h('h3', null, '오늘 정산 저장'));
-    box.appendChild(h('p', { class: 'hint' }, '이 휴대폰에는 날짜별 순이익 숫자만 남고, 나머지 결과는 닫으면 화면에서 사라져요(품목별 산 값·판 값·수량·이익은 시장 흐름 조사를 위해 이름 없이 모아요). 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
+    box.appendChild(h('p', { class: 'hint' }, '이 휴대폰에는 날짜별 순이익 숫자만 남고, 나머지 결과는 닫으면 화면에서 사라져요(품목별 산 값·판 값·수량·이익은 시장 흐름 조사를 위해 카카오 닉네임과 함께 모아요). 엑셀로 받아 두면 날마다 모아 볼 수 있어요. 파일은 이 휴대폰에만 생기고 어디로도 보내지 않아요.'));
     box.appendChild(h('div', { class: 'btns' }, btn));
   }
   function exportXlsx(X) {

@@ -5,7 +5,12 @@
 //              USAGE_SHEET_CODE = 시트의 '연결 코드' (시트 쪽이 확인). 둘 다 서버에만 있어서 휴대폰·화면에는 안 보인다.
 //   이 서버는 받은 것을 저장하지 않는다. IP·휴대폰 원래 정보(User-Agent)는 시트로 넘기지 않는다.
 //   기록(Logs)에는 줄 수만 남긴다.
+//   12/17 카카오 닉네임 (docs/intent/ojeong-usage-nickname.md): 묶음에 nick 을 붙여 시트로 넘긴다.
+//     닉네임은 화면이 보낸 값을 믿지 않고, 로그인 표 쿠키(oj_login, 서버만 아는 열쇠로 서명 · api/_lib/auth.js)에서만 꺼낸다.
+//     쿠키는 Path=/api 라 sendBeacon·fetch(같은 주소)에 저절로 따라온다.
+//     로그인 안 함 · 표가 틀림·끝남 · 시범 코드로 들어옴 → 빈칸.
 import '../js/usage-clean.js';
+import { loginUser } from './_lib/auth.js';
 
 const C = globalThis.UsageClean;
 const MAX_BYTES = 48 * 1024;
@@ -18,6 +23,11 @@ function tooMany(ip, limit = 40) {
   const n = (counters.ip.get(ip) || 0) + 1;
   counters.ip.set(ip, n);
   return n > limit;
+}
+// 로그인 표에서 꺼낸 카카오 닉네임 (시범 코드·로그인 안 함은 '')
+export function nickOf(req) {
+  const u = loginUser(req);
+  return u && !u.c ? C.nick(u.nick) : '';
 }
 function readRaw(req) {
   if (typeof req.body === 'string') return req.body;
@@ -45,8 +55,9 @@ export function makeHandler(send = (url, body) => fetch(url, { method: 'POST', b
     if (!raw || raw.length > MAX_BYTES) return res.status(413).json({ ok: false });
     let body;
     try { body = JSON.parse(raw); } catch { return res.status(400).json({ ok: false }); }
-    const b = C.batch(body);
+    const b = C.batch(body);   // 화면이 보낸 nick 은 여기서 버려진다
     if (!b.events.length) return res.status(204).end();
+    b.nick = nickOf(req);
     const count = { use: 0, interest: 0, trade: 0 };
     b.events.forEach((e) => { count[e.tab]++; });
     try {

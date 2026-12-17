@@ -240,6 +240,8 @@
   });
 
   function draw() {
+    // 12/17 기록(또는 실패 답)이 오면 받는 동안 자리(회색 판)를 치우고 맨 아래 '표 그림 만들기'·출처 글을 보인다 (live.html .lv-wait)
+    if (data) { var w = document.querySelector('main.lv-wait'); if (w) { w.classList.remove('lv-wait'); var sk = $('lvSkelSum'); if (sk) sk.remove(); } }
     $('moveBasis').hidden = view === 'size' || !data || !data.ok ||
       !data.markets[pick].items.some(function (item) { return item.rows.length; });
     if (view === 'size') { drawSum(); return drawSize(); }

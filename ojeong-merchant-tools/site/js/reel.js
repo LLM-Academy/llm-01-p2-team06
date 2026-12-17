@@ -21,6 +21,33 @@
     // 12/14: 접어 둔 호수·가게 안내에 기억한 값이 있으면 펼쳐서 보여 줌
     if (kept && (kept.sRoom || kept.sNotes) && $('storeMore')) $('storeMore').open = true;
   } catch (e) { /* 저장소를 못 쓰는 브라우저 */ }
+
+  // 12/17 전화번호에 '-'를 저절로 (010-1234-5678, 02-123-4567, 042-123-4567, 0507-1234-5678, 1588-1234).
+  //   숫자·띄어쓰기·'-'·'.'·괄호만 있을 때만 고친다 (글자가 섞이면 사장님이 쓴 그대로).
+  function dashPhone(v) {
+    if (/[^\d\s.\-()]/.test(v)) return v;
+    var d = v.replace(/\D/g, ''), g;
+    if (/^02/.test(d)) { d = d.slice(0, 10); g = d.length < 10 ? [2, 3, 4] : [2, 4, 4]; }
+    else if (/^050/.test(d)) { d = d.slice(0, 12); g = [4, 4, 4]; }
+    else if (/^01/.test(d)) { d = d.slice(0, 11); g = (d.length === 10 && !/^010/.test(d)) ? [3, 3, 4] : [3, 4, 4]; }
+    else if (/^0/.test(d)) { d = d.slice(0, 11); g = d.length < 11 ? [3, 3, 4] : [3, 4, 4]; }
+    else if (/^1[5-9]/.test(d)) { d = d.slice(0, 8); g = [4, 4]; }
+    else { d = d.slice(0, 8); g = d.length < 8 ? [3, 4] : [4, 4]; }
+    var out = [], i = 0;
+    for (var k = 0; k < g.length && i < d.length; k++) { out.push(d.slice(i, i + g[k])); i += g[k]; }
+    return out.join('-');
+  }
+  (function () {
+    var p = $('sPhone'); if (!p) return;
+    if (p.value) p.value = dashPhone(p.value);
+    // 글자 끝에서 칠 때만 바로 고침 (중간을 고치는 중이면 칸을 떠날 때)
+    p.addEventListener('input', function () {
+      if (p.selectionStart !== p.value.length) return;
+      var v = dashPhone(p.value); if (v !== p.value) p.value = v;
+    });
+    p.addEventListener('blur', function () { var v = dashPhone(p.value); if (v !== p.value) { p.value = v; p.dispatchEvent(new Event('input')); } });
+  })();
+
   function keepStore() {
     try {
       if ($('remember').checked) { var o = {}; SF.forEach(function (k) { o[k] = $(k).value.trim(); }); localStorage.setItem(KEEP, JSON.stringify(o)); }

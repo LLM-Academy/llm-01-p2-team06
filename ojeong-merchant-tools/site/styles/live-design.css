@@ -156,3 +156,21 @@
     padding-inline: var(--s5);
   }
 }
+
+/* 12/17 받는 동안 자리 (live.html .lv-wait, js/live.js draw 가 치움)
+   사용자: "시세 누르면 밑에 줄이 나오고 제대로 나옴" — 기록이 오기 전엔 맨 아래 '표 그림 만들기'·출처 글이 찾기 칸 바로 밑에 올라와 보였다가
+   기록이 오면 밀려 내려갔다. 이제 한눈 요약(218px)·품목 카드 자리에 같은 크기의 회색 판을 두고, 맨 아래 글은 기록이 온 뒤에 보인다 */
+.pg-live .lv-skel{display:none}
+.pg-live main.lv-wait .lv-skel{display:block;background:#fff;border-radius:24px;padding:18px}
+.pg-live main.lv-wait .lv-skel-sum{height:218px;margin:0 0 12px;box-sizing:border-box}
+.pg-live main.lv-wait .lv-skel-list{display:grid;gap:12px}
+.pg-live main.lv-wait .lv-skel-item{height:440px;box-sizing:border-box}
+.pg-live .lv-skel b,.pg-live .lv-skel i{display:block;border-radius:10px;background:#EEF0F3}
+.pg-live .lv-skel b{height:20px;width:38%;margin-bottom:14px}
+.pg-live .lv-skel b.s{height:14px;width:62%;margin:14px 0 0}
+.pg-live .lv-skel-sum span{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pg-live .lv-skel-sum span i{height:74px;border-radius:14px}
+.pg-live .lv-skel-item i{height:120px;margin-top:14px;border-radius:14px}
+.pg-live main.lv-wait #live-share,.pg-live main.lv-wait .foot{display:none}
+@media (prefers-reduced-motion:no-preference){.pg-live .lv-skel b,.pg-live .lv-skel i{animation:lv-skel 1.4s ease-in-out infinite}}
+@keyframes lv-skel{50%{opacity:.5}}

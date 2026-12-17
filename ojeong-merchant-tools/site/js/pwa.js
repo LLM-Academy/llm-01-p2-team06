@@ -36,6 +36,9 @@
       if (!(history.state && typeof history.state.ojBase === 'boolean')) setState({ ojBase: false });
     });
   }
+  // 12/17 연타: 홈으로 '뒤로' 가는 중(아직 이 화면)에 다른 탭을 또 누르면 뒤로 가기는 멈출 수 없다
+  //   → 그 탭을 적어 두고(oj.nextTab) 홈이 나타나자마자 그 탭으로 간다. 마지막에 누른 탭으로 가게 (js/vt.js 연타 처리와 짝)
+  var NEXT = 'oj.nextTab', backing = false;
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('.t-tabs a[href], .t-more a[href]');
@@ -44,10 +47,22 @@
     if (to.origin !== location.origin || to.pathname === here) return;   // 같은 화면 안 # 이동은 그대로
     if (isHome(here)) return;                                            // 홈 → 다른 화면: 한 칸 쌓음
     e.preventDefault();
+    if (backing) {
+      try { if (isHome(to.pathname)) sessionStorage.removeItem(NEXT); else sessionStorage.setItem(NEXT, JSON.stringify({ to: to.pathname + to.hash, t: Date.now() })); } catch (err) { /* 못 하면 홈에 머묾 */ }
+      return;
+    }
     var behindHome = !!(history.state && history.state.ojBase === true);   // 지금 칸 바로 뒤가 홈인지
-    if (isHome(to.pathname) && behindHome) { history.back(); return; }
+    if (isHome(to.pathname) && behindHome) { backing = true; try { sessionStorage.removeItem(NEXT); } catch (err) { /* 없음 */ } history.back(); return; }
     if (!isHome(to.pathname)) { try { sessionStorage.setItem(KEY, JSON.stringify({ to: to.pathname, base: behindHome, t: Date.now() })); } catch (err) { /* 못 하면 표시 없이 */ } }
     location.replace(to.href);
+  });
+  window.addEventListener('pageshow', function () {
+    backing = false;
+    var n = null;
+    try { n = JSON.parse(sessionStorage.getItem(NEXT) || 'null'); sessionStorage.removeItem(NEXT); } catch (e) { n = null; }
+    if (!n || !isHome(here) || Date.now() - n.t > 3000) return;
+    var go = [].filter.call(document.querySelectorAll('.t-tabs a[href]'), function (x) { var u = new URL(x.href, location.href); return u.pathname + u.hash === n.to || u.pathname === n.to.split('#')[0]; })[0];
+    if (go) setTimeout(function () { go.click(); }, 0);
   });
 })();
 

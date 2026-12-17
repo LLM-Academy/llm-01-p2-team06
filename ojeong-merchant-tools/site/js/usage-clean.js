@@ -2,6 +2,8 @@
 //   휴대폰(js/usage.js)과 서버(api/usage.js)가 같은 이 파일로 한 번씩 거른다.
 //   정해 둔 칸만 남기고 나머지는 버린다 (거래처 이름·전화·계좌, 상인 이름·연락처, 사진, 카톡 글·영수증 원문은 칸이 없어서 못 지나감).
 //   글 칸(누른 것·품목·규격)에서도 전화번호·계좌처럼 보이는 숫자, 메일, 인터넷 주소를 지운다.
+//   12/17 카카오 닉네임: 묶음의 nick 칸은 서버(api/usage.js)가 로그인 표에서 꺼내 붙인다.
+//     화면이 보낸 nick 은 batch() 가 버린다 (정해 둔 칸이 아니라서). 서버가 붙일 때는 nick() 으로 글만 거른다.
 //   브라우저에서는 window.UsageClean, node(서버·시험)에서는 import 한 뒤 globalThis.UsageClean.
 (function (root) {
   'use strict';
@@ -67,7 +69,9 @@
     }
     return null;
   }
-  // 한 번에 보낼 묶음 거르기
+  // 카카오 닉네임 거르기 (서버만 부름): 전화·계좌·메일·주소 지우기, 30자까지
+  function nick(s) { return text(s, 30); }
+  // 한 번에 보낼 묶음 거르기 (nick 칸은 없음: 화면이 꾸민 이름은 여기서 버려진다)
   function batch(o) {
     o = o && typeof o === 'object' ? o : {};
     var list = Array.isArray(o.events) ? o.events.slice(0, MAX_EVENTS) : [];
@@ -78,5 +82,5 @@
       events: list.map(event).filter(Boolean)
     };
   }
-  root.UsageClean = { batch: batch, event: event, text: text, device: device, SCREENS: SCREENS, KINDS: KINDS, PHONES: PHONES, BROWSERS: BROWSERS, MAX_EVENTS: MAX_EVENTS };
+  root.UsageClean = { batch: batch, event: event, text: text, nick: nick, device: device, SCREENS: SCREENS, KINDS: KINDS, PHONES: PHONES, BROWSERS: BROWSERS, MAX_EVENTS: MAX_EVENTS };
 })(typeof window !== 'undefined' ? window : globalThis);

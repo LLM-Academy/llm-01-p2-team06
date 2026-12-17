@@ -4,6 +4,10 @@
 //   --port 8790
 //   http://localhost:8790/            사이트 (화면을 누르고 다른 화면으로 가거나 탭을 숨기면 보냄. 20초마다도 보냄)
 //   http://localhost:8790/_usage      가짜 시트의 탭 3개 (쓴 기록 · 관심 흐름 · 거래 흐름)
+//   http://localhost:8790/_login?nick=오정딸기네   카카오로 로그인한 것처럼 시험용 로그인 표 쿠키를 받음 (닉네임 칸 확인용)
+//   http://localhost:8790/_login?code=1          시범 코드로 들어온 것처럼 (닉네임 빈칸이어야 함)
+//   http://localhost:8790/_logout                로그인 표 지우기
+//   (12/17 닉네임: 로그인 표는 시험용 열쇠 LOCAL_SECRET 으로 서명한다. 진짜 카카오는 부르지 않음)
 //   /api/usage 는 진짜 site/api/usage.js 를 그대로 쓰고, 넘기는 곳만 가짜 시트(시트자동/이용기록.gs 를 vm 에서 돌림)로 바꾼다.
 //   /api/live 는 가짜 숫자 (시세 화면·첫 화면이 돌게)
 import http from 'node:http';
@@ -19,8 +23,12 @@ const PORT = Number(arg('--port', 8790));
 
 // ── 가짜 운영자 시트: 이용기록.gs 의 doPost 를 그대로 돌린다 ──
 const sheets = {};
-const fakeSheet = (name) => ({ name, rows: [], getRange() { const sh = this; return { setValues(v) { sh.rows.push(...v); return this; }, setFontWeight() { return this; }, setBackground() { return this; }, setNumberFormat() { return this; } }; },
-  setFrozenRows() {}, getLastRow() { return this.rows.length; } });
+const fakeSheet = (name) => ({ name, rows: [], getRange(r, c) {
+    const sh = this;
+    return { setValues(v) { v.forEach((row, i) => { sh.rows[r - 1 + i] = sh.rows[r - 1 + i] || []; row.forEach((x, j) => { sh.rows[r - 1 + i][c - 1 + j] = x; }); }); return this; },
+      setFontWeight() { return this; }, setBackground() { return this; }, setNumberFormat() { return this; } };
+  },
+  setFrozenRows() {}, getLastRow() { return this.rows.length; }, getLastColumn() { return Math.max(0, ...this.rows.map((x) => x.length)); } });
 const CODE = 'localtest123456';
 const gs = { module: { exports: {} },
   SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: (n) => sheets[n] || null, insertSheet: (n) => (sheets[n] = fakeSheet(n)) }) },
@@ -32,6 +40,8 @@ const received = [];   // 서버가 시트로 넘긴 그대로 (확인용)
 
 process.env.USAGE_SHEET_URL = 'https://script.google.com/macros/s/LOCAL-FAKE/exec';
 process.env.USAGE_SHEET_CODE = CODE;
+process.env.LOGIN_SECRET = 'LOCAL_SECRET-usage-dev-server';   // 시험용 로그인 표 열쇠 (진짜 열쇠 아님)
+const auth = await import(pathToFileURL(path.join(ROOT, 'site/api/_lib/auth.js')).href);
 const usage = await import(pathToFileURL(path.join(ROOT, 'site/api/usage.js')).href);
 const usageHandler = usage.makeHandler(async (url, body) => {
   received.push(JSON.parse(body));
@@ -64,6 +74,13 @@ function sheetPage() {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/_usage') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(sheetPage()); }
+  if (url.pathname === '/_login' || url.pathname === '/_logout') {
+    // 진짜 쿠키와 같은 이름·경로(/api). 이 맥(http://localhost)에서도 붙게 Secure 는 뺌
+    const tok = url.pathname === '/_login' ? auth.makeToken(url.searchParams.get('code') ? { id: '0', nick: '시범 코드', c: true } : { id: '4242', nick: url.searchParams.get('nick') || '오정딸기네' }) : '';
+    res.setHeader('Set-Cookie', `${auth.LOGIN_COOKIE}=${tok}; Path=/api; Max-Age=${tok ? 3600 : 0}; HttpOnly; SameSite=Lax`);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end(`<!doctype html><meta charset="utf-8"><p>${tok ? '시험 로그인 표를 받았어요' : '로그인 표를 지웠어요'}. <a href="/">사이트로</a> · <a href="/_usage">가짜 시트</a></p>`);
+  }
   if (url.pathname === '/_usage.json') { res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ sheets: Object.fromEntries(Object.entries(sheets).map(([k, v]) => [k, v.rows])), received })); }
   if (url.pathname === '/api/usage' || url.pathname === '/api/live') {
     let raw = ''; for await (const c of req) raw += c;

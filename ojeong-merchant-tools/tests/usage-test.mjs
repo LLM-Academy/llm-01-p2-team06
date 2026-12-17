@@ -19,11 +19,11 @@ vm.runInContext(fs.readFileSync(ROOT + 'site/js/usage-clean.js', 'utf8'), win);
 const C = win.UsageClean;
 
 // 사람 정보가 잔뜩 섞인 묶음 (나쁜 경우를 일부러 만든 가짜 값)
-const PII = ['김철수', '010-1234-5678', '01012345678', '042)123-4567', '+82 10 9876 5432', '110-123-456789', '123-45-67890', '3333012345678',
+const PII = ['가짜사장', '김철수', '010-1234-5678', '01012345678', '042)123-4567', '+82 10 9876 5432', '110-123-456789', '123-45-67890', '3333012345678',
   'boss@example.com', 'https://evil.example/x', 'data:image/jpeg;base64,/9j/AAAA', '가 식당', '설향 2키로 5박스 보내주세요', '귀하', '농협 352-0123-4567-89'];
 const dirty = {
   anon: 'abc123def456', device: '아이폰 · 사파리 · 홈 화면 앱', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) 김철수폰', ip: '1.2.3.4',
-  name: '김철수', phone: '010-1234-5678',
+  name: '김철수', phone: '010-1234-5678', nick: '가짜사장',
   events: [
     { tab: 'use', t: '2026-12-17T01:02:03.000Z', screen: '정산', what: '#ktGo', value: '설향 2키로 5박스 보내주세요', photo: 'data:image/jpeg;base64,/9j/AAAA' },
     { tab: 'use', screen: '홍보 영상', what: '#save 010-1234-5678 boss@example.com https://evil.example/x 3333012345678' },
@@ -51,7 +51,7 @@ const out = JSON.stringify(b);
   ok('사람 정보(이름·전화·계좌·사업자번호·메일·주소·사진·카톡 글·영수증 원문)가 하나도 안 남음');
 }
 {
-  deq(Object.keys(b).sort(), ['anon', 'device', 'events', 'v']);
+  deq(Object.keys(b).sort(), ['anon', 'device', 'events', 'v']);   // 화면이 보낸 nick 도 여기서 버려짐
   assert.equal(b.anon, 'abc123def456');
   assert.equal(b.device, '아이폰 · 사파리 · 홈 화면 앱');
   const KEYS = { use: ['screen', 't', 'tab', 'what'], interest: ['item', 'kind', 'screen', 't', 'tab'],
@@ -108,7 +108,56 @@ console.log = ((log) => (...a) => { if (!String(a[0]).startsWith('{"kind":"usage
   assert.equal(sent[0].url, process.env.USAGE_SHEET_URL);
   assert.equal(sent[0].body.code, 'testcode123456');
   assert.equal(sent[0].body.events.length, 7);
+  assert.equal(sent[0].body.nick, '');   // 로그인 쿠키 없음 → 화면이 꾸민 nick('가짜사장')은 버리고 빈칸
   ok('서버가 한 번 더 걸러 시트 웹 앱으로 넘김 (IP·User-Agent 없음, 연결 코드는 서버 환경변수에서)');
+}
+// 12/17 카카오 닉네임: 서버가 로그인 표(서명된 쿠키)에서만 꺼내 붙인다
+{
+  const { makeToken, LOGIN_COOKIE } = await import(pathToFileURL(ROOT + 'site/api/_lib/auth.js').href);
+  const before = process.env.LOGIN_SECRET;
+  process.env.LOGIN_SECRET = 'usage-test-secret-123';
+  const cookie = (tok) => ({ origin: 'https://ojeong-merchant-tools.vercel.app', cookie: 'a=1; ' + LOGIN_COOKIE + '=' + tok });
+  const one = { anon: 'abc123def456', nick: '가짜사장', events: [{ tab: 'use', what: '#a' }, { tab: 'interest', kind: '찾기', item: '딸기' },
+    { tab: 'trade', date: '2026-12-16', item: '설향', buyQty: 1, buyPrice: 10000 }] };
+  const last = async (headers, body = one) => { sent.length = 0; _reset(); const r = await call('POST', JSON.stringify(body), headers); assert.equal(r.code, 204); assert.equal(sent.length, 1); return sent[0].body; };
+
+  let got = await last(cookie(makeToken({ id: '4242424242', nick: '오정 딸기네' })));
+  assert.equal(got.nick, '오정 딸기네');
+  assert.ok(!JSON.stringify(got).includes('가짜사장'));
+  assert.ok(!JSON.stringify(got).includes('4242424242'), '카카오 회원번호는 시트로 안 감');
+  ok('카카오로 로그인했으면 로그인 표의 닉네임이 붙고, 화면이 꾸민 nick 은 버려짐 (회원번호는 안 보냄)');
+
+  got = await last({ origin: 'https://ojeong-merchant-tools.vercel.app' });
+  assert.equal(got.nick, '');
+  got = await last(cookie(makeToken({ id: '0', nick: '시범 코드', c: true })));
+  assert.equal(got.nick, '');
+  // 휴대폰에서 고친 표: 닉네임 부분을 바꾸면 서명이 안 맞음
+  const good = makeToken({ id: '12345', nick: '오정 딸기네' });
+  const forged = Buffer.from(JSON.stringify({ id: '12345', nick: '남의이름', exp: Date.now() + 864e5 })).toString('base64url') + '.' + good.split('.')[1];
+  got = await last(cookie(forged));
+  assert.equal(got.nick, '');
+  got = await last(cookie('아무거나'));
+  assert.equal(got.nick, '');
+  // 끝난 표
+  got = await last(cookie(makeToken({ id: '12345', nick: '오정 딸기네' }, Date.now() - 31 * 864e5)));
+  assert.equal(got.nick, '');
+  // 다른 열쇠로 서명한 표
+  process.env.LOGIN_SECRET = 'other-secret-999';
+  const other = makeToken({ id: '12345', nick: '남의이름' });
+  process.env.LOGIN_SECRET = 'usage-test-secret-123';
+  got = await last(cookie(other));
+  assert.equal(got.nick, '');
+  ok('로그인 안 함 · 시범 코드 · 고친 표 · 망가진 표 · 끝난 표 · 다른 열쇠 표는 닉네임 빈칸');
+
+  got = await last(cookie(makeToken({ id: '7', nick: '딸기 010-1234-5678' })));
+  assert.equal(got.nick, '딸기');
+  assert.equal(C.nick('딸기네 https://x.example boss@example.com 3333012345678'), '딸기네');
+  got = await last(cookie(makeToken({ id: '7', nick: '=HYPERLINK("x")' })));
+  assert.ok(!got.nick.startsWith('=') && !got.nick.includes('"'));
+  assert.equal(C.nick('가'.repeat(40)).length, 30);
+  ok('닉네임도 글 거르기 (전화·주소 지우기, 시트 수식 막기, 30자까지)');
+  if (before === undefined) delete process.env.LOGIN_SECRET; else process.env.LOGIN_SECRET = before;
+  sent.length = 0; _reset();
 }
 {
   let r = await call('POST', JSON.stringify(dirty), { origin: 'https://evil.example' });
@@ -131,17 +180,24 @@ vm.runInNewContext(fs.readFileSync(ROOT + '시트자동/이용기록.gs', 'utf8'
 const G = gs.module.exports;
 {
   const now = new Date('2026-12-17T02:00:00Z');
-  const rows = G.toRows(dirty, now);
+  // 시트는 연결 코드를 아는 사이트 서버만 부르므로 nick 칸은 서버가 붙인 값을 믿는다 (화면이 꾸민 nick 은 ② 서버에서 이미 버려짐)
+  const rows = G.toRows({ ...dirty, nick: '' }, now);
   const s = JSON.stringify(rows);
   for (const p of PII) assert.ok(!s.includes(p), '시트에 남으면 안 됨: ' + p);
   deq(Object.keys(rows), ['use', 'interest', 'trade']);
-  deq(G.TABS.use.head, ['시각', '화면', '누른 것', '휴대폰 종류', '익명 번호']);
-  deq(G.TABS.interest.head, ['시각', '화면', '한 일', '품목', '익명 번호']);
-  assert.equal(G.TABS.trade.head.length, 10);
+  deq(G.TABS.use.head, ['시각', '화면', '누른 것', '휴대폰 종류', '익명 번호', '카카오 닉네임']);
+  deq(G.TABS.interest.head, ['시각', '화면', '한 일', '품목', '익명 번호', '카카오 닉네임']);
+  assert.equal(G.TABS.trade.head.length, 11);
+  deq(G.TABS.trade.head.slice(-2), ['익명 번호', '카카오 닉네임']);   // 운영 중인 시트: 기존 열 순서 그대로, 끝에만 더함
   for (const k of ['use', 'interest', 'trade']) for (const r of rows[k]) assert.equal(r.length, G.TABS[k].head.length);
   assert.equal(rows.use[0][2], '#ktGo'); assert.equal(rows.use[0][3], '아이폰 · 사파리 · 홈 화면 앱'); assert.equal(rows.use[0][4], 'abc123def456');
   deq(rows.trade[0].slice(0, 8), ['2026-12-16', '설향', '2kg 상자', 12, 11500, 5, 14000, 12500]);
   assert.ok(!String(rows.use[2][2]).startsWith('='));   // 시트 수식으로 안 들어감
+  for (const k of ['use', 'interest', 'trade']) for (const r of rows[k]) assert.equal(r[r.length - 1], '');   // 닉네임 없으면 빈칸
+  const withNick = G.toRows({ anon: 'abc123def456', nick: '오정 딸기네 010-1234-5678', events: [{ tab: 'use', what: '#a' }, { tab: 'interest', kind: '찾기', item: '딸기' },
+    { tab: 'trade', date: '2026-12-16', item: '설향', buyQty: 1 }] }, now);
+  assert.equal(withNick.use[0][5], '오정 딸기네'); assert.equal(withNick.interest[0][5], '오정 딸기네'); assert.equal(withNick.trade[0][10], '오정 딸기네');
+  assert.equal(withNick.trade[0][9], 'abc123def456');
   // 휴대폰 시계가 엉뚱하면 받은 때로
   const far = G.toRows({ events: [{ tab: 'use', t: '2020-01-01T00:00:00.000Z', what: '#a' }] }, now);
   assert.equal(far.use[0][0].getTime(), now.getTime());
@@ -166,6 +222,39 @@ const G = gs.module.exports;
   assert.equal(sheets['쓴 기록'].rows.length, 1 + 3);   // 머리줄 + 3줄
   deq(sheets['거래 흐름'].rows[0], G.TABS.trade.head);
   ok('시트 웹 앱: 코드가 틀리면 안 쓰고, 맞으면 탭 3개를 만들어 줄을 쌓음');
+}
+{
+  // 12/17 이미 운영 중인 시트 (머리줄에 닉네임 칸 없음): 머리줄 끝에만 채우고 기존 열 순서·기존 줄은 그대로
+  const grid = (name, rows) => ({ name, g: rows.map((r) => r.slice()), fmt: [],
+    getLastRow() { return this.g.length; }, getLastColumn() { return Math.max(0, ...this.g.map((r) => r.length)); },
+    getRange(r, c, h, w) { const sh = this; return { setValues(v) { assert.equal(v.length, h); v.forEach((row, i) => { assert.equal(row.length, w); sh.g[r - 1 + i] = sh.g[r - 1 + i] || []; row.forEach((x, j) => { sh.g[r - 1 + i][c - 1 + j] = x; }); }); return this; },
+      setFontWeight() { return this; }, setBackground() { return this; }, setNumberFormat() { sh.fmt.push([r, c]); return this; } }; },
+    setFrozenRows() {} });
+  const OLD = { '쓴 기록': ['시각', '화면', '누른 것', '휴대폰 종류', '익명 번호'], '관심 흐름': ['시각', '화면', '한 일', '품목', '익명 번호'],
+    '거래 흐름': ['정산 날짜', '품목', '규격', '산 수량', '산 값(평균 단가)', '판 수량', '판 값(평균 단가)', '이익(쓴 돈 빼기 전)', '보낸 시각', '익명 번호'] };
+  const oldRow = { '쓴 기록': ['2026-12-17 09:00', '홈', '#a', '아이폰 · 사파리', 'old111111111'], '관심 흐름': ['2026-12-17 09:00', '시세', '찾기', '배', 'old111111111'],
+    '거래 흐름': ['2026-12-16', '배', '', 1, 1000, 1, 1200, 200, '2026-12-17 09:00', 'old111111111'] };
+  const sheets = Object.fromEntries(Object.keys(OLD).map((k) => [k, grid(k, [OLD[k], oldRow[k]])]));
+  const ctx = { module: { exports: {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: (n) => sheets[n] || null, insertSheet: () => { throw new Error('새 탭을 만들면 안 됨'); } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'rightcode12345' }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) } };
+  vm.runInNewContext(fs.readFileSync(ROOT + '시트자동/이용기록.gs', 'utf8'), ctx);
+  const post = (o) => JSON.parse(ctx.module.exports.doPost({ postData: { contents: JSON.stringify({ code: 'rightcode12345', ...o }) } }).t);
+  const one = { anon: 'abc123def456', events: [{ tab: 'use', what: '#b' }, { tab: 'interest', kind: '찾기', item: '딸기' }, { tab: 'trade', date: '2026-12-17', item: '설향', buyQty: 2 }] };
+  deq(post({ ...one, nick: '오정 딸기네' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1 } });
+  deq(post({ ...one, nick: '' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1 } });   // 두 번째: 머리줄이 이미 맞음 → 그대로
+  for (const k of Object.keys(OLD)) {
+    const g = sheets[k].g;
+    deq(g[0], [...OLD[k], '카카오 닉네임']);   // 기존 칸 순서 그대로 + 끝에 하나
+    deq(g[1], oldRow[k]);                     // 기존 줄은 손대지 않음 (닉네임 칸 없음 = 빈칸)
+    assert.equal(g.length, 4);
+    assert.equal(g[2][g[2].length - 1], '오정 딸기네'); assert.equal(g[2][OLD[k].length - 1], 'abc123def456');
+    assert.equal(g[3][g[3].length - 1], '');
+    assert.equal(sheets[k].fmt.length, 0);   // 이미 있는 탭의 숫자·날짜 꼴은 건드리지 않음
+  }
+  ok('이미 있는 시트: 머리줄 끝에 카카오 닉네임 칸만 채우고, 기존 열 순서·기존 줄은 그대로');
 }
 
 // ④ 휴대폰 쪽 단추 이름: 단추 글자·aria-label(거래처 그룹 이름이 들어갈 수 있음)을 쓰지 않는다
