@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘 오정 · 발표 시안 2 (새벽 경매장)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Pre";src:url("../../../produce-reels/assets/fonts/Pretendard-Medium.otf");font-weight:500}
+@font-face{font-family:"Pre";src:url("../../../produce-reels/assets/fonts/Pretendard-Bold.otf");font-weight:700}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-7Bold.ttf");font-weight:700}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-8ExtraBold.ttf");font-weight:800}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-9Black.ttf");font-weight:900}
+/*
+  원칙 (레퍼런스에서 배운 것, 시안_새벽시장_레퍼런스.md)
+  - 글자 크기: 투사 기준 18~24pt = 1920 화면에서 36~48px. 본문 40px, 보조 32px, 출처만 22px.
+  - 대비: 4.5:1 이상. 회색 글자는 #C4CBDA(약 10:1)까지만.
+  - 한 장 한 생각: 큰 문장 하나(2줄 이내) + 받쳐 주는 것 3~4개.
+  - 강조는 색 하나로만. 굵기·밑줄·색을 겹치지 않는다.
+  - 경매장의 낙찰 모니터와 플립 전광판, 청과 상자 인쇄(두 색 인쇄, 대비로 승부)를 빌려 온다.
+*/
+:root{
+  --bg:#0F1526; --bg2:#151D33; --deep:#080C17;
+  --ink:#F6F1E7; --sub:#C4CBDA; --line:#2A3350;
+  --amber:#FFB547; --amber2:#FF9A1F;
+  --t1:#FF8A1F; --t2:#2BC46A; --t3:#FF5A86;
+  --kraft:#C99D5F; --kraft2:#B88A4E; --print:#C2261D; --print2:#1C6A3A; --kink:#2A1A08;
+  --sign:#FFCC2E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--deep)}
+body{font-family:"Pre",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+.deck{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--deep)}
+.s{position:absolute;inset:0;padding:150px 140px 110px;display:flex;flex-direction:column;gap:48px;visibility:hidden;overflow:hidden;
+  background:radial-gradient(ellipse 900px 420px at 50% -120px,rgba(255,176,70,.16),transparent 72%),linear-gradient(180deg,var(--bg2),var(--bg) 60%)}
+.s.cur,.flip .s{visibility:visible}.s.cur{z-index:3}
+.s>*{position:relative;z-index:1}
+
+/* 머리줄: 경매장 구역 표지 (검정·노랑, 주변이 어수선해도 눈에 띄게) */
+.zone{position:absolute;left:140px;top:56px;display:flex;align-items:center;gap:14px;font:700 26px/1 "Pre";color:var(--sub)}
+.zone b{background:var(--sign);color:#14100A;font:900 26px/1 "Pap";padding:9px 14px 8px;border-radius:4px;min-width:42px;text-align:center}
+.who{position:absolute;right:140px;top:62px;font:500 22px/1 "Pre";color:#8E97AD}
+.pg{position:absolute;right:140px;bottom:48px;font:800 26px/1 "Pap";color:var(--amber)}
+.src{position:absolute;left:140px;bottom:48px;font:500 22px/1.4 "Pre";color:#8E97AD}
+
+.kick{font:700 32px/1.3 "Pre";color:var(--amber)}
+.title{font:800 92px/1.16 "Pap";letter-spacing:-.015em}
+.hero{font:900 210px/.95 "Pap";letter-spacing:-.03em}
+.body{font:500 40px/1.45 "Pre";color:var(--ink)}
+.sub{font:500 32px/1.45 "Pre";color:var(--sub)}
+.row{display:flex;gap:48px}.col{display:flex;flex-direction:column}.grow{flex:1}
+
+/* 플립 전광판 글자판 */
+.tile{display:inline-block;position:relative;min-width:.66em;text-align:center;padding:.06em .12em;margin-right:.06em;border-radius:.1em;
+  background:linear-gradient(180deg,#1E2740 0 49.5%,#0B1020 49.5% 50.5%,#171F35 50.5%);color:#FFC24A;font-variant-numeric:tabular-nums}
+.tile.u{min-width:0;padding-left:.08em;padding-right:.08em;color:#FFC24A}
+.tile.dot{min-width:.32em}
+
+/* ---- 1 표지 ---- */
+.cover{padding:0 0 0 140px;justify-content:center}
+.cover .photo{position:absolute;right:0;top:0;bottom:0;width:60%;z-index:0;
+  -webkit-mask:linear-gradient(90deg,transparent,rgba(0,0,0,.7) 25%,#000 50%);mask:linear-gradient(90deg,transparent,rgba(0,0,0,.7) 25%,#000 50%);
+  background:radial-gradient(ellipse 60% 45% at 55% 0%,rgba(255,170,60,.4),transparent 70%),url("시안_새벽시장/apple.jpg") 40% 60%/cover;filter:brightness(.5) saturate(1.1)}
+.cover .phone{position:absolute;right:190px;top:120px;height:850px;border-radius:46px;border:10px solid #070A12;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 2px #2A3350;z-index:2}
+.board{position:absolute;left:0;right:0;top:0;height:76px;background:#070A12;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:0;overflow:hidden;z-index:3}
+.board p{white-space:nowrap;font:800 34px/1 "Pap";color:#FFC24A;animation:tick 30s linear infinite;padding-left:40px}
+@keyframes tick{to{transform:translateX(-50%)}}
+.chips{display:flex;gap:16px}
+.chip{font:700 32px/1 "Pre";padding:16px 26px;border-radius:999px;background:var(--c);color:#120B02}
+.t1{--c:var(--t1)}.t2{--c:var(--t2)}.t3{--c:var(--t3)}
+
+/* ---- 2 부 표지: 청과 상자 골판지 두 색 인쇄 ---- */
+.crate{background:
+   linear-gradient(180deg,rgba(255,240,210,.18),transparent 30%,rgba(60,30,0,.18)),
+   repeating-linear-gradient(90deg,rgba(70,40,10,.10) 0 3px,transparent 3px 15px),
+   linear-gradient(180deg,var(--kraft),var(--kraft2))!important;color:var(--kink);justify-content:center}
+.crate .zone,.crate .who{color:rgba(42,26,8,.75)}.crate .zone b{background:var(--kink);color:var(--kraft)}
+.crate .pg{color:var(--kink);right:96px;bottom:84px}
+.crate .frame{position:absolute;inset:44px;border:6px solid var(--print);border-radius:14px;z-index:0;opacity:.85}
+.crate .stamp{width:250px;height:250px;border-radius:50%;border:12px solid var(--print);display:grid;place-items:center;font:900 150px/1 "Pap";color:var(--print);transform:rotate(-8deg)}
+.crate .name{font:900 250px/.9 "Pap";color:var(--print);letter-spacing:-.03em}
+.crate .line2{font:700 48px/1.3 "Pre";color:var(--print2)}
+.crate .spec{display:flex;gap:0;border:4px solid var(--print2);border-radius:8px;overflow:hidden;width:fit-content}
+.crate .spec span{font:800 30px/1 "Pap";color:var(--print2);padding:16px 26px;border-right:4px solid var(--print2)}
+.crate .spec span:last-child{border-right:0;background:var(--print2);color:var(--kraft)}
+
+/* ---- 3 기사 ---- */
+.clip{background:#F1EBDD;color:#1A1712;border-radius:4px;padding:44px 54px;transform:rotate(-.6deg);box-shadow:0 24px 50px rgba(0,0,0,.5);width:1500px}
+.clip .from{font:700 28px/1 "Pre";color:#6E6455}
+.clip .h{font:900 74px/1.22 "Pap";margin-top:20px;letter-spacing:-.015em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.facts .k{font:700 28px/1 "Pre";color:var(--amber)}
+.facts .v{font:700 40px/1.3 "Pre";margin-top:14px}
+.ask{font:800 60px/1.2 "Pap";border-left:8px solid var(--amber);padding:4px 0 4px 34px}
+
+/* ---- 4 한 줄 정의 ---- */
+.def{gap:44px}
+.lane{display:grid;grid-template-columns:230px 1fr;align-items:stretch;border-radius:12px;overflow:hidden;background:#141C31;border:2px solid var(--line)}
+.lane .k{background:var(--c);color:#120B02;font:900 44px/1 "Pap";display:grid;place-items:center}
+.lane .v{font:700 46px/1.3 "Pre";padding:26px 36px}
+.lane .v small{display:block;font:500 30px/1.4 "Pre";color:var(--sub);margin-top:6px}
+
+/* ---- 5 누구·언제: 가격표 ---- */
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:34px 40px}
+.tag{position:relative;background:#E9D3A3;color:var(--kink);border-radius:8px;padding:34px 40px 32px 70px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.tag::before{content:"";position:absolute;left:26px;top:36px;width:18px;height:18px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.tag .k{font:700 28px/1 "Pre";color:#7A5626}
+.tag .m{font:900 50px/1.15 "Pap";margin-top:14px}
+.tag .d{font:500 32px/1.4 "Pre";color:#4F3A1C;margin-top:10px}
+.tag:nth-child(1){transform:rotate(-1deg)}.tag:nth-child(2){transform:rotate(.8deg)}.tag:nth-child(3){transform:rotate(.6deg)}.tag:nth-child(4){transform:rotate(-.8deg)}
+
+/* ---- 6 낙찰 모니터 ---- */
+.mon{background:#070A12;border:2px solid var(--line);border-radius:14px;padding:10px 40px 16px;box-shadow:inset 0 0 60px rgba(0,0,0,.8)}
+.mon .hd,.mon .r{display:grid;grid-template-columns:1fr 250px 330px;align-items:center;gap:24px}
+.mon .hd{font:700 26px/1 "Pre";color:var(--amber);padding:22px 0 18px;border-bottom:2px solid var(--line)}
+.mon .hd span:nth-child(n+2),.mon .r>*:nth-child(n+2){text-align:right}
+.mon .r{padding:16px 0;border-bottom:1px solid #1C2440}
+.mon .r:last-child{border-bottom:0}
+.mon .what{font:700 36px/1.25 "Pre"}
+.mon .was{font:800 44px/1 "Pap";color:#7D86A0;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#5A637C}
+.mon .now{font:800 62px/1 "Pap"}
+.mon .r.weak .tile{color:#FF6B5E}
+.note{font:700 32px/1.4 "Pre";color:var(--sub)}
+.note b{color:var(--amber);font-weight:700}
+
+/* ---- 7 시연: 하역장 ---- */
+.dock{background:linear-gradient(180deg,#FFB547,#FF9A1F)!important;color:#14100A;justify-content:center}
+.dock::before,.dock::after{content:"";position:absolute;left:0;right:0;height:46px;background:repeating-linear-gradient(-45deg,#14100A 0 34px,var(--sign) 34px 68px);z-index:0}
+.dock::before{top:0}.dock::after{bottom:0}
+.dock .zone{top:80px}.dock .who{top:86px}.dock .zone,.dock .who{color:rgba(20,16,10,.72)}.dock .zone b{background:#14100A;color:var(--sign)}
+.dock .pg{color:#14100A;bottom:72px}
+.dock .hero{font-size:150px;color:#14100A}
+.dock .step{border-top:5px solid #14100A;padding-top:26px}
+.dock .step .n{font:900 44px/1 "Pap"}.dock .step .t{font:500 34px/1.4 "Pre";color:rgba(20,16,10,.8);margin-top:12px}
+
+/* ===== 들어오기: 빠르게 (경매 한 건 4초) ===== */
+.a{opacity:0}
+.on .a{animation:pop .42s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.on .tag.a,.on .clip.a{animation-name:drop;animation-duration:.45s}
+@keyframes drop{from{opacity:0;translate:0 -26px}to{opacity:1;translate:0 0}}
+.on .lane.a{animation-name:slide}
+@keyframes slide{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.on .stamp.a{animation:stamp .34s cubic-bezier(.3,0,.2,1) both;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.5)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.ln>i{display:inline-block;font-style:normal;transform:translateY(106%)}
+.on .ln>i{animation:up .44s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--lt,0)*1ms)}
+@keyframes up{to{transform:none}}
+/* 복제본(넘김 중 보이는 판)은 움직이지 않는다 */
+.still *{animation:none!important}
+.still.on .a{opacity:1}.still.on .ln>i{transform:none}
+
+/* 넘김: 전광판 판이 반으로 접히며 바뀐다 */
+.flip{position:absolute;inset:0;z-index:8;pointer-events:none}
+.flip .s{z-index:auto}
+.flip .fx{position:absolute;inset:0;z-index:20;pointer-events:none;display:block}
+.flip .hinge{position:absolute;left:0;right:0;height:2px;z-index:30;background:linear-gradient(90deg,transparent,#FFC24A 20%,#FFE2A0 50%,#FFC24A 80%,transparent);box-shadow:0 0 14px 2px rgba(255,180,70,.7);opacity:0}
+/* 판에 실려 들어온 장은 다시 등장하지 않는다 */
+.landed .a{animation:none!important;opacity:1}
+.landed .ln>i{animation:none!important;transform:none}
+
+
+/* 가게 철문 셔터: 흰 골판 + 빨강·파랑·노랑 줄, 빨간 간판 */
+.shut{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.shut .cur{position:absolute;left:0;right:0;top:0;height:1080px;transform:translateY(-100%);
+  background:repeating-linear-gradient(180deg,#F4F5F7 0 4px,#E3E6EA 4px 20px,#C9CDD3 20px 25px,#8F959E 25px 27px,#F7F8FA 27px 30px)}
+.shut .stripe{position:absolute;left:0;right:0;height:30px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 4px,rgba(0,0,0,0) 4px 20px,rgba(0,0,0,.18) 20px 25px,rgba(0,0,0,.45) 25px 27px,rgba(255,255,255,.3) 27px 30px),var(--c)}
+.shut .rail{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#D5D9DF,#9CA2AB 60%,#6E747D);box-shadow:0 10px 30px 6px rgba(255,180,70,.55)}
+.shut .rail::after{content:"";position:absolute;left:50%;top:9px;width:120px;height:14px;margin-left:-60px;border-radius:7px;background:#5A6068;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.shut .box{position:absolute;left:0;right:0;top:0;height:58px;z-index:2;background:linear-gradient(180deg,#5C626B,#3B4048);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.shut .sign{position:absolute;left:50%;top:330px;transform:translateX(-50%);background:#C8231E;border:6px solid #A31612;border-radius:8px;padding:34px 70px 30px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);text-align:center;white-space:nowrap}
+.shut .sign b{display:block;font:900 120px/1 "Pap";color:#FFD23A;letter-spacing:.02em}
+.shut .sign small{display:block;font:800 34px/1 "Pap";color:#fff;margin-top:20px;letter-spacing:.2em}
+
+.hud{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.06);z-index:10}
+.hud i{display:block;height:100%;background:var(--amber);width:0;transition:width .4s}
+.help{position:fixed;right:18px;bottom:14px;z-index:10;font:600 13px "Pre";color:rgba(255,255,255,.5);transition:opacity .6s}.help.hide{opacity:0}
+@media (prefers-reduced-motion:reduce){.on .a,.on .ln>i,.on .stamp.a{animation-duration:1ms!important;animation-delay:0ms!important}.board p{animation:none}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<!-- 1 표지 -->
+<section class="s cover">
+  <div class="board"><p>대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · 대전 오정농수산물도매시장 · 오늘 새벽 경매 시세 · 아침 시세 · 정산 · 홍보 영상 · 휴대폰 링크 하나 · 앱 설치 없음 · </p></div>
+  <div class="photo"></div>
+  <div class="col" style="gap:36px;width:900px;margin-top:60px">
+    <p class="kick">AX 과정 6조 · 대전 오정농수산물도매시장</p>
+    <h1 class="hero">오늘 오정</h1>
+    <p class="body" style="font-weight:700">새벽 일 앞뒤로 몇 번만 누르면 되는<br>도매 상인 도구</p>
+    <div class="chips"><span class="chip t1">아침 시세</span><span class="chip t2">정산</span><span class="chip t3">홍보 영상</span></div>
+    <p class="sub" style="margin-top:12px">발표 6조 조장 윤채은 · 2026.12.18</p>
+  </div>
+  <img class="phone" src="../captures/발표교체_1214/1_첫화면_휴대폰_화면비.png" alt="첫 화면">
+  <p class="src" style="left:auto;right:140px;bottom:28px;z-index:3;font-size:18px">분위기 사진: Pixabay (오정시장 사진 아님)</p>
+</section>
+
+<!-- 2 부 표지 -->
+<section class="s crate" data-sign="1부 · 이야기">
+  <div class="frame"></div>
+  <span class="zone"><b>1</b>부</span><span class="who">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">1</div>
+    <div class="col" style="gap:28px">
+      <h2 class="name">이야기</h2>
+      <p class="line2">상인에게 먼저 물어봤습니다</p>
+    </div>
+  </div>
+  <div class="spec" style="margin-top:20px"><span>질문</span><span>기사</span><span>처음 생각</span><span>현장의 말</span></div>
+  <span class="pg">02</span>
+</section>
+
+<!-- 3 기사 -->
+<section class="s" style="gap:52px">
+  <span class="zone"><b>1</b>이야기</span><span class="who">오늘 오정 · AX 6조</span>
+  <p class="kick">대전시도 상인의 디지털 전환에 나섰다</p>
+  <div class="clip"><p class="from">신아일보 · 2026년 10월 22일</p><p class="h">“대전 오정농수산물도매시장,<br>AI로 점포 홍보…디지털 전환 나서”</p></div>
+  <div class="facts">
+    <div><p class="k">누가</p><p class="v">오정시장 관리사업소 · aT</p></div>
+    <div><p class="k">누구에게</p><p class="v">중도매인 등 200여 명</p></div>
+    <div><p class="k">무엇을</p><p class="v">AI 홍보 포스터 · 광고 음악</p></div>
+  </div>
+  <p class="ask" style="margin-top:auto">상인이 원하는 것도 홍보일까?</p>
+  <p class="src">출처: 신아일보 정태경 기자, 2026.10.22</p><span class="pg">03</span>
+</section>
+
+<section class="s crate" data-sign="2부 · 기획 · PRD">
+  <div class="frame"></div>
+  <span class="zone"><b>2</b>부</span><span class="who">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">2</div>
+    <div class="col" style="gap:28px">
+      <h2 class="name">기획 · PRD</h2>
+      <p class="line2">누구의 어떤 문제를, 무엇으로, 어디까지 푸나</p>
+    </div>
+  </div>
+  <span class="pg">08</span>
+</section>
+
+<!-- 4 한 줄 정의 -->
+<section class="s def">
+  <span class="zone"><b>2</b>기획 · PRD</span><span class="who">오늘 오정 · AX 6조</span>
+  <div class="col" style="gap:20px">
+    <p class="kick">한 줄 정의</p>
+    <h2 class="title">새벽 일 앞뒤로, 몇 번만 누르면<br>세 가지를 받는 휴대폰 도구</h2>
+  </div>
+  <div class="col" style="gap:22px">
+    <div class="lane t1"><p class="k">시세</p><p class="v">가락 · 오정 시세 카톡 글<small>새벽 일을 시작할 때</small></p></div>
+    <div class="lane t2"><p class="k">정산</p><p class="v">오늘 순이익과 거래처 영수증<small>일을 마칠 때</small></p></div>
+    <div class="lane t3"><p class="k">영상</p><p class="v">거래처에 보낼 15초 입고 영상<small>물건이 들어왔을 때</small></p></div>
+  </div>
+  <span class="pg">09</span>
+</section>
+
+<!-- 5 누구·언제 -->
+<section class="s">
+  <span class="zone"><b>2</b>기획 · PRD</span><span class="who">오늘 오정 · AX 6조</span>
+  <div class="col" style="gap:20px">
+    <p class="kick">누구 · 언제 · 어디서 · 하지 않는 것</p>
+    <h2 class="title">대상은 청과 중도매인, 먼저 다섯 명</h2>
+  </div>
+  <div class="tags">
+    <div class="tag"><p class="k">누구</p><p class="m">청과 중도매인</p><p class="d">먼저 젊은 상인 5명쯤 (47명 중)</p></div>
+    <div class="tag"><p class="k">언제</p><p class="m">새벽 3시 반 ~ 오전 11시</p><p class="d">시작할 때 시세, 들어오면 영상, 끝나면 정산</p></div>
+    <div class="tag"><p class="k">어디서</p><p class="m">휴대폰 링크 하나</p><p class="d">앱 설치 없음. 카톡 · 엑셀 위에서</p></div>
+    <div class="tag"><p class="k">하지 않는 것</p><p class="m">자동 게시 · 자동 발송</p><p class="d">농협 로그인 연동, 판매가 · 매출 추정</p></div>
+  </div>
+  <span class="pg">09</span>
+</section>
+
+<section class="s crate" data-sign="5부 · 만든 과정">
+  <div class="frame"></div>
+  <span class="zone"><b>5</b>부</span><span class="who">오늘 오정 · AX 6조</span>
+  <div class="row" style="align-items:center;gap:80px">
+    <div class="stamp">5</div>
+    <div class="col" style="gap:28px">
+      <h2 class="name">만든 과정</h2>
+      <p class="line2">듣고, 만들고, 공격받고, 고쳤다</p>
+    </div>
+  </div>
+  <span class="pg">27</span>
+</section>
+
+<!-- 6 낙찰 모니터 -->
+<section class="s" style="gap:34px;padding-top:140px">
+  <span class="zone"><b>5</b>만든 과정</span><span class="who">오늘 오정 · AX 6조</span>
+  <h2 class="title" style="font-size:80px">공격받은 곳을 고치고, 다시 쟀다</h2>
+  <div class="mon">
+    <div class="hd"><span>가상 상인 1000명에게 같은 일을 시킴</span><span>고치기 전</span><span>고친 뒤</span></div>
+    <div class="r"><p class="what">하려던 일을 끝낸 상인</p><p class="was">87.9%</p><p class="now flap">92.1%</p></div>
+    <div class="r"><p class="what">시세 카톡 글 보내기</p><p class="was">79.5%</p><p class="now flap">92%</p></div>
+    <div class="r"><p class="what">연휴 다음 날 열었을 때 성공</p><p class="was">14.5%</p><p class="now flap">100%</p></div>
+    <div class="r"><p class="what">찾은 품목이 서울 값으로 열림</p><p class="was">443명</p><p class="now flap">0명</p></div>
+    <div class="r weak"><p class="what">카톡 안내문 끝까지 (가장 약한 곳)</p><p class="was">11.1%</p><p class="now flap">19.4%</p></div>
+  </div>
+  <p class="note">가상 상인의 행동은 <b>가설</b>입니다. 실제 반응은 12/15 시장에서 잽니다.</p>
+  <p class="src">출처: reviews/공방_1213/수정방안.md (1차) · 2차/통합_2차.md (2차, 200명)</p><span class="pg">30</span>
+</section>
+
+<!-- 7 시연 -->
+<section class="s dock" data-sign="6부 · 시연">
+  <span class="zone"><b>6</b>시연 · 결과</span><span class="who">오늘 오정 · AX 6조</span>
+  <p class="kick" style="color:#14100A">시연</p>
+  <h2 class="hero">직접 보여 드리겠습니다</h2>
+  <div class="row" style="gap:56px;margin-top:40px">
+    <div class="grow step"><p class="n">1 · 아침 시세</p><p class="t">카톡 글 만들기 → 보내기</p></div>
+    <div class="grow step"><p class="n">2 · 정산</p><p class="t">예시 파일 → 순이익 · 영수증</p></div>
+    <div class="grow step"><p class="n">3 · 홍보 영상</p><p class="t">예시 사진 → 15초 영상</p></div>
+  </div>
+  <span class="pg">33</span>
+</section>
+
+</main>
+<div class="hud"><i></i></div>
+<p class="help">→ · 스페이스 · 클릭: 다음 &nbsp; ←: 이전 &nbsp; F: 전체 화면 &nbsp; R: 이 장 다시</p>
+<script>
+(function(){
+  var deck=document.querySelector('.deck'), S=[].slice.call(deck.querySelectorAll(':scope>section.s'));
+  var STILL=/still/.test(location.search), reduce=STILL||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(STILL){S.forEach(function(x){x.classList.add('still');});document.querySelector('.help').remove();}
+  function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);deck.style.transform='scale('+k+') translate(-50%,-50%)';}
+  addEventListener('resize',fit);fit();
+
+  // 전광판 숫자를 글자판으로 나누기
+  deck.querySelectorAll('.flap').forEach(function(el){
+    var t=el.textContent; el.dataset.fin=t;
+    el.innerHTML=t.split('').map(function(c){var cls=/\d/.test(c)?'tile':(c==='.'?'tile dot':'tile u');return '<span class="'+cls+'">'+c+'</span>';}).join('');
+  });
+  // 제목 줄 나누기, 차례 정하기
+  S.forEach(function(sec){
+    sec.querySelectorAll('.title,.hero,.name').forEach(function(t){
+      t.innerHTML=t.innerHTML.split(/<br\s*\/?>/i).map(function(p,i){return '<span class="ln"><i style="--lt:'+(40+i*60)+'">'+p.trim()+'</i></span>';}).join('');
+    });
+    var SEL='.kick,.body,.sub,.chips,.clip,.facts>*,.ask,.lane,.tag,.mon .r,.mon .hd,.note,.step,.phone,.stamp,.line2,.spec,.src';
+    var got=[];
+    sec.querySelectorAll(SEL).forEach(function(el){
+      for(var p=el.parentElement;p&&p!==sec;p=p.parentElement){if(got.indexOf(p)>=0)return;}
+      got.push(el);
+    });
+    var n=sec.querySelectorAll('.ln').length, base=n?100+n*60:40;
+    got.forEach(function(el,i){el.style.setProperty('--d',el.classList.contains('kick')?0:base+i*50);el.classList.add('a');});
+  });
+  // 글자판이 빠르게 돌다가 왼쪽부터 멈춘다
+  function roll(sec){
+    if(reduce)return;
+    sec.querySelectorAll('.flap').forEach(function(el){
+      var tiles=[].slice.call(el.querySelectorAll('.tile:not(.u):not(.dot)')), fin=tiles.map(function(t){return t.textContent;});
+      var row=el.closest('.a'), d=row?Number(row.style.getPropertyValue('--d'))||0:0, t0=null, last=0;
+      tiles.forEach(function(t){t.textContent='0';});
+      setTimeout(function(){requestAnimationFrame(function step(ts){t0=t0||ts;var e=ts-t0,done=true;
+        if(ts-last>45){last=ts;tiles.forEach(function(t,i){ if(e<220+i*90){done=false;t.textContent=String(Math.floor(Math.random()*10));} else t.textContent=fin[i];});}
+        else done=false;
+        if(e<220+tiles.length*90+60||!done)requestAnimationFrame(step); else tiles.forEach(function(t,i){t.textContent=fin[i];});});},d+80);
+    });
+  }
+
+  // 넘김: 앞 장 윗반이 접혀 내려가고, 새 장 아랫반이 펴진다 (부 표지는 여섯 줄이 차례로)
+  var cur=-1, hud=document.querySelector('.hud i'), run=null;
+  function still(sec,on){var c=sec.cloneNode(true);c.classList.add('still');c.classList.remove('cur');c.classList.toggle('on',!!on);c.style.visibility='visible';return c;}
+  function piece(src,top,bot){var c=src.cloneNode(true);c.style.clipPath='inset('+top+'px 0 '+(1080-bot)+'px 0)';return c;}
+  function finish(){if(run)run.end();}
+  function flip(prev,next,dir){
+    // 판 전체가 여러 줄로 나뉘어, 위에서 아래로 물결처럼 차례로 뒤집힌다.
+    // 새 장은 완성된 모습 그대로 판에 실려 들어온다 (빈 판이 보였다가 글자가 뜨는 끊김이 없다).
+    var big=next.classList.contains('crate')||next.classList.contains('dock')||prev.classList.contains('crate');
+    var SL=/slow/.test(location.search)?10:1, N=big?10:6, H=1080/N;
+    var T1=(big?190:170)*SL, T2=(big?260:240)*SL, ST=(big?34:30)*SL;
+    var P=still(prev,true), Q=still(next,true), ov=document.createElement('div'); ov.className='flip';
+    var anims=[], PER='perspective(1800px) ';
+    function layer(el,css){var d=document.createElement('i');d.className='fx';d.style.cssText=css;el.appendChild(d);return d;}
+    for(var r=0;r<N;r++){
+      var y0=r*H, ym=y0+H/2, y1=y0+H, k=dir>0?r:N-1-r, t0=k*ST;
+      var aT=dir>0?y0:ym, aB=dir>0?ym:y1, bT=dir>0?ym:y0, bB=dir>0?y1:ym;
+      var A=piece(Q,aT,aB), B=piece(P,bT,bB), F1=piece(P,aT,aB), F2=piece(Q,bT,bB);
+      [A,B,F1,F2].forEach(function(x){x.style.transformOrigin='50% '+ym+'px';ov.appendChild(x);});
+      var s1=dir>0?-90:90, s2=dir>0?90:-90;
+      F2.style.transform=PER+'rotateX('+s2+'deg)';
+      // 1) 앞 장 반쪽이 떨어진다: 기울수록 어두워지고, 등 쪽에 빛이 스친다
+      anims.push(F1.animate([{transform:PER+'rotateX(0deg)'},{transform:PER+'rotateX('+s1+'deg)'}],{duration:T1,delay:t0,easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'}));
+      var g1=layer(F1,'background:linear-gradient('+(dir>0?'180deg':'0deg')+',rgba(255,214,140,.0),rgba(255,214,140,.35));opacity:0');
+      anims.push(g1.animate([{opacity:0},{opacity:1,offset:.55},{opacity:.2}],{duration:T1,delay:t0,fill:'forwards'}));
+      var d1=layer(F1,'background:#000;opacity:0');
+      anims.push(d1.animate([{opacity:0},{opacity:.55}],{duration:T1,delay:t0,easing:'ease-in',fill:'forwards'}));
+      // 드러난 새 장 반쪽은 그늘에서 밝아진다
+      var dA=layer(A,'background:#000;opacity:.6');
+      anims.push(dA.animate([{opacity:.6},{opacity:0}],{duration:T1+T2*.6,delay:t0,easing:'ease-out',fill:'forwards'}));
+      // 2) 새 장 반쪽이 펴진다: 그늘에서 나와 제자리에 선다
+      anims.push(F2.animate([{transform:PER+'rotateX('+s2+'deg)'},{transform:PER+'rotateX(0deg)'}],{duration:T2,delay:t0+T1,easing:'cubic-bezier(0,.55,.25,1)',fill:'both'}));
+      var d2=layer(F2,'background:#000;opacity:.5');
+      anims.push(d2.animate([{opacity:.5},{opacity:0}],{duration:T2,delay:t0+T1,easing:'ease-out',fill:'both'}));
+      // 앞 장의 남은 반쪽 위로 떨어지는 판의 그림자가 진다
+      var dB=layer(B,'background:#000;opacity:0');
+      anims.push(dB.animate([{opacity:0},{opacity:.45}],{duration:T1+T2*.5,delay:t0,easing:'ease-in',fill:'forwards'}));
+      // 3) 접히는 선에 등불색 빛줄
+      var ln=document.createElement('b');ln.className='hinge';ln.style.top=(ym-1)+'px';ov.appendChild(ln);
+      anims.push(ln.animate([{opacity:0,transform:'scaleX(.2)'},{opacity:1,transform:'scaleX(1)',offset:.45},{opacity:0,transform:'scaleX(1)'}],{duration:T1+T2,delay:t0,easing:'ease-out',fill:'both'}));
+    }
+    // 판 전체에 아주 약한 깊이감: 넘기는 동안 살짝 물러났다 돌아온다
+    anims.push(ov.animate([{transform:'scale(1)'},{transform:'scale(.985)',offset:.4},{transform:'scale(1)'}],{duration:(N-1)*ST+T1+T2,easing:'cubic-bezier(.4,0,.2,1)'}));
+    deck.appendChild(ov);
+    prev.classList.remove('cur','on','landed'); next.classList.add('cur','on','landed');
+    var done=false, total=(N-1)*ST+T1+T2, tm=setTimeout(function(){run&&run.end();},total+30);
+    run={end:function(){if(done)return;done=true;clearTimeout(tm);anims.forEach(function(a){a.cancel();});ov.remove();roll(next);run=null;}};
+  }
+  function shutter(prev,next,dir){
+    var SL=/slow/.test(location.search)?10:1, DOWN=330*SL, HOLD=300*SL, UP=520*SL;
+    var ov=document.createElement('div');ov.className='shut';
+    var stripes=[['#D8332B',3],['#2F6CC0',8],['#E8B52A',13],['#D8332B',18],['#2F6CC0',23],['#E8B52A',28]];
+    ov.innerHTML='<div class="cur">'+stripes.map(function(x){return '<i class="stripe" style="--c:'+x[0]+';top:'+(x[1]*30+60)+'px"></i>';}).join('')+
+      '<div class="sign"><b>'+next.dataset.sign+'</b><small>오늘 오정</small></div><div class="rail"></div></div><div class="box"></div>';
+    var cu=ov.querySelector('.cur'), anims=[];
+    // 내려온다: 무게가 실려 점점 빨라지다가 바닥에 '쿵'
+    anims.push(cu.animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],{duration:DOWN,easing:'cubic-bezier(.5,0,.95,.5)',fill:'forwards'}));
+    anims.push(ov.animate([{translate:'0 0'},{translate:'0 7px',offset:.3},{translate:'0 0'}],{duration:160*SL,delay:DOWN,easing:'ease-out'}));
+    anims.push(document.querySelector('.deck>section.s.cur').animate([{translate:'0 0'},{translate:'0 7px',offset:.3},{translate:'0 0'}],{duration:160*SL,delay:DOWN,easing:'ease-out'}));
+    var sg=ov.querySelector('.sign');
+    anims.push(sg.animate([{transform:'translateX(-50%) rotate(0deg)'},{transform:'translateX(-50%) rotate(-1.2deg)',offset:.4},{transform:'translateX(-50%) rotate(0deg)'}],{duration:260*SL,delay:DOWN,easing:'ease-out'}));
+    // 올라간다: 천천히 들리다가 휙 감긴다. 틈으로 가게 불빛이 샌다
+    anims.push(cu.animate([{transform:'translateY(0)'},{transform:'translateY(-100%)'}],{duration:UP,delay:DOWN+HOLD,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'}));
+    deck.appendChild(ov);
+    var swapped=false;
+    function swap(){if(swapped)return;swapped=true;prev.classList.remove('cur','on','landed');next.classList.add('cur','on','landed');}
+    var done=false, t1=setTimeout(swap,DOWN), tm=setTimeout(function(){run&&run.end();},DOWN+HOLD+UP+40);
+    run={swapAt:DOWN,swap:swap,end:function(){if(done)return;done=true;clearTimeout(t1);clearTimeout(tm);swap();anims.forEach(function(a){a.cancel();});ov.remove();roll(next);run=null;}};
+  }
+  function show(n,dir){
+    n=Math.max(0,Math.min(S.length-1,n));if(n===cur)return;finish();
+    var prev=S[cur],next=S[n];cur=n;hud.style.width=((n+1)/S.length*100)+'%';history.replaceState(null,'','#'+(n+1));
+    next.classList.remove('on','landed');void next.offsetWidth;
+    if(!prev||reduce){if(prev)prev.classList.remove('cur','on','landed');next.classList.add('cur','on');roll(next);return;}
+    if(next.dataset.sign&&dir>0)shutter(prev,next,dir); else flip(prev,next,dir);
+  }
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(cur+1,1);}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(cur-1,-1);}
+    else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+    else if(e.key==='r'||e.key==='R'){var c=S[cur];c.classList.remove('on','landed');void c.offsetWidth;c.classList.add('on');roll(c);}
+  });
+  addEventListener('click',function(e){show(e.clientX>innerWidth*.3?cur+1:cur-1,e.clientX>innerWidth*.3?1:-1);});
+  addEventListener('hashchange',function(){var n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==cur)show(n,n>cur?1:-1);});
+  var help=document.querySelector('.help');setTimeout(function(){help.classList.add('hide');},4000);
+  var fm=location.search.match(/from=(\d+)&freeze=(\d+)/);
+  if(fm){show(+fm[1]-1,1);var keep=setTimeout;show(+fm[1],1);var t=+fm[2];
+    if(run){run.end=function(){};if(run.swapAt!=null&&t>=run.swapAt)run.swap();}
+    document.getAnimations().forEach(function(a){a.pause();a.currentTime=t;});}
+  else show((parseInt(location.hash.slice(1),10)||1)-1,1);
+})();
+</script>
+</body>
+</html>

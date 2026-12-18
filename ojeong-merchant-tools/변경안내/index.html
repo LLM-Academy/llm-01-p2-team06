@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오정시장 도구 12/11 바뀐 것</title>
+<meta name="claude:search" content="도매시장 상인용 휴대폰 도구가 하루 동안 무엇이 바뀌었는지 팀원에게 알리는 변경 안내 페이지. 입고 영상의 예전·지금 화면 비교, 거래처 그룹 카톡 보내기와 정산 장부 예시 설명, 하루 변경 기록 표, 휴대폰 시험 부탁 목록이 있다. 라일락 바탕에 짙은 자두색 띠와 라임 표시를 쓴 변경 기록(체인지로그) 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE 팀원에게 보내는 변경 안내: 가장 큰 변화 먼저, 짧고 구체적으로
+   IDEA 시제품 사이트의 경매 전광판(짙은 자두 판 + 라임)을 빌린 '바뀐 것 게시판'
+   PICTURE 첫 띠에 입고 영상 예전 장면 2컷 → 지금 장면 2컷, 바뀐 글자를 아래에 나란히
+   COLOUR 라일락 바탕 #F7F5FB, 자두 #2A1F3D, 라임 #D9F06A, 보라 링크 #5B3FD6
+   TYPE Pretendard 하나, 굵기로 위계
+   LAYOUT 노트북: 제목 위, 예전|지금 두 무리 아래 / 휴대폰: 예전 줄, 지금 줄 차례로 */
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F5FB,#1A1326);--surface:light-dark(#FFFFFF,#251C35);--soft:light-dark(#ECE7F8,#2E2442);
+--ink:light-dark(#1E1729,#F2EEFA);--ink2:light-dark(#554A68,#C9C0DD);--line:light-dark(#CFC6E3,#463A5E);
+--plum:#2A1F3D;--lime:#D9F06A;--link:light-dark(#5B3FD6,#B9A8FF);--ok:light-dark(#2F6B2A,#B7E39A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;font-variant-numeric:tabular-nums}
+img{max-width:100%;display:block}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+p{margin:0}
+
+.board{background:var(--plum);color:#fff;padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,48px)}
+.board .who{color:#D9D1EC;font-size:15px}
+.board h1{font-size:clamp(32px,5.2vw,50px);font-weight:800;margin-top:10px;max-width:17em}
+.board .lead{color:#E7E1F5;font-size:17px;max-width:46em;margin-top:14px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--lime);color:var(--plum);font-weight:700;text-decoration:none;margin-top:20px}
+.go:focus-visible{outline-color:var(--lime)}
+.ba{display:grid;grid-template-columns:minmax(0,500px) auto minmax(0,500px);justify-content:start;gap:clamp(12px,2vw,28px);align-items:start;margin-top:clamp(26px,4vw,40px)}
+.side h2{font-size:17px;font-weight:700;color:#D9D1EC;margin-bottom:10px}
+.side.now h2{color:var(--lime)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shots img{border-radius:14px;aspect-ratio:9/16;height:auto;object-fit:cover;width:100%;border:3px solid #120C1C}
+.side.now .shots img{border-color:var(--lime)}
+.words{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:15px}
+.words li{padding:8px 12px;border-radius:10px;background:#3A2C55}
+.side.old .words li{color:#C9C0DD;text-decoration:line-through;text-decoration-color:#8C80A8}
+.side.now .words li{background:#3F3A1C;color:#F3F8D4}
+.arrow{align-self:center;color:var(--lime);font-size:34px;font-weight:800;padding-top:30px}
+
+.sec{padding:clamp(36px,5vw,60px) 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec h2{font-size:clamp(26px,3.6vw,34px);font-weight:800}
+.sec .point{font-size:18px;margin-top:10px;max-width:46em}
+.chg{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:clamp(16px,3vw,40px);margin-top:26px;padding:clamp(18px,2.6vw,28px);background:var(--surface);border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.chg h3{font-size:clamp(20px,2.4vw,24px);font-weight:800}
+.chg .where{color:var(--ink2);font-size:14.5px;margin-top:6px}
+.chg ul{margin:14px 0 0;padding-left:1.1em}
+.chg li{margin:6px 0}
+.chg li b{font-weight:700}
+.chg figure{margin:0}
+.chg figure img{border-radius:16px;border:5px solid var(--plum);width:100%;height:auto;aspect-ratio:390/600;object-fit:cover;object-position:top;background:var(--plum)}
+.chg figcaption{font-size:13.5px;color:var(--ink2);margin-top:8px;line-height:1.45}
+.chg.nopic{grid-template-columns:minmax(0,1fr)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}
+.cols ul{margin-top:6px}
+
+.scroll{overflow-x:auto;margin-top:18px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;background:var(--soft);font-weight:700;font-size:14.5px;color:var(--ink2);white-space:nowrap}
+td.t{white-space:nowrap;color:var(--ink2)}
+td.k{white-space:nowrap;font-weight:700}
+tr.me td{background:color-mix(in srgb,var(--lime) 22%,transparent)}
+.note{color:var(--ink2);font-size:14.5px;margin-top:12px}
+
+.tform{margin-top:20px;padding:clamp(16px,2.4vw,24px);background:var(--surface);border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.tform label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.tform input,.tform textarea{font:inherit;font-weight:500;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;width:100%}
+.tform textarea{resize:vertical;min-height:90px}
+.tform .phone{max-width:420px}
+.ask{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:t}
+.ask li{padding:16px;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}
+.ask b{display:block;font-weight:700}
+.ask b::before{counter-increment:t;content:counter(t) ". "}
+.ask small{display:block;color:var(--ink2);font-size:14.5px;margin:2px 0 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.seg button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.seg button[aria-checked=true][data-v=ok]{background:var(--lime);border-color:var(--lime);color:var(--plum)}
+.seg button[aria-checked=true][data-v=no]{background:#E25C4B;border-color:#E25C4B;color:#fff}
+.seg button[aria-checked=true][data-v=skip]{background:var(--soft);border-color:var(--ink2)}
+.save{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.go.dark{background:var(--plum);color:#fff;border:0;font:inherit;font-weight:700;cursor:pointer;margin-top:0}
+.go.dark:disabled{opacity:.5;cursor:default}
+.st{color:var(--ink2);font-size:14.5px}
+.rh{font-size:clamp(20px,2.4vw,24px);font-weight:800;margin-top:30px}
+.res{margin-top:12px;display:grid;gap:10px}
+.empty{color:var(--ink2);padding:16px;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.card{padding:14px 16px;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.card .top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.card .who{font-weight:800}.card .ph{color:var(--ink2)}.card .when{color:var(--ink2);font-size:13.5px;margin-left:auto}
+.card ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.card li{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--ink2)}
+.card li.ok{background:color-mix(in srgb,var(--lime) 55%,transparent);color:var(--ink)}
+.card li.no{background:#E25C4B;color:#fff}
+.card .m{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+footer{padding:26px 0 40px;color:var(--ink2);font-size:14.5px;border-top:1px solid var(--line)}
+
+@media(max-width:860px){.chg{grid-template-columns:minmax(0,1fr) 190px}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+.ba{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center;padding:0}
+.chg{grid-template-columns:minmax(0,1fr)}.chg figure{max-width:240px}
+.ask{grid-template-columns:minmax(0,1fr)}
+table{font-size:14.5px}th,td{padding:10px 12px}
+.log thead{display:none}.log tr{display:block;padding:10px 4px;border-top:1px solid var(--line)}.log tr:first-child{border-top:0}
+.log td{display:block;border:0;padding:2px 12px;white-space:normal!important}.log td.t,.log td.k{display:inline-block;padding-right:0}
+.log tr.me{background:color-mix(in srgb,var(--lime) 22%,transparent)}.log tr.me td{background:none}
+}
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="wrap">
+    <p class="who">오정시장 상인 도구 · 팀 공유 · 2026년 12월 11일</p>
+    <h1>입고 영상이 도매상 → 거래처용으로 바뀌었어요</h1>
+    <p class="lead">영상 만들기는 소매 손님 홍보에서 거래처에 보내는 '오늘 입고 안내'로 바뀌었고, 거래처 그룹을 골라 카톡으로 보낼 수 있어요. 정산에는 장부 작성 예시를 넣었고, 검토에서 찾은 오류를 고쳤어요. 모두 정식 주소에 반영했습니다.</p>
+    <a class="go" href="https://ojeong-merchant-tools.vercel.app">정식 주소 열기 (ojeong-merchant-tools.vercel.app)</a>
+    <div class="ba" aria-label="입고 영상 예전 장면과 지금 장면 비교">
+      <div class="side old">
+        <h2>예전 영상 (소매 손님 홍보)</h2>
+        <div class="shots"><img src="img/old-7.webp" alt="예전 영상 장면: 이렇게 팔아요, 5kg 박스도 있어요" width="360" height="640"><img src="img/old-13.webp" alt="예전 영상 끝 장면: 방문 전 전화 주세요, 소량 구매 가능, 배달 문의 환영" width="360" height="640"></div>
+        <ul class="words"><li>이렇게 팔아요</li><li>방문 전 전화 주세요 · 소량 구매 가능 · 배달 문의 환영</li></ul>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="side now">
+        <h2>지금 영상 (거래처 입고 안내)</h2>
+        <div class="shots"><img src="img/new-7.webp" alt="지금 영상 장면: 오늘 물건은요, 나주시농협 표준규격품, 5kg 상자도 있어요" width="360" height="640"><img src="img/new-13.webp" alt="지금 영상 끝 장면: 주문·문의 전화 주세요" width="360" height="640"></div>
+        <ul class="words"><li>오늘 물건은요</li><li>주문·문의 전화 주세요</li></ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="sec" id="big">
+    <h2>크게 바뀐 것</h2>
+    <p class="point">팀원이 시연하거나 설명할 때 알아야 할 변화 네 가지입니다.</p>
+
+    <article class="chg">
+      <div>
+        <h3>영상 만들기 → '오늘 입고 영상', 거래처 그룹에 카톡 보내기</h3>
+        <p class="where">화면: <a href="https://ojeong-merchant-tools.vercel.app/reel.html">영상 만들기</a> 6번 '거래처 그룹에 보내기'</p>
+        <ul>
+          <li>문구가 모두 <b>도매상 → 거래처</b> 방향입니다. AI가 쓰는 카톡 글도 인사말·해시태그 없이 "주문·문의"로 끝납니다.</li>
+          <li><b>거래처 그룹</b>(그룹 이름·거래처·인사말)을 만들면, 고른 그룹 인사말이 붙은 글이 준비됩니다.</li>
+          <li><b>카톡으로 보내기</b>를 누르면 공유 창에서 카카오톡 → 그 그룹 단톡방을 고릅니다. 그룹마다 단톡방을 하나씩 두는 것을 권합니다.</li>
+          <li><b>아이폰은 영상만</b> 넘어가고 글은 미리 복사돼 있어 붙여 넣습니다. 공유가 안 되는 휴대폰은 <b>영상 저장 + 글 복사</b>로 보냅니다.</li>
+          <li>그룹은 <b>그 휴대폰에만</b> 저장됩니다(서버 저장 없음). 다른 휴대폰으로는 '그룹 파일 내보내기 → 불러오기'로 옮깁니다.</li>
+          <li>카톡 안에서 링크를 열면 "오른쪽 위 ⋮ → 다른 브라우저로 열기" 안내가 뜹니다.</li>
+        </ul>
+      </div>
+      <figure><img src="img/reel.webp" alt="거래처 그룹에 보내기 화면: 식당 거래처를 고르면 인사말이 붙은 카톡 글과 카톡으로 보내기 버튼" width="600" height="1298" loading="lazy"><figcaption>식당 거래처 그룹을 고른 모습 (버튼 글은 아이폰 기준)</figcaption></figure>
+    </article>
+
+    <article class="chg">
+      <div>
+        <h3>정산 파일 칸에 '판매 장부는 이렇게 적어 주세요' 예시</h3>
+        <p class="where">화면: <a href="https://ojeong-merchant-tools.vercel.app/settle.html">정산</a> '파일로 한 번에 넣기' 아래</p>
+        <ul>
+          <li>엑셀처럼 생긴 <b>예시 시트 그림</b>(출고일·거래처·품종·규격·수량·판매 단가·판매 금액)을 넣었습니다.</li>
+          <li>지킬 것 4가지: 맨 윗줄에 열 이름 / 한 줄에 거래처 하나·품종 하나 / 품종·규격은 낙찰 내역과 같은 글자로, 숫자 칸엔 숫자만 / 구글 시트는 xlsx로 받아서.</li>
+          <li><b>예시 장부 파일(xlsx) 받기</b> 링크가 있습니다. 농협 낙찰 내역은 고치지 말고 그대로 넣으면 됩니다.</li>
+          <li>예시 표를 실제로 정산에 넣어 합계 1,785,000원, 순이익 169,500원(기타 비용 150,000원 포함)이 나오는지 시험으로 확인했습니다.</li>
+        </ul>
+      </div>
+      <figure><img src="img/settle-sheet.webp" alt="정산 화면의 판매·거래처 장부 예시 시트와 작성 규칙 4가지" width="600" height="1185" loading="lazy"><figcaption>휴대폰에서는 표를 옆으로 밀어 봅니다</figcaption></figure>
+    </article>
+
+    <article class="chg">
+      <div>
+        <h3>크기·등급별 시세</h3>
+        <p class="where">화면: <a href="https://ojeong-merchant-tools.vercel.app/live.html">실시간 시세</a> '크기·등급별 값', 밤 11시대 시세 카톡</p>
+        <ul>
+          <li>상인 조언("과일별 등급이 나뉘면 좋겠다")을 반영해, 품목마다 물량 많은 <b>등급·크기 3개까지</b> 전날 같은 등급과 비교합니다.</li>
+          <li>사과 "몇 과"는 다이 전반·후반으로 바꿔 적고, 등급 기록이 없으면 "등급 기록 없음"을 붙입니다.</li>
+          <li>등급은 경매 뒤 늦게 올라오는 정산 기록에만 있어, 화면의 등급별 값은 <b>하루 전 기록</b>입니다.</li>
+        </ul>
+      </div>
+      <figure><img src="img/live-top.webp" alt="실시간 시세의 크기·등급별 값 보기: 딸기 설향 2kg 상자 특 특대 27,025원" width="600" height="1298" loading="lazy"><figcaption>'크기·등급별 값' 보기</figcaption></figure>
+    </article>
+
+    <article class="chg nopic">
+      <div>
+        <h3>이름 맞추기와 검토에서 고친 것</h3>
+        <div class="cols">
+          <div><p class="where">이름·첫 화면</p><ul>
+            <li>'홍보 영상'을 <b>'오늘 입고 영상'</b>으로 통일 (첫 화면 타일·아래 메뉴·1분 시연·안내문·따라 하기)</li>
+            <li>1분 시연은 "거래처 카톡 글 → 보내기 전 확인 → 카톡으로 보내기"로 바꿈</li>
+            <li>첫 화면 예시 영상을 <b>같은 12/10 사진으로 도매 문구로 다시 만듦</b> (위 비교 그림)</li>
+          </ul></div>
+          <div><p class="where">검토에서 찾아 고친 것</p><ul>
+            <li>AI 글을 받은 뒤 품목·산지를 고쳐도 카톡 글엔 옛 값이 나가던 <b>오류</b> 고침</li>
+            <li>"이 휴대폰에 기억하기" 설명을 실제와 맞춤 (거래처 그룹도 휴대폰에 남음)</li>
+            <li>아이폰 보내기 버튼 글, 그룹 파일 받기 시간(4초 → 60초), 그룹 불러오기 결과 문구</li>
+            <li>키보드·화면 낭독기로 그룹 고르기·영상 저장·정산 예시 표를 쓸 수 있게</li>
+          </ul></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec" id="log">
+    <h2>오늘 하루 바뀐 기록</h2>
+    <p class="point">12/11 하루 동안 올린 변경입니다. 최근 것이 위에 있고, 색칠한 줄이 위에서 설명한 것입니다.</p>
+    <div class="scroll"><table class="log">
+      <thead><tr><th>시각</th><th>어디</th><th>바뀐 것</th></tr></thead>
+      <tbody>
+        <tr class="me"><td class="t">18:10</td><td class="k">첫 화면</td><td>예시 입고 영상을 도매 문구로 다시 만듦, 시연 글 '어제' → '오늘'</td></tr>
+        <tr class="me"><td class="t">18:04</td><td class="k">영상·정산</td><td>검토에서 찾은 오류·문구·접근성 고침, 첫 화면에 12/10 영상·사진 다시 넣음 (직접 찍은 사진 확인)</td></tr>
+        <tr class="me"><td class="t">17:53</td><td class="k">사이트 전체</td><td>'홍보 영상' → '오늘 입고 영상'으로 이름 통일, 시연은 거래처 카톡 보내기로</td></tr>
+        <tr class="me"><td class="t">17:48</td><td class="k">정산</td><td>파일 칸에 판매 장부 시트 작성 예시</td></tr>
+        <tr class="me"><td class="t">17:48</td><td class="k">영상</td><td>오늘 입고 영상과 거래처 그룹 카톡 보내기</td></tr>
+        <tr><td class="t">16:31</td><td class="k">정산</td><td>파일 넣기(엑셀·CSV·PDF)와 AI 설명, 도매정산시트 거래처 열 읽기</td></tr>
+        <tr><td class="t">16:00</td><td class="k">영상</td><td>동영상 편집 칸 (원하는 부분 골라 넣기)</td></tr>
+        <tr><td class="t">15:54</td><td class="k">사이트 전체</td><td>휴대폰 아래 메뉴 (처음·시세·영상·안내문·정산)</td></tr>
+        <tr><td class="t">15:49</td><td class="k">영상</td><td>사진 끌어다 놓기·순서 바꾸기, 짧은 동영상 넣기</td></tr>
+        <tr><td class="t">15:09</td><td class="k">영상·시세·안내문</td><td>AI가 글 쓰고 휴대폰이 15초 영상 녹화, 시세 크기별 값·품목 검색, 거래처 카톡 안내문 화면</td></tr>
+        <tr><td class="t">13:00</td><td class="k">시세</td><td>실시간 경매 시세 화면, 시세 카톡을 그날 밤 11시대에 그날 기록으로, 따라 하기 화면</td></tr>
+        <tr><td class="t">12:33</td><td class="k">발표 자료</td><td>발표 자료 v2: 사이트 디자인으로 16장, 영수증 AI 포함</td></tr>
+        <tr><td class="t">11:59</td><td class="k">정산</td><td>영수증 사진 AI 분류 (월 $10 한도 전용 워크스페이스)</td></tr>
+        <tr><td class="t">11:41</td><td class="k">시세 카톡</td><td>카카오 연결 때 동의했는데도 막히던 문제 고침</td></tr>
+        <tr><td class="t">11:19</td><td class="k">시세 카톡</td><td>등급·크기별 값, 오정 줄에 같은 규격 가락 값, 카톡 글 나누기</td></tr>
+        <tr><td class="t">10:24</td><td class="k">사이트 전체</td><td>새 색(라일락·자두)·경매 전광판으로 전체 리뉴얼, 발표 자료 화면 분리</td></tr>
+        <tr><td class="t">08:29</td><td class="k">기획</td><td>기획 묶음 추가 (기획 의도·기능명세·와이어프레임·발표 자료)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">기록 출처: 저장소 <a href="https://github.com/jnsnmn98-ops/video-agent-team">video-agent-team</a>의 reels-3-team 브랜치 커밋 (PR #2). 시각은 커밋 시각입니다.</p>
+  </section>
+
+  <section class="sec" id="ask">
+    <h2>팀원에게 부탁: 휴대폰으로 해 보고 결과 남겨 주세요</h2>
+    <p class="point">컴퓨터에서 휴대폰 화면 크기로만 확인했어요. 실제 휴대폰에서 아래 네 가지를 해 보고, 이 페이지에 바로 결과를 남겨 주세요. 남긴 결과는 이 페이지를 여는 팀원 모두에게 보여요.</p>
+    <form id="tf" class="tform" novalidate>
+      <label class="phone"><span>휴대폰 기종</span><input id="phone" name="phone" maxlength="60" placeholder="예: 아이폰 15, 갤럭시 S24" autocomplete="off"></label>
+      <ol class="ask">
+        <li><b>영상 만들고 카톡으로 보내기</b><small>영상 만들기에서 사진 2장 → 영상 만들기 → 그룹 하나 만들기 → 카톡으로 보내기 → 테스트 단톡방 고르기</small><div class="seg" role="radiogroup" aria-label="영상 만들고 카톡으로 보내기 결과" data-k="send"></div></li>
+        <li><b>받은 쪽에서 영상 재생</b><small>카톡에서 영상이 바로 재생되는지, 소리가 나는지</small><div class="seg" role="radiogroup" aria-label="받은 쪽에서 영상 재생 결과" data-k="play"></div></li>
+        <li><b>아이폰이면 글 붙여 넣기</b><small>영상이 간 뒤 입력칸을 길게 눌러 붙여 넣기 → 그룹 인사말이 붙은 글이 들어가는지 (갤럭시는 글이 같이 가는지)</small><div class="seg" role="radiogroup" aria-label="글 붙여 넣기 결과" data-k="paste"></div></li>
+        <li><b>그룹 파일 옮기기</b><small>'그룹 파일 내보내기'로 받은 파일을 다른 휴대폰에서 '불러오기'</small><div class="seg" role="radiogroup" aria-label="그룹 파일 옮기기 결과" data-k="groups"></div></li>
+      </ol>
+      <label class="memo"><span>막힌 곳·이상한 점</span><textarea id="memo" name="memo" rows="3" maxlength="600" placeholder="어느 단계에서 어떻게 됐는지 적어 주세요. 예: 카톡으로 보내기를 눌렀는데 카카오톡이 목록에 없었어요"></textarea></label>
+      <div class="save"><button type="submit" id="sv" class="go dark">결과 저장</button><p id="st" class="st" role="status" aria-live="polite"></p></div>
+    </form>
+
+    <h3 class="rh">팀원 결과</h3>
+    <div id="res" class="res"><p class="empty">결과를 불러오는 중이에요.</p></div>
+
+    <div class="links">
+      <a href="https://ojeong-merchant-tools.vercel.app/reel.html">영상 만들기</a>
+      <a href="https://ojeong-merchant-tools.vercel.app/settle.html">정산</a>
+      <a href="https://ojeong-merchant-tools.vercel.app/live.html">실시간 시세</a>
+      <a href="https://ojeong-merchant-tools.vercel.app/guide.html">따라 하기</a>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var TESTS=[['send','카톡 보내기'],['play','받은 쪽 재생'],['paste','글 붙여 넣기'],['groups','그룹 파일 옮기기']];
+  var OPTS=[['ok','됨'],['no','안 됨'],['skip','못 해 봄']];
+  var LBL={ok:'됨',no:'안 됨',skip:'못 해 봄'};
+  var form=document.getElementById('tf'),phone=document.getElementById('phone'),memo=document.getElementById('memo');
+  var sv=document.getElementById('sv'),st=document.getElementById('st'),res=document.getElementById('res');
+  var picks={send:'',play:'',paste:'',groups:''};
+  var db=null,user=null,me=null,mine=null,filled=false,dirty=false,saving=false;
+
+  // 됨 / 안 됨 / 못 해 봄 버튼
+  document.querySelectorAll('.seg').forEach(function(g){
+    var k=g.dataset.k;
+    OPTS.forEach(function(o,i){
+      var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+      b.dataset.v=o[0];b.textContent=o[1];b.setAttribute('aria-checked','false');b.tabIndex=i===0?0:-1;
+      b.addEventListener('click',function(){setPick(k,o[0]);dirty=true;b.focus();});
+      b.addEventListener('keydown',function(e){
+        var bs=[].slice.call(g.children),n=bs.indexOf(b);
+        if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();n=(n+1)%bs.length;}
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();n=(n+bs.length-1)%bs.length;}
+        else return;
+        setPick(k,bs[n].dataset.v);dirty=true;bs[n].focus();
+      });
+      g.appendChild(b);
+    });
+  });
+  function setPick(k,v){
+    picks[k]=v;
+    var g=document.querySelector('.seg[data-k="'+k+'"]');
+    [].forEach.call(g.children,function(b,i){
+      var on=b.dataset.v===v;b.setAttribute('aria-checked',on?'true':'false');
+      b.tabIndex=on||(!v&&i===0)?0:-1;
+    });
+  }
+  phone.addEventListener('input',function(){dirty=true;});
+  memo.addEventListener('input',function(){dirty=true;});
+
+  function lock(msg){sv.disabled=true;st.textContent=msg;}
+  lock('저장 기능을 준비하는 중이에요.');
+
+  function when(t){
+    if(!t)return'';var d=new Date(t);
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+  var lastDocs=[];
+  async function render(docs){
+    lastDocs=docs;
+    var rows=docs.map(function(d){return {id:d.id,v:d.data()||{}};})
+      .filter(function(r){return r.v&&r.v.tests;})
+      .sort(function(a,b){return (b.v.updated||0)-(a.v.updated||0);});
+    var names={};
+    if(user&&rows.length){try{names=await user.profiles(rows.map(function(r){return r.id;}))||{};}catch(e){}}
+    if(docs!==lastDocs)return;
+    res.textContent='';
+    if(!rows.length){res.appendChild(el('p','empty','아직 남긴 결과가 없어요. 위에서 처음으로 남겨 주세요.'));return;}
+    rows.forEach(function(r,i){
+      var c=el('article','card'),top=el('div','top');
+      var nm=(names[r.id]&&names[r.id].name)||'';
+      if(me&&r.id===me)nm=nm?nm+' (나)':'나';else if(!nm)nm='팀원';
+      top.appendChild(el('span','who',nm));
+      if(r.v.phone)top.appendChild(el('span','ph',String(r.v.phone).slice(0,60)));
+      top.appendChild(el('span','when',when(r.v.updated)));
+      c.appendChild(top);
+      var ul=el('ul');
+      TESTS.forEach(function(t){
+        var v=r.v.tests[t[0]];var li=el('li',LBL[v]?v:'',t[1]+' · '+(LBL[v]||'안 적음'));ul.appendChild(li);
+      });
+      c.appendChild(ul);
+      if(r.v.memo)c.appendChild(el('p','m',String(r.v.memo).slice(0,600)));
+      res.appendChild(c);
+    });
+  }
+
+  function fillMine(v){
+    if(filled||dirty||!v)return;filled=true;
+    phone.value=v.phone||'';memo.value=v.memo||'';
+    TESTS.forEach(function(t){var x=v.tests&&v.tests[t[0]];setPick(t[0],LBL[x]?x:'');});
+  }
+
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    if(!db||!me||saving)return;
+    var any=TESTS.some(function(t){return picks[t[0]];});
+    if(!any&&!memo.value.trim()){st.textContent='네 가지 중 하나 이상 고르거나 막힌 곳을 적어 주세요.';return;}
+    saving=true;sv.disabled=true;st.textContent='저장하는 중이에요.';
+    try{
+      await db.doc('results/'+me).set({phone:phone.value.trim().slice(0,60),memo:memo.value.trim().slice(0,600),
+        tests:{send:picks.send,play:picks.play,paste:picks.paste,groups:picks.groups},updated:Date.now()});
+      dirty=false;filled=true;st.textContent='저장했어요. 다시 고쳐 저장하면 내 결과가 바뀌어요.';
+    }catch(err){
+      st.textContent='저장하지 못했어요. 이 페이지에 결과를 남길 권한이 없을 수 있어요. 페이지를 보낸 사람에게 \'참여\' 권한을 달라고 해 주세요.';
+    }
+    saving=false;sv.disabled=false;
+  });
+
+  (async function(){
+    for(var w=0;w<25&&!(window.claude&&window.claude.use);w++)await new Promise(function(r){setTimeout(r,200);});
+    if(!window.claude||!window.claude.use){lock('결과 저장은 Claude 아티팩트 주소로 열었을 때만 돼요.');res.textContent='';res.appendChild(el('p','empty','이 화면에서는 팀원 결과를 볼 수 없어요.'));return;}
+    var timer=setTimeout(function(){res.textContent='';res.appendChild(el('p','empty','결과를 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'));},10000);
+    try{db=await window.claude.use('db');user=await window.claude.use('user');}catch(e){}
+    if(!db||!user){clearTimeout(timer);lock('Claude에 로그인해서 열면 결과를 남기고 볼 수 있어요.');res.textContent='';res.appendChild(el('p','empty','로그인하면 팀원 결과가 보여요.'));return;}
+    try{me=await user.id();}catch(e){}
+    if(me){sv.disabled=false;st.textContent='';}else lock('누가 남기는지 확인하지 못해 저장할 수 없어요.');
+    db.collection('results').onSnapshot(function(snap){
+      clearTimeout(timer);
+      var docs=snap.docs||[];
+      if(me){var m=docs.filter(function(d){return d.id===me;})[0];if(m)fillMine(m.data());}
+      render(docs);
+    },function(){clearTimeout(timer);res.textContent='';res.appendChild(el('p','empty','결과를 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'));});
+  })();
+})();
+</script>
+<footer><div class="wrap">2026년 12월 11일 정식 주소 기준 · 가게 이름(○○청과)·전화번호·정산 숫자는 예시 값입니다. 영상 사진(대추방울토마토)은 직접 찍었습니다.</div></footer>
+</body>
+</html>

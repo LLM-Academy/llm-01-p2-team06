@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오정시장 상인 도구 · 발표 (사이트 디자인판)</title>
+<!-- 사이트(아티팩트/styles/site.css)와 같은 색·글꼴·부품. Chrome --print-to-pdf 로 1920×1080 PDF를 만든다. -->
+<style>
+@font-face{font-family:P;src:url(../site/fonts/pretendard-500.woff2);font-weight:500}
+@font-face{font-family:P;src:url(../site/fonts/pretendard-700.woff2);font-weight:700}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F7F5FB;--surface:#fff;--lilac:#DCD3F5;--lilac-2:#ECE7F8;--peach:#F7D9C9;--plum:#2A1F3D;--plum-2:#3A2C55;--ink:#1E1729;--ink-2:#554A68;--on-dark-2:#D9D1EC;--accent:#5B3FD6;--lime:#D9F06A;--line:#CFC6E3;--line-strong:#8C80A8;--up:#C8302A;--down:#2C5BC8;--up-dark:#FF8A80;--down-dark:#9DB8FF}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:P,'Apple SD Gothic Neo',sans-serif;font-weight:500;color:var(--ink);background:#777;word-break:keep-all;font-variant-numeric:tabular-nums}
+.s{width:1920px;height:1080px;background:var(--bg);position:relative;overflow:hidden;page-break-after:always;padding:84px 120px 100px;display:flex;flex-direction:column}
+.s:last-child{page-break-after:auto}
+.grad{background:linear-gradient(165deg,var(--lilac) 0%,#E8DDF4 52%,var(--peach) 100%)}
+.dark{background:var(--plum);color:#fff}
+b,strong{font-weight:700}
+.eye{font-size:26px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:14px}
+.eye .no{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 12px;border-radius:12px;background:var(--plum);color:var(--lime);font-size:22px}
+h1{font-weight:700;letter-spacing:-.045em;line-height:1.02}
+h2{font-weight:700;font-size:62px;letter-spacing:-.035em;line-height:1.12;margin-top:16px}
+.lead{font-size:28px;color:var(--ink-2);line-height:1.55;margin-top:18px;max-width:1500px}
+.foot{position:absolute;left:120px;right:120px;bottom:40px;display:flex;justify-content:space-between;font-size:19px;color:var(--ink-2)}
+.dark .foot,.dark .lead,.dark .eye{color:var(--on-dark-2)}
+.row{display:flex;gap:28px}
+.col{flex:1;min-width:0}
+.card{background:var(--surface);border-radius:20px;padding:32px 36px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.card.l{background:var(--lilac)} .card.p{background:var(--peach)} .card.d{background:var(--plum);color:#fff;box-shadow:none}
+.card h3{font-size:34px;letter-spacing:-.03em;line-height:1.2}
+.card .t{font-size:24px;line-height:1.55;color:var(--ink-2);margin-top:12px}
+.card.d .t{color:var(--on-dark-2)}
+.lab{font-size:22px;font-weight:700;color:var(--ink-2)}
+.big{font-size:64px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.ev{display:inline-block;font-size:.72em;font-weight:700;line-height:1;padding:.38em .62em;border-radius:999px;white-space:nowrap;vertical-align:.12em}
+.ev.ok{background:#DFF3E6;color:#14532D} .ev.inf{background:#E1E9FB;color:#1E3A8A} .ev.hyp{background:#FCEFC7;color:#6B4A00} .ev.un{background:#FBE1DE;color:#8A1F14}
+.chip{display:inline-flex;align-items:center;font-size:20px;font-weight:700;line-height:1;padding:10px 16px;border-radius:999px;background:var(--lilac-2);color:var(--ink)}
+.chip.now{background:var(--plum);color:#fff} .chip.next{background:#fff;box-shadow:inset 0 0 0 2px var(--line-strong)} .chip.new{background:var(--lime);color:var(--plum)}
+.dark .chip{background:rgba(255,255,255,.12);color:#fff}
+ul.dot{list-style:none;display:grid;gap:14px;font-size:25px;line-height:1.5}
+ul.dot li{position:relative;padding-left:30px}
+ul.dot li::before{content:"";position:absolute;left:4px;top:.55em;width:11px;height:11px;border-radius:3px;background:var(--accent)}
+.dark ul.dot li::before{background:var(--lime)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);font-size:23px;line-height:1.45}
+th{background:var(--plum);color:#fff;text-align:left;padding:16px 22px;font-size:21px}
+table.tall td{padding:26px 24px}
+td{padding:15px 22px;border-top:1.5px solid var(--lilac-2);vertical-align:top}
+.phone{border-radius:28px;padding:10px;background:var(--plum)}
+.phone img{display:block;border-radius:20px;width:100%}
+.shot{display:block;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line),0 24px 48px -28px rgba(42,31,61,.45)}
+.steps{display:flex;gap:0;margin-top:8px}
+.step{flex:1;position:relative;padding:22px 24px 24px;border-top:5px solid var(--plum)}
+.step .n{font-size:20px;font-weight:700;color:var(--accent)}
+.step b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:6px}
+.step span{display:block;font-size:23px;color:var(--ink-2);line-height:1.5;margin-top:8px}
+.arrow{font-size:30px;color:var(--ink-2)}
+.board{background:var(--plum);color:#fff;border-radius:20px;padding:24px 28px 14px}
+.board .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;color:var(--on-dark-2);padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.board .hd b{color:var(--lime);font-size:22px}
+.board li{list-style:none;display:grid;grid-template-columns:1fr auto 5.4em;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:23px}
+.board li:last-child{border-bottom:0}
+.board .p{font-weight:700;font-size:28px}
+.board .c{text-align:right;font-weight:700}
+.up{color:var(--up)} .down{color:var(--down)} .dark .up,.board .up{color:var(--up-dark)} .dark .down,.board .down{color:var(--down-dark)}
+.tile{border-radius:24px;padding:30px 32px;display:flex;flex-direction:column;gap:10px}
+.tile .tm{font-size:64px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.tile .tm small{font-size:.4em;letter-spacing:-.01em;margin-left:8px;color:var(--ink-2)}
+.tile h3{font-size:36px;letter-spacing:-.03em;margin-top:6px}
+.tile p{font-size:23px;line-height:1.5;color:var(--ink-2)}
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cat div{background:var(--surface);border-radius:16px;padding:18px 20px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.cat b{display:block;font-size:25px}
+.cat span{display:block;font-size:19px;color:var(--ink-2);line-height:1.45;margin-top:4px}
+.bars{display:grid;gap:18px}
+.barrow{display:grid;grid-template-columns:7em 1fr;gap:18px;align-items:center;font-size:24px;font-weight:700}
+.stack{display:flex;height:54px;border-radius:12px;overflow:hidden;background:var(--lilac-2)}
+.stack span{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px}
+.s-now{background:var(--plum);color:#fff} .s-draft{background:#5B4A80;color:#fff} .s-next{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line-strong)} .s-out{background:var(--peach)}
+.key{display:flex;gap:26px;font-size:20px;color:var(--ink-2);margin-top:16px}
+.key i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:8px}
+.timeline{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:4px solid var(--plum);margin-top:30px}
+.timeline li{position:relative;padding:24px 12px 0 0;font-size:21px;color:var(--ink-2)}
+.timeline li::before{content:"";position:absolute;left:0;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--plum)}
+.timeline li.now::before{background:var(--plum)}
+.timeline li.big::before{background:var(--lime)}
+.timeline b{display:block;font-size:34px;color:var(--ink);letter-spacing:-.02em}
+.node{border-radius:18px;padding:20px 24px;font-size:22px;line-height:1.45}
+.roomy .node{padding:30px 32px;font-size:24px}.roomy .node b{font-size:30px}
+.roomy .card .t{font-size:26px}.roomy .card{padding:40px 40px}
+.roomy .barrow{font-size:27px}.roomy .stack{height:68px}.roomy .bars{gap:26px}
+.node b{display:block;font-size:26px;margin-bottom:4px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+
+<!-- 1 · 표지 -->
+<section class="s grad" style="padding-top:72px">
+  <div class="eye"><span class="no">오</span>오정시장 상인 도구 · AX 과정 6조</div>
+  <div class="row" style="flex:1;align-items:center;gap:80px;margin-top:-10px">
+    <div class="col">
+      <p style="font-size:30px;font-weight:700;color:var(--ink-2)">대전 오정 농수산물도매시장 청과 중도매인용</p>
+      <h1 style="font-size:168px;margin-top:22px">새벽 장사,<br>폰 하나로.</h1>
+      <p style="font-size:34px;color:var(--ink-2);margin-top:34px;line-height:1.5">시세는 카톡으로, 홍보 영상은 사진 몇 장으로,<br>정산은 붙여 넣기 한 번으로, 영수증은 사진 한 장으로.</p>
+      <div style="display:flex;gap:12px;margin-top:40px;flex-wrap:wrap">
+        <span class="chip now">① 아침 시세 카톡</span><span class="chip now">② 15초 홍보 영상</span><span class="chip now">③ 오늘 정산</span><span class="chip new">④ 영수증 사진 AI 분류 · 새로</span>
+      </div>
+    </div>
+    <div style="width:620px">
+      <div class="board">
+        <div class="hd"><b>오정 경매 평균</b><span>12/10 09:22까지 · 전날 대비</span></div>
+        <ul>
+          <li><span>대추방울 5kg</span><span class="p">16,421원</span><span class="c up">▲52%</span></li>
+          <li><span>사과 후지 10kg</span><span class="p">36,202원</span><span class="c up">▲25%</span></li>
+          <li><span>감귤 조생귤 7.5kg</span><span class="p">12,151원</span><span class="c down">▼23%</span></li>
+          <li><span>배 신고 15kg</span><span class="p">28,311원</span><span class="c down">▼13%</span></li>
+        </ul>
+      </div>
+      <p style="font-size:19px;color:var(--ink-2);margin-top:14px">숫자 출처: aT 공공 경매 기록 12/10 <span class="ev ok">확인</span> · 경매가는 판매가가 아닙니다</p>
+    </div>
+  </div>
+  <div class="foot"><span>2026. 12. 18 발표 · 사이트 ojeong-merchant-tools.vercel.app</span><span>1</span></div>
+</section>
+
+<!-- 2 · 한눈에 -->
+<section class="s">
+  <div class="eye"><span class="no">한눈에</span>새벽 3시 반에 시작해 10~11시에 끝나는 하루, 그 시간 순서대로</div>
+  <h2>도구 네 개, 지금 모두 사이트에서 열립니다</h2>
+  <div class="row" style="margin-top:40px;gap:22px;min-height:470px">
+    <div class="tile col" style="background:var(--lilac)"><span class="tm">03:30<small>전</small></span><h3>① 아침 시세 카톡</h3><p>전날 가락(서울)·오정(대전) 경매 평균을 카톡에 붙일 글로. 새벽에 저절로 만들어 보냄.</p><span class="chip now" style="align-self:flex-start;margin-top:auto">만듦 · 첫 새벽 실행 전</span></div>
+    <div class="tile col" style="background:var(--peach)"><span class="tm">경매 뒤</span><h3>② 15초 홍보 영상</h3><p>사진 몇 장으로 세로 영상, 게시 문구, 표지까지. 가격은 넣지 않음.</p><span class="chip now" style="align-self:flex-start;margin-top:auto">맥에서 됨 · 사이트는 시연</span></div>
+    <div class="tile col" style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)"><span class="tm">10~11<small>시</small></span><h3>③ 오늘 정산</h3><p>낙찰 내역 붙여 넣기 한 번에 순이익·이익률, 거래처별 카톡 영수증 글.</p><span class="chip now" style="align-self:flex-start;margin-top:auto">휴대폰에서 됨</span></div>
+    <div class="tile col dark"><span class="tm" style="color:var(--lime)">정산 중</span><h3>④ 영수증 사진 AI</h3><p style="color:var(--on-dark-2)">운임·박스·수수료 영수증을 찍으면 칸을 나누고 이유를 한 줄로. 확인하면 순이익에서 뺌.</p><span class="chip" style="align-self:flex-start;margin-top:auto;background:var(--lime);color:var(--plum)">휴대폰에서 됨 · 12/11</span></div>
+  </div>
+  <div class="card" style="margin-top:28px;display:flex;justify-content:space-between;align-items:center;padding:24px 32px">
+    <span style="font-size:24px"><b>새로 배울 앱 없음.</b> 이미 쓰는 카톡과 농협 낙찰 화면 위에서, 휴대폰 웹 주소 하나로 씁니다.</span>
+    <span style="font-size:24px;font-weight:700;color:var(--accent)">ojeong-merchant-tools.vercel.app</span>
+  </div>
+  <div class="foot"><span>상태는 12/11 저녁 기준. 각 기능 장에서 확인·미확인을 나눠 적었습니다.</span><span>2</span></div>
+</section>
+
+<!-- 3 · 문제 -->
+<section class="s">
+  <div class="eye"><span class="no">문제</span>12/10 상인 인터뷰 <span class="ev ok">확인</span></div>
+  <h2>홍보보다 정산과 시세가 먼저 급했습니다</h2>
+  <div class="row roomy" style="margin-top:44px;flex-wrap:wrap;gap:24px">
+    <div class="card" style="width:calc(50% - 12px)"><span class="chip">1</span><h3 style="margin-top:16px">정산을 손으로 맞춘다</h3><p class="t">농협 중도매인 사이트의 낙찰 내역을 구글 시트에 붙여 쓰지만 자동으로 계산되지 않습니다. 거래처 영수증도 시트를 복사해 카톡으로 보냅니다.</p></div>
+    <div class="card" style="width:calc(50% - 12px)"><span class="chip">2</span><h3 style="margin-top:16px">가락 시세를 따로 찾아본다</h3><p class="t">대전 시세가 서울 가락시장을 따라간다고 보고 매일 따로 확인합니다. 카톡으로 오면 편하겠다고 답했습니다.</p></div>
+    <div class="card" style="width:calc(50% - 12px)"><span class="chip">3</span><h3 style="margin-top:16px">홍보 글은 손이 많이 간다</h3><p class="t">AI로 쓴 글은 많이 고쳐야 했고, 가격이 영상에 나가면 오히려 손해라고 봤습니다. 손님은 매장에 와서 물건을 봅니다.</p></div>
+    <div class="card" style="width:calc(50% - 12px)"><span class="chip">4</span><h3 style="margin-top:16px">시간이 없다</h3><p class="t">새벽 3시 반에 시작해 오전 10~11시에 끝납니다. 두세 번 눌러 끝나야 쓸 수 있습니다.</p></div>
+  </div>
+  <div class="foot"><span>인터뷰 내용은 뜻만 옮겼습니다. 가게 이름·전화번호·정산 숫자는 모두 예시 값입니다.</span><span>3</span></div>
+</section>
+
+<!-- 4 · 바꾼 것 -->
+<section class="s">
+  <div class="eye"><span class="no">방향</span>인터뷰 뒤 처음 생각을 네 군데 고쳤습니다</div>
+  <h2>듣고 나서 바꾼 것</h2>
+  <table class="tall" style="margin-top:44px;font-size:28px">
+    <tr><th style="width:25%">처음 생각</th><th style="width:30%">인터뷰에서 알게 된 것</th><th>바꾼 것</th></tr>
+    <tr><td>릴스에 가격과 시세를 크게</td><td>가격이 나가면 손해</td><td><b>가격 표시 기본 끔.</b> 대신 "경매에서 골라 온 물건"이라는 사실을 앞에</td></tr>
+    <tr><td>시세는 오정만</td><td>가락 값을 같이 보고 싶어 함</td><td><b>위에 가락, 아래에 오정.</b> 카톡에 바로 붙일 글로, 새벽에 저절로</td></tr>
+    <tr><td>정산은 범위 밖</td><td>정산이 가장 급함</td><td><b>정산을 실제로 계산되는 휴대폰 화면으로</b> 만들고, 영수증 사진 분류까지 붙임</td></tr>
+    <tr><td>릴스는 도매 거래처용</td><td>소매 쪽에 더 맞음</td><td><b>소매 가게·식당 손님</b>을 보고 만듦</td></tr>
+  </table>
+  <div class="card l" style="margin-top:32px;padding:30px 36px;box-shadow:none"><span style="font-size:27px"><b>그래서 만든 순서도 바뀌었습니다.</b> 상인이 가장 급하다고 꼽은 정산과 시세를 먼저, 홍보 영상은 그다음.</span></div>
+  <div class="foot"><span>근거: 12/10 인터뷰 <span class="ev ok">확인</span></span><span>4</span></div>
+</section>
+
+<!-- 5 · 시세: 무엇을 하나 -->
+<section class="s">
+  <div class="eye"><span class="no">①</span>아침 시세 카톡 · 어떻게 도나</div>
+  <h2>자는 동안 만들어, 경매 전에 카톡으로</h2>
+  <div class="steps" style="margin-top:44px">
+    <div class="step"><span class="n">01:00~01:59</span><b>예약 실행</b><span>서버가 매일 한 번 저절로 깹니다 (Vercel 예약, 서울 지역)</span></div>
+    <div class="step"><span class="n">기록 가져오기</span><b>aT 공공 경매 기록</b><span>전날 가락·오정. 등급·크기가 있는 정산정보를 먼저, 없으면 실시간 경매정보</span></div>
+    <div class="step"><span class="n">규칙 적용</span><b>비교할 것만 비교</b><span>같은 품종·규격끼리 전날과 비교. 위에 가락, 아래에 오정</span></div>
+    <div class="step" style="border-color:var(--lime)"><span class="n">보내기</span><b>카톡 '나에게 보내기'</b><span>200자씩 나눠 보냄. 실패하면 이유 한 줄만</span></div>
+  </div>
+  <div class="row" style="margin-top:36px;gap:24px">
+    <div class="card col">
+      <div class="lab">숫자를 지키는 규칙</div>
+      <ul class="dot" style="margin-top:18px;font-size:26px">
+        <li>±3% 안이면 "비슷", 30상자 미만이거나 60% 넘게 움직이면 <b>비교하지 않고 따로 표시</b></li>
+        <li>값은 총가격 ÷ 상자 수 (aT 평균칸이 물량 가중이 아니어서) <span class="ev ok">확인</span></li>
+        <li>그날 기록이 없으면 지난 기록으로 채우지 않고 "못 보냈어요: 이유"</li>
+        <li>글 끝마다 "경매가는 판매가가 아니에요"</li>
+      </ul>
+    </div>
+    <div class="card col">
+      <div class="lab">지금 상태</div>
+      <ul class="dot" style="margin-top:18px;font-size:26px">
+        <li>볼 품목 5개: 딸기·대추방울·감귤·사과·배</li>
+        <li>12/10 실제 자료로 만든 글: 카톡 12통, 가장 긴 통 198자 <span class="ev ok">확인</span></li>
+        <li>서버 함수와 새벽 예약 운영 배포 <span class="ev ok">확인</span> 12/11</li>
+        <li>조원 카톡 연결과 매일 새벽 도착은 12/12 새벽부터 봄 <span class="ev un">미확인</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>오정 기록은 등급·크기 칸이 비어 있어 "등급 기록 없음"으로 붙입니다 <span class="ev ok">확인</span> · 가락은 특·상·중, 특대·대·중·소까지</span><span>5</span></div>
+</section>
+
+<!-- 6 · 시세: 실제 화면 -->
+<section class="s">
+  <div class="eye"><span class="no">①</span>아침 시세 카톡 · 12/10 실제 기록으로 만든 결과</div>
+  <h2>받는 글과 카드</h2>
+  <div class="row" style="margin-top:32px;gap:44px;align-items:flex-start">
+    <div style="width:440px"><div class="phone"><img src="../captures/발표v2/home_sise_chat.png"></div><p class="lab" style="margin-top:14px;font-size:19px">카톡으로 받는 글 (앞부분)</p></div>
+    <div style="width:440px"><div class="phone" style="height:700px;overflow:hidden"><img src="../captures/발표v2/home_sise_card.png"></div><p class="lab" style="margin-top:14px;font-size:19px">사이트에 다시 그린 시세 카드 (앞부분)</p></div>
+    <div class="col">
+      <div class="card l" style="box-shadow:none">
+        <div class="lab">같은 날, 같은 규격 · 대추방울 3kg 상자</div>
+        <div style="display:flex;gap:40px;margin-top:16px">
+          <div><div style="font-size:22px;color:var(--ink-2)">가락</div><div class="big" style="font-size:52px">11,056원</div><div style="font-size:22px" class="up">▲11% 전날보다</div></div>
+          <div><div style="font-size:22px;color:var(--ink-2)">오정</div><div class="big" style="font-size:52px">9,414원</div><div style="font-size:22px" class="up">▲4% 전날보다</div></div>
+        </div>
+      </div>
+      <ul class="dot" style="margin-top:28px;font-size:23px">
+        <li>비교할 수 없는 줄은 숨기지 않고 "비교 안 함", "전날 기록 없음"으로 따로 보여 줍니다</li>
+        <li>보내는 사람은 사장님. 도구는 글을 만들어 드리기만 합니다</li>
+        <li>새벽에 받는 글은 직전 경매일 기록입니다 <span class="ev inf">추론</span> (12/10 기록 시각 오정 09:22, 가락 10:17 <span class="ev ok">확인</span>)</li>
+        <li>두 시장이 같은 방향으로 움직이는지는 10경매일을 쌓은 뒤 말합니다 <span class="ev hyp">가설</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>화면: 사이트 첫 페이지의 시연 (12/10 aT 기록) · 출처 한국농수산식품유통공사</span><span>6</span></div>
+</section>
+
+<!-- 7 · 릴스 -->
+<section class="s">
+  <div class="eye"><span class="no">②</span>15초 홍보 영상 · 경매 뒤 매장 손님용</div>
+  <h2>가격은 숨기고, "경매에서 골라 온"을 앞에</h2>
+  <div class="steps" style="margin-top:44px">
+    <div class="step"><span class="n">1</span><b>사진 고르기</b><span>오늘 물건 사진 몇 장, 메모 한 줄 ("5kg 박스도 있어요")</span></div>
+    <div class="step"><span class="n">2</span><b>만드는 중</b><span>상자 글자에서 산지·규격을 읽고, 15초에 맞춰 장면을 붙임</span></div>
+    <div class="step"><span class="n">3</span><b>결과 확인</b><span>세로 영상, 인스타 게시 문구, 표지, 장면 확인표. 문구는 바로 고칠 수 있음</span></div>
+    <div class="step" style="border-color:var(--lime)"><span class="n">4</span><b>올리기 전 확인</b><span>"가격 넣지 않음, 가게 정보 확인" 화면을 보고 사장님이 직접 올림</span></div>
+  </div>
+  <div class="row" style="margin-top:36px;gap:24px">
+    <div class="card col">
+      <div class="lab">이것만은 지킵니다</div>
+      <ul class="dot" style="margin-top:18px;font-size:26px">
+        <li><b>가격은 영상에 나가지 않음.</b> 가격 표시는 기본으로 꺼 둠</li>
+        <li><b>사진에서 읽은 것만 씀.</b> 산지·규격을 못 읽으면 지어내지 않고 뺌</li>
+        <li>사진 읽기는 틀릴 수 있음. 참외 시험에서 달걀로 잘못 읽음 <span class="ev ok">확인</span> → 확인표를 보고 올리게 함</li>
+      </ul>
+    </div>
+    <div class="card col">
+      <div class="lab">지금 상태</div>
+      <ul class="dot" style="margin-top:18px;font-size:26px">
+        <li>12/10 대추방울토마토 시험: 15.0초 영상, 한 편 1분 안팎, 산지 "나주"를 상자 글자에서 읽음, 가격 0건 <span class="ev ok">확인</span></li>
+        <li>지금은 맥에서 실행. 사이트에서는 4단계를 눌러 보는 시연</li>
+        <li>휴대폰에서 세 번 안에 끝나는지 <span class="ev hyp">가설</span> → 다음 단계</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>시험에 쓴 예시 사진은 출처 확인 전이라 이 자료와 공개 사이트에서 뺐습니다. 직접 찍은 사진으로 다시 만들어 넣을 예정입니다.</span><span>7</span></div>
+</section>
+
+<!-- 8 · 정산 흐름 -->
+<section class="s">
+  <div class="eye"><span class="no">③</span>오늘 정산 · 휴대폰 화면 settle.html</div>
+  <h2>붙여 넣기 한 번이면 오늘 순이익</h2>
+  <div class="row" style="margin-top:32px;gap:40px;align-items:flex-start">
+    <div style="width:420px"><div class="phone"><img src="../captures/발표v2/settle_paste.png"></div><p class="lab" style="margin-top:12px;font-size:19px">1. 낙찰 내역 붙여 넣기 (예시 숫자)</p></div>
+    <div class="col">
+      <div class="steps" style="flex-direction:column;margin-top:0">
+        <div class="step" style="border-top:0;border-left:5px solid var(--plum);padding:6px 0 18px 26px"><span class="n">1 · 낙찰 내역</span><b>농협 중도매인 사이트에서 복사해 붙이기</b><span>맨 윗줄 이름(품종·수량·금액)으로 열을 찾음. 탭·여러 칸 공백·"한 줄에 한 칸" 모두 읽음. 못 알아본 열은 눌러서 고름</span></div>
+        <div class="step" style="border-top:0;border-left:5px solid var(--plum);padding:6px 0 18px 26px"><span class="n">2 · 판 것</span><b>거래처마다 나간 물건을 한 줄씩</b><span>품종은 1번에서 고름. 표를 통째로 붙여도 됨. 품종 글자가 낙찰 내역과 다르면 그 줄만 짚어 줌</span></div>
+        <div class="step" style="border-top:0;border-left:5px solid var(--lime);padding:6px 0 18px 26px"><span class="n">3 · 결과</span><b>순이익·이익률, 품종별 원가, 거래처별 카톡 영수증 글</b><span>영수증 글은 "복사"를 눌러 카톡에 붙여 보냄</span></div>
+      </div>
+      <div class="card d" style="margin-top:10px;padding:26px 32px">
+        <div style="font-size:22px;color:var(--on-dark-2)">순이익 =</div>
+        <div style="font-size:36px;font-weight:700;letter-spacing:-.02em;margin-top:6px">판 금액 − 판 것의 매입 원가 − 쓴 돈</div>
+        <div style="font-size:21px;color:var(--on-dark-2);margin-top:10px">매입 원가 = 품종·규격별 평균 낙찰 단가 × 판 수량 &nbsp;·&nbsp; 쓴 돈 = 직접 적은 기타 비용 + 확인한 영수증</div>
+      </div>
+    </div>
+    <div style="width:380px">
+      <div class="phone"><img src="../captures/발표v2/settle_result.png"></div>
+      <p class="lab" style="margin-top:12px;font-size:19px">예시 숫자: 판 금액 1,785,000원, 순이익 169,500원 · 9.5%에서 영수증 운송비 50,000원 확인 뒤</p>
+    </div>
+  </div>
+  <div class="foot"><span>숫자는 예시 4품종(대추방울·설향·조생귤·후지)이며 실제 장사 숫자가 아닙니다</span><span>8</span></div>
+</section>
+
+<!-- 9 · 정산 지키는 것 -->
+<section class="s">
+  <div class="eye"><span class="no">③</span>오늘 정산 · 믿고 쓸 수 있게</div>
+  <h2>숫자는 휴대폰 밖으로 나가지 않습니다</h2>
+  <div class="row roomy" style="margin-top:44px;gap:24px;min-height:420px">
+    <div class="card col l" style="box-shadow:none"><h3>휴대폰 안에서만 계산</h3><p class="t" style="color:var(--ink)">저장도 전송도 하지 않습니다. 화면 규칙으로 <b>이 사이트 밖으로는 연결 자체를 막았고</b>, 영수증 사진만 누를 때 이 사이트의 서버로 보냅니다. 새로 고치면 지워집니다.</p></div>
+    <div class="card col"><h3>틀린 줄은 짚어 줌</h3><p class="t">품종·규격 글자가 낙찰 내역과 다르면 그 줄을 따로 보여 주고, 사람이 고르기 전에는 순이익에 넣지 않습니다. 품종별 합계가 낙찰 내역 합계와 같은지 ✓로 보여 줍니다.</p></div>
+    <div class="card col"><h3>실수해도 되돌림</h3><p class="t">"모두 지우기"를 눌러도 10초 안에 되돌릴 수 있습니다. 확인한 영수증도 함께 돌아옵니다. 영수증은 "고치기"로 다시 열 수 있습니다.</p></div>
+  </div>
+  <div class="row" style="margin-top:28px;gap:24px">
+    <div class="card col" style="display:flex;gap:28px;align-items:center"><div class="big" style="color:var(--accent)">13</div><div style="font-size:23px;line-height:1.5">정산 계산 시험 모두 통과 <span class="ev ok">확인</span><br><span style="color:var(--ink-2)">품종 20개 합계 = 낙찰 합계, 열 순서 뒤섞기, 글자 다른 줄, 머리줄 없음 등</span></div></div>
+    <div class="card col" style="display:flex;gap:28px;align-items:center"><div class="big" style="color:var(--ink-2)">?</div><div style="font-size:23px;line-height:1.5">농협 화면의 실제 열 순서 <span class="ev un">미확인</span><br><span style="color:var(--ink-2)">12/15 현장에서 상인 원본을 한 번 받아 붙여 봄</span></div></div>
+  </div>
+  <div class="foot"><span>시험 파일: tests/settle-test.cjs</span><span>9</span></div>
+</section>
+
+<!-- 10 · 영수증 AI 흐름 -->
+<section class="s">
+  <div class="eye"><span class="no">④</span>영수증 사진 AI 분류 · 정산 화면의 "쓴 돈" 칸 <span class="chip new" style="font-size:18px">12/11 새로</span></div>
+  <h2>찍으면 칸을 나누고, 왜 그 칸인지 한 줄로</h2>
+  <div class="row" style="margin-top:30px;gap:40px;align-items:flex-start">
+    <div style="width:400px"><div class="phone" style="height:700px;overflow:hidden"><img src="../captures/발표v2/settle_receipt_review.png"></div></div>
+    <div class="col">
+      <div style="display:flex;align-items:stretch;gap:12px">
+        <div class="node card" style="flex:1"><b>1 · 찍기</b>한 번에 10장까지. 휴대폰에서 크기를 줄이고 위치 기록은 빼고 보냄</div>
+        <div class="arrow" style="align-self:center">→</div>
+        <div class="node card" style="flex:1"><b>2 · AI가 읽기</b>칸·금액·거래처·근거 한 줄만 돌려줌. 사진은 남기지 않음</div>
+        <div class="arrow" style="align-self:center">→</div>
+        <div class="node card" style="flex:1"><b>3 · 사장님 확인</b>틀린 칸·금액은 바로 고치고 "확인"</div>
+        <div class="arrow" style="align-self:center">→</div>
+        <div class="node card d" style="flex:1"><b style="color:var(--lime)">4 · 순이익에서 뺌</b>확인한 영수증만 쓴 돈에 더함</div>
+      </div>
+      <div class="lab" style="margin-top:30px">나누는 칸 여섯 개</div>
+      <div class="cat" style="margin-top:12px">
+        <div><b>물건값 (경매 낙찰)</b><span>낙찰 계산서. 낙찰 원가로 이미 빠져서 <b>다시 빼지 않음</b></span></div>
+        <div><b>운송비</b><span>운임, 용달, 퀵, 택배, 하차비</span></div>
+        <div><b>포장재</b><span>박스, 스티로폼, 테이프, 랩</span></div>
+        <div><b>수수료</b><span>위탁·상장 수수료</span></div>
+        <div><b>인건비</b><span>인부 일당, 아르바이트</span></div>
+        <div><b>기타</b><span>식대 등 나머지</span></div>
+      </div>
+      <ul class="dot" style="margin-top:24px;font-size:22px">
+        <li>AI도 헷갈리면 노란 줄로 "칸과 금액을 꼭 봐 주세요"</li>
+        <li>종이 합계와 나눈 금액의 합이 다르면 알려 줌. 한 장에 칸이 섞이면 줄을 나눔 (스티로폼 + 배송비)</li>
+        <li>사진 속 글자는 자료로만 읽고, 그 안의 지시는 따르지 않음</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>화면은 요금이 나가지 않는 시험 서버로 찍었습니다. 칸·금액은 12/11 실제 AI 결과와 같고, 이유 문구는 예시입니다</span><span>10</span></div>
+</section>
+
+<!-- 11 · 영수증 AI 시험 결과 -->
+<section class="s">
+  <div class="eye"><span class="no">④</span>영수증 사진 AI 분류 · 12/11 실제 AI 시험 (예시 영수증 9장)</div>
+  <h2>9장 모두 칸·금액·거래처가 맞았습니다</h2>
+  <div class="row" style="margin-top:30px;gap:36px;align-items:flex-start">
+    <table style="font-size:20px;line-height:1.35;flex:1">
+      <tr><th style="width:21%">사진</th><th style="width:13%">AI가 고른 칸</th><th style="width:11%;text-align:right">금액</th><th>종이에 적힌 것</th><th style="width:5%">맞음</th></tr>
+      <tr><td>박스 명세서</td><td>포장재</td><td style="text-align:right">110,000</td><td>과일박스 5kg 골판지 100개 × 1,100</td><td>✓</td></tr>
+      <tr><td>용달 영수증</td><td>운송비</td><td style="text-align:right">50,000</td><td>운임 (오정시장→세종) 45,000 + 하차비 5,000</td><td>✓</td></tr>
+      <tr><td>낙찰 계산서</td><td>물건값</td><td style="text-align:right">201,000</td><td>낙찰 계산서: 딸기 설향 20상자 + 대추방울 10상자 (순이익에서 다시 빼지 않음)</td><td>✓</td></tr>
+      <tr><td>인부 일당</td><td>인건비</td><td style="text-align:right">260,000</td><td>인부 일당 2명</td><td>✓</td></tr>
+      <tr><td>위탁 수수료</td><td>수수료</td><td style="text-align:right">35,000</td><td>위탁 수수료 7% (판매 500,000원)</td><td>✓</td></tr>
+      <tr><td>식당 카드</td><td>기타</td><td style="text-align:right">19,000</td><td>김치찌개 x2, 공기밥 x1 (식대)</td><td>✓</td></tr>
+      <tr><td>스티로폼 + 배송</td><td>포장재<br>운송비</td><td style="text-align:right">40,000<br>10,000</td><td>스티로폼 상자 50개<br>배송비 · 한 장에 두 칸이 섞임</td><td>✓</td></tr>
+      <tr><td>퀵서비스</td><td>운송비</td><td style="text-align:right">15,000</td><td>퀵 요금 (오정→둔산)</td><td>✓</td></tr>
+      <tr><td>테이프·랩</td><td>포장재</td><td style="text-align:right">31,000</td><td>OPP 테이프 x10, 업소용 랩 x2</td><td>✓</td></tr>
+    </table>
+    <div style="width:470px;display:grid;gap:16px">
+      <div class="card d" style="padding:26px 30px"><div style="font-size:21px;color:var(--on-dark-2)">맞은 장</div><div class="big" style="color:var(--lime)">9 / 9</div><div style="font-size:20px;color:var(--on-dark-2);margin-top:8px">"애매" 표시 0장 <span class="ev ok">확인</span></div></div>
+      <div class="row" style="gap:16px">
+        <div class="card col" style="padding:22px 24px"><div class="lab" style="font-size:19px">한 장 걸린 시간</div><div class="big" style="font-size:48px;margin-top:6px">약 2초</div></div>
+        <div class="card col" style="padding:22px 24px"><div class="lab" style="font-size:19px">한 장 비용</div><div class="big" style="font-size:40px;margin-top:6px">$0.016<br>~0.020</div></div>
+      </div>
+      <div class="card l" style="box-shadow:none;padding:22px 26px;font-size:21px;line-height:1.5"><b>정산까지 이어짐.</b> 예시 숫자에 영수증 2장 확인 (운송비 50,000 + 식당 영수증을 인건비로 고친 19,000) → 순이익 169,500원 → <b>100,500원</b> <span class="ev ok">확인</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>예시 영수증은 우리가 만든 깨끗한 인쇄본("예시 ~" 가게). 구겨지거나 흐린 실제 영수증 정확도는 12/15에 봅니다 <span class="ev un">미확인</span> · 비용은 Vercel 기록의 실제 토큰 수로 계산</span><span>11</span></div>
+</section>
+
+<!-- 12 · 영수증 AI 안전장치 -->
+<section class="s dark">
+  <div class="eye"><span class="no" style="background:var(--lime);color:var(--plum)">④</span>영수증 사진 AI 분류 · 돈과 사진을 지키는 장치</div>
+  <h2>쓰는 사람만, 정한 돈 안에서, 남기지 않고</h2>
+  <div class="row" style="margin-top:44px;gap:22px">
+    <div class="card col" style="background:var(--plum-2);box-shadow:none;color:#fff"><div class="lab" style="color:var(--lime)">돈 한도</div><h3 style="margin-top:12px">월 US$10에서 멈춤</h3><p class="t" style="color:var(--on-dark-2)">영수증 전용 공간(워크스페이스)과 전용 키를 따로 만들고 월 지출 한도 $10를 걸었습니다. 다른 일의 키와 섞이지 않습니다. <span class="ev ok">확인</span></p></div>
+    <div class="card col" style="background:var(--plum-2);box-shadow:none;color:#fff"><div class="lab" style="color:var(--lime)">쓰는 사람</div><h3 style="margin-top:12px">시범 코드</h3><p class="t" style="color:var(--on-dark-2)">코드를 넣어야 AI가 읽습니다. 이 사이트에서 온 요청만 받고, 한 사람(접속 주소)당 시간 40장, 하루 200장으로 한 번 더 막습니다.</p></div>
+    <div class="card col" style="background:var(--plum-2);box-shadow:none;color:#fff"><div class="lab" style="color:var(--lime)">사진</div><h3 style="margin-top:12px">저장하지 않음</h3><p class="t" style="color:var(--on-dark-2)">서버는 사진을 남기지 않고 기록에는 토큰 수와 비용만 적습니다. API 사용 약관상 고객 자료로 모델을 학습하지 않습니다 <span class="ev ok">확인</span> (Anthropic 상용 약관 B).</p></div>
+    <div class="card col" style="background:var(--plum-2);box-shadow:none;color:#fff"><div class="lab" style="color:var(--lime)">키</div><h3 style="margin-top:12px">코드에 없음</h3><p class="t" style="color:var(--on-dark-2)">AI 키와 시범 코드는 서버 환경 변수에만 있습니다. 화면 코드·파일·대화 어디에도 적지 않았습니다.</p></div>
+  </div>
+  <div class="card" style="margin-top:28px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:#fff;padding:24px 32px;font-size:23px;line-height:1.55">
+    <b style="color:var(--lime)">한 달 $10이면</b> &nbsp;한 장 $0.016~0.020으로 나누면 약 500~620장 <span class="ev inf">추론</span> · 발표 연습과 12/15 현장 시범에는 넉넉합니다. 한도에 닿으면 AI만 멈추고, 직접 적는 정산은 그대로 됩니다.
+  </div>
+  <div class="foot"><span>AI: Anthropic Claude (claude-opus-5-5) · 비용 = Vercel 기록의 실제 토큰 수 × 100만 토큰당 입력 $4 · 출력 $20</span><span>12</span></div>
+</section>
+
+<!-- 13 · 구조 -->
+<section class="s">
+  <div class="eye"><span class="no">구조</span>무엇이 어디서 도나</div>
+  <h2>휴대폰 웹 주소 하나, 서버 함수 셋</h2>
+  <div class="row roomy" style="margin-top:48px;gap:30px;align-items:stretch">
+    <div class="col" style="display:grid;gap:16px;align-content:start">
+      <div class="lab">사장님 휴대폰</div>
+      <div class="node card"><b>첫 페이지</b>도구 소개와 눌러 보는 1분 시연</div>
+      <div class="node card"><b>오늘 정산</b>계산은 휴대폰 안에서. 영수증 사진만 서버로</div>
+      <div class="node card l" style="box-shadow:none"><b>카톡</b>새벽 시세 글을 '나와의 채팅'으로 받음</div>
+    </div>
+    <div class="arrow" style="align-self:center;font-size:44px">⇄</div>
+    <div class="col" style="display:grid;gap:16px;align-content:start">
+      <div class="lab">Vercel (서울 지역, 무료 요금제)</div>
+      <div class="node card d"><b style="color:var(--lime)">/api/sise</b>매일 새벽 예약 실행 → 시세 글 → 카톡</div>
+      <div class="node card d"><b style="color:var(--lime)">/api/kakao-login · callback</b>처음 한 번 카톡 연결</div>
+      <div class="node card d"><b style="color:var(--lime)">/api/receipt</b>영수증 사진 → AI → 칸·금액·이유</div>
+    </div>
+    <div class="arrow" style="align-self:center;font-size:44px">⇄</div>
+    <div class="col" style="display:grid;gap:16px;align-content:start">
+      <div class="lab">바깥 서비스</div>
+      <div class="node card"><b>공공데이터포털 · aT</b>전국 공영도매시장 실시간 경매정보·정산정보. 하루 10,000번까지 무료 <span class="ev ok">확인</span></div>
+      <div class="node card"><b>카카오</b>나에게 보내기 (한 통 200자)</div>
+      <div class="node card p" style="box-shadow:none"><b>Anthropic Claude API</b>영수증 읽기. 유일하게 돈이 드는 곳, 월 $10 한도</div>
+    </div>
+  </div>
+  <div class="foot"><span>릴스 제작 엔진(produce-reels)은 아직 맥에서 실행 · 공개 사이트의 홍보 영상은 시연</span><span>13</span></div>
+</section>
+
+<!-- 14 · 기능 현황 -->
+<section class="s">
+  <div class="eye"><span class="no">현황</span>기능명세 31개 · 기능마다 확인할 수 있는 수용 기준</div>
+  <h2>18개는 보여 줄 수 있고, 그 뒤로 더 됐습니다</h2>
+  <div class="row roomy" style="margin-top:56px;gap:56px">
+    <div class="col">
+      <div class="lab" style="margin-bottom:18px">12/11 오전 기획 묶음 기준 <span class="ev ok">확인</span> 기능명세 시트</div>
+      <div class="bars">
+        <div class="barrow"><span>홍보 릴스</span><div class="stack"><span class="s-now" style="flex:7">7</span><span class="s-next" style="flex:2">2</span><span class="s-out" style="flex:1">1</span></div></div>
+        <div class="barrow"><span>아침 시세</span><div class="stack"><span class="s-now" style="flex:6">6</span><span class="s-next" style="flex:3">3</span><span class="s-out" style="flex:1">1</span></div></div>
+        <div class="barrow"><span>정산</span><div class="stack"><span class="s-draft" style="flex:3">3</span><span class="s-next" style="flex:4">4</span><span class="s-out" style="flex:1">1</span></div></div>
+        <div class="barrow"><span>공통</span><div class="stack" style="width:30%"><span class="s-now" style="flex:2">2</span><span class="s-next" style="flex:1">1</span></div></div>
+      </div>
+      <div class="key"><span><i style="background:var(--plum)"></i>시연에서 됨</span><span><i style="background:#5B4A80"></i>시안</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--line-strong)"></i>다음 단계</span><span><i style="background:var(--peach)"></i>하지 않음</span></div>
+      <p style="font-size:24px;margin-top:22px">시연에서 됨 <b style="font-size:34px">18</b> (시안 3 포함) &nbsp; 다음 단계 <b style="font-size:34px">10</b> &nbsp; 하지 않음 <b style="font-size:34px">3</b></p>
+    </div>
+    <div style="width:720px">
+      <div class="card d" style="padding:30px 34px">
+        <div class="lab" style="color:var(--lime)">그 뒤 12/11 하루 동안 더 된 것</div>
+        <ul class="dot" style="margin-top:18px;font-size:23px">
+          <li><b>정산 시안 → 실제 휴대폰 화면.</b> 구글 시트 대신 붙여 넣기로 계산, 품종 수 제한 없음, 거래처 영수증 글 <span class="ev ok">확인</span></li>
+          <li><b>아침 시세 새벽 자동 + 카톡 보내기.</b> 등급·크기, 가락 비교까지 운영 배포 <span class="ev ok">확인</span> 첫 새벽 도착은 <span class="ev un">미확인</span></li>
+          <li><b>영수증 사진 AI 분류 (명세에 없던 새 기능).</b> 실제 AI로 9/9 <span class="ev ok">확인</span></li>
+        </ul>
+      </div>
+      <p style="font-size:21px;color:var(--ink-2);margin-top:18px;line-height:1.5">기능명세 시트의 상태 칸은 12/15 현장 확인 뒤 한 번에 고칩니다. 그 전에는 "됨"으로 세지 않습니다.</p>
+    </div>
+  </div>
+  <div class="foot"><span>기능명세: 구글 시트 31줄 (REQ-R · S · P · C)</span><span>14</span></div>
+</section>
+
+<!-- 15 · 재는 방법 -->
+<section class="s">
+  <div class="eye"><span class="no">측정</span>12/15(월) 오정시장 현장</div>
+  <h2>성과는 추정하지 않고, 시장에서 잽니다</h2>
+  <table class="tall" style="margin-top:40px;font-size:24px">
+    <tr><th style="width:27%">목표</th><th style="width:28%">지금</th><th>12/15에 재는 방법</th></tr>
+    <tr><td>시세 글, 새벽 3시 반 전 도착</td><td>새벽 자동 배포 <span class="ev ok">확인</span> 도착 시각 <span class="ev un">미측정</span></td><td>12/12부터 매일 도착 시각과 실패 이유를 기록</td></tr>
+    <tr><td>정산, 붙여 넣기 한 번</td><td>예시 숫자로 계산 <span class="ev ok">확인</span></td><td>실제 낙찰 내역을 붙여 보고 걸린 시간, 짚어 준 줄 수를 잼</td></tr>
+    <tr><td>영수증, 사진 한 장에 칸 나누기</td><td>예시 9장 9/9, 장당 약 2초 <span class="ev ok">확인</span></td><td>상인의 실제 영수증 10장쯤을 찍어 맞은 칸 수와 고친 횟수를 셈</td></tr>
+    <tr><td>홍보 영상, 세 번 안에</td><td>맥에서 한 번 실행, 1분 안팎 <span class="ev ok">확인</span></td><td>상인이 직접 해 보고 누른 횟수와 걸린 시간을 적음</td></tr>
+    <tr><td>젊은 상인 5명쯤 중 3명 이상 끝까지</td><td>12/15 예정 <span class="ev hyp">가설</span></td><td>현장 기록의 약속 칸</td></tr>
+    <tr><td>영상에 가격 노출 0건 · 지어낸 숫자 0개</td><td>시험 결과물 0건 <span class="ev ok">확인</span></td><td>결과물마다 장면 확인표, 카드 숫자와 출처 파일을 맞춰 봄</td></tr>
+  </table>
+  <div class="foot"><span>재지 못한 칸은 "미측정"으로 비워 둡니다</span><span>15</span></div>
+</section>
+
+<!-- 16 · 한계와 일정 -->
+<section class="s grad">
+  <div class="eye"><span class="no">끝으로</span>아직 확인하지 못한 것과 일정</div>
+  <h2>가장 약한 고리부터 12/15에 확인합니다</h2>
+  <div class="row" style="margin-top:36px;gap:24px">
+    <div class="card col" style="background:rgba(255,255,255,.75);box-shadow:none">
+      <div class="lab">아직 확인하지 못한 것</div>
+      <ul class="dot" style="margin-top:16px;font-size:24px">
+        <li>매일 새벽 카톡이 3시 반 전에 도착한다 <span class="ev un">미확인</span></li>
+        <li>실제(구겨진·흐린) 영수증도 잘 나눈다 <span class="ev un">미확인</span></li>
+        <li>농협 화면의 실제 열 순서 <span class="ev un">미확인</span></li>
+        <li>휴대폰에서 영상이 세 번 안에 끝난다 <span class="ev hyp">가설</span></li>
+        <li>대전 시세가 가락을 따라간다 <span class="ev hyp">가설</span> 10경매일 뒤 판단</li>
+      </ul>
+    </div>
+    <div class="card col" style="background:rgba(255,255,255,.75);box-shadow:none">
+      <div class="lab">알려진 한계와 정할 것</div>
+      <ul class="dot" style="margin-top:16px;font-size:24px">
+        <li>낙찰 계산서(물건값)는 순이익에서 다시 빼지 않음. 산지 직거래처럼 낙찰 밖 매입이 있는지 상인에게 확인</li>
+        <li>카톡 연결은 약 두 달마다 다시 로그인</li>
+        <li>사진 읽기는 틀릴 수 있어 늘 사람이 확인한 뒤 반영</li>
+        <li>가게 정보·정산 숫자는 예시. 실제 정보는 상인 동의 뒤에</li>
+      </ul>
+    </div>
+  </div>
+  <ol class="timeline">
+    <li class="now">인터뷰, 시험 결과물<b>12/10</b></li>
+    <li class="now">정산·영수증 AI·새벽 시세<b>12/11</b></li>
+    <li>시장에서 직접 써 보기<b>12/15</b></li>
+    <li>현장 기록 정리<b>12/16</b></li>
+    <li>최종 제출<b>12/17</b></li>
+    <li class="big">발표<b>12/18</b></li>
+  </ol>
+  <div class="foot"><span>AX 과정 6조 · ojeong-merchant-tools.vercel.app</span><span>16</span></div>
+</section>
+
+</body>
+</html>

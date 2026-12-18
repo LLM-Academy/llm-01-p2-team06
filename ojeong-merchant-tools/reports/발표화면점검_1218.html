@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표 화면 점검</title>
+<meta name="claude:search" content="오정시장 상인 도구 '오늘 오정' 최종 발표 화면(34장과 부록 20장)을 심사 기준 다섯 가지에 맞춰 점검한 팀 공유용 문서입니다. 기준별 예상 점수를 막대로 보여 주고, 빠진 장, 기록보다 앞서 나간 글(지금 글과 바꿀 글), 지금 사이트와 달라진 곳, 점수를 더 올릴 방법, 예상 질문 답을 정리했습니다. 발표 리뷰, 심사 대비 체크리스트에 해당합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2F4F6,#0E1325);--card:light-dark(#FFFFFF,#171D33);--ink:light-dark(#191F28,#F2F4F6);
+  --sub:light-dark(#4E5968,#B6BDCC);--line:light-dark(#E5E8EB,#2A3150);--old:light-dark(#6B7684,#8F98AB);
+  --a:light-dark(#C84F0A,#FF9A5C);--a-soft:light-dark(#FFF1E6,#3A2417);--hero:light-dark(#C84F0A,#6B2A06);
+  --track:light-dark(#EEF0F3,#232A45);--warn:light-dark(#B42318,#FF8A80);--warn-soft:light-dark(#FDECEA,#3A1A1A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+a{color:var(--a)}
+a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+
+.hero{background:var(--hero);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,48px);align-items:center}
+.hero .k{font-size:15px;font-weight:700;opacity:.92}
+.hero h1{font-size:clamp(32px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 16px;font-weight:800}
+.hero p{font-size:17px;max-width:34em}
+.hero .note{margin-top:16px;font-size:14px;opacity:.9}
+.score{background:var(--card);color:var(--ink);border-radius:20px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.score h2{font-size:15px;font-weight:700;color:var(--sub);margin-bottom:12px}
+.sc{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.sc:first-of-type{border-top:0}
+.sc b{font-size:15px}
+.sc b small{display:block;font-size:13px;font-weight:600;color:var(--sub)}
+.bar{position:relative;height:16px;border-radius:8px;background:var(--track)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--a)}
+.bar u{position:absolute;top:0;bottom:0;border-radius:0 8px 8px 0;background:var(--a);opacity:.35;text-decoration:none}
+.sc span{text-align:right;font-weight:800;font-size:15px}
+.sc.low span{color:var(--warn)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:12px;border-top:2px solid var(--ink)}
+.tot b{font-size:28px;color:var(--a)}
+
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
+.scroll a:hover,.scroll a:focus-visible{background:var(--a-soft);color:var(--a)}
+@media(max-width:900px){.nav{position:static}}
+
+.sec{margin-top:clamp(30px,4vw,48px)}
+.sec:first-child{margin-top:0}
+.sec>h2{font-size:clamp(24px,3vw,30px);line-height:1.2;letter-spacing:-.01em}
+.sec>p{color:var(--sub);margin-top:6px;max-width:48em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.box{background:var(--card);border-radius:16px;padding:20px}
+.box .pt{display:inline-block;font-size:13px;font-weight:800;color:var(--a);background:var(--a-soft);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.box h3{font-size:19px;line-height:1.35;margin-bottom:8px}
+.box p{color:var(--sub)}
+.box p+p{margin-top:8px}
+.tbl{margin-top:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:700;border-top:0}
+
+.fix{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.fix li{background:var(--card);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:8px 20px}
+.fix .no{font-size:15px;font-weight:800;color:var(--a)}
+.fix .no small{display:block;font-size:13px;font-weight:600;color:var(--sub)}
+.fix .now,.fix .to{border-radius:12px;padding:10px 14px}
+.fix .now{background:var(--warn-soft)}
+.fix .to{background:var(--a-soft)}
+.fix .now::before,.fix .to::before{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.fix .now::before{content:"지금 글";color:var(--warn)}
+.fix .to::before{content:"바꿀 글";color:var(--a)}
+.fix .why{grid-column:2/-1;font-size:15px;color:var(--sub)}
+
+.lst{list-style:none;margin:16px 0 0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+.lst li{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 20px;padding:14px 20px;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+.lst b{font-weight:800}
+.lst span{color:var(--sub)}
+.lst .must{color:var(--warn);font-weight:700}
+footer{color:var(--sub);font-size:14px}
+@media(max-width:720px){
+  .hero .in,.two{grid-template-columns:minmax(0,1fr)}
+  .fix li{grid-template-columns:minmax(0,1fr)}
+  .fix .why{grid-column:auto}
+  .lst li{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){.sc{grid-template-columns:6.2em minmax(0,1fr) 4.6em}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div>
+      <p class="k">오늘 오정 · 최종 발표 화면 점검 · 12/18 · 34장 판</p>
+      <h1>역할 장이 들어왔습니다. 빠진 장 1개와 기록과 다른 글 5곳이 남았습니다</h1>
+      <p>발표 화면 34장과 부록 20장을 심사 기준 다섯 가지와 우리 기록(사용 확인 · 개선 전후 · 회고록 · 기능명세)에 맞춰 봤습니다. 33장 판에서 바뀐 것은 표지의 조원 이름과 32장 팀 소개뿐이고, 나머지 글은 그대로입니다.</p>
+      <p class="note">아직 발표 파일은 고치지 않았습니다. 팀이 보고 정하면 사본에 고칩니다.</p>
+    </div>
+    <div class="score" id="score">
+      <h2>기준별 예상 점수 (지금 화면 그대로일 때 · 추정)</h2>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="이 문서 안에서 가기">
+  <div class="scroll">
+    <a href="#missing">빠진 장</a><a href="#ahead">앞서 나간 글</a><a href="#site">사이트와 달라진 곳</a><a href="#more">점수 더 올리기</a><a href="#qa">질문 대비</a>
+  </div>
+</nav>
+
+<main class="band">
+  <div class="in">
+
+    <section id="missing" class="sec">
+      <h2>빠진 장 · 역할 장은 들어왔고, 1개 남았습니다</h2>
+      <div class="two">
+        <div class="box">
+          <span class="pt">남음 · AI 활용 25점</span>
+          <h3>"AI가 틀리거나 멈추면"을 모은 장이 없습니다</h3>
+          <p>기준은 "예외 상황과 사람의 검토 또는 승인이 필요한 지점"입니다. 이미 만든 것이 21 · 26장, 부록 7에 흩어져 있어 한 장으로 모으면 됩니다.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>상황</th><th>화면이 하는 일</th><th>사람이 확인</th></tr></thead>
+            <tbody id="ex"></tbody>
+          </table></div>
+        </div>
+        <div class="box">
+          <span class="pt">반영됨 · 협업 과정 10점</span>
+          <h3>32장 "함께 만든 사람들"이 들어왔습니다</h3>
+          <p>다만 LMS에 내는 회고록의 역할 표와 몇 군데 다릅니다. 심사위원이 둘 다 보면 질문이 나올 수 있어, 어느 쪽이든 한쪽으로 맞춰 두면 좋습니다.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>이름</th><th>32장</th><th>회고록</th></tr></thead>
+            <tbody id="team"></tbody>
+          </table></div>
+          <p>기준에 "기여가 기록되어 있는가"도 있어, 회고록에 있는 현장 방문 날짜(12/10 · 12/15)와 회의록 정리를 한 줄씩 붙이면 답이 됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ahead" class="sec">
+      <h2>기록보다 앞서 나간 글 4곳</h2>
+      <p>검증 근거(25점)에서 심사위원이 가장 먼저 물을 곳입니다. 부록 12 · 13처럼 기록과 같게 맞추면 오히려 "한계를 제시했다"로 점수가 됩니다.</p>
+      <ol class="fix" id="fix"></ol>
+    </section>
+
+    <section id="site" class="sec">
+      <h2>12/17 카카오 로그인 뒤 사이트와 달라진 곳</h2>
+      <p>빨간 글은 발표 전에 꼭 할 것입니다.</p>
+      <ul class="lst" id="site-l"></ul>
+    </section>
+
+    <section id="more" class="sec">
+      <h2>점수를 더 올릴 수 있는 것 2가지</h2>
+      <div class="two">
+        <div class="box">
+          <span class="pt">AI 활용 · 검증 근거</span>
+          <h3>영수증 AI 실측</h3>
+          <p>준비해 둔 비용 영수증 사진 9장(박스 · 용달 · 낙찰 계산서 등, 정답 파일 있음)을 실제 AI로 돌리면 "9장 중 몇 장을 맞게 읽었다"는 숫자가 생깁니다. 손글씨 판매 영수증 사진은 아직 없어, 한두 장 찍어 함께 돌리면 23장 글도 지킬 수 있습니다.</p>
+          <p>AI 요금이 조금 들어 승인 뒤에 돌립니다.</p>
+        </div>
+        <div class="box">
+          <span class="pt">검증 근거</span>
+          <h3>운영자 시트 이용 기록 보기</h3>
+          <p>12/17부터 로그인한 사람과 누른 화면이 운영자 시트에 쌓입니다. 팀원이 아닌 사람(상인)이 들어온 기록이 있으면 "실제 사용" 근거가 됩니다.</p>
+          <p>팀원 기록만 있으면 쓰지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="qa" class="sec">
+      <h2>질문 대비</h2>
+      <ul class="lst" id="qa-l"></ul>
+    </section>
+
+    <footer class="sec">점검한 파일: 오늘오정_발표화면_34장.html (본 화면 34장 + 부록 20장, 12/18 12:02 판) · 비교한 기록: reports/사용확인_1215, 개선전후_1216, 회고록, src/spec.py · 예상 점수는 점검자 추정이며 실제 심사와 다를 수 있습니다.</footer>
+  </div>
+</main>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = id => document.getElementById(id);
+
+  // 기준, 배점, 예상 낮은 값, 예상 높은 값, 한 줄
+  const S = [
+    ['문제 적합성', 20, 16, 17, '인터뷰 원문 · 경매장 관찰'],
+    ['AI 활용', 25, 18, 20, '설계는 강함 · 실측 없음'],
+    ['완성도', 20, 15, 17, '끝까지 됨 · 로그인 확인'],
+    ['검증 근거', 25, 10, 13, '실제 사용 측정 없음'],
+    ['협업 과정', 10, 7, 8, '역할 장 생김 · 회고록과 다름']
+  ];
+  const lo = S.reduce((a, s) => a + s[2], 0), hi = S.reduce((a, s) => a + s[3], 0);
+  $('score').insertAdjacentHTML('beforeend', S.map(([n, max, a, b, t]) =>
+    `<div class="sc${b / max < 0.6 ? ' low' : ''}"><b>${esc(n)}<small>${esc(t)}</small></b>` +
+    `<div class="bar" role="img" aria-label="${esc(n)} ${max}점 중 ${a}~${b}점"><i style="width:${a / max * 100}%"></i><u style="left:${a / max * 100}%;width:${(b - a) / max * 100}%"></u></div>` +
+    `<span>${a}~${b} / ${max}</span></div>`).join('') +
+    `<div class="tot"><span>합계</span><b>${lo}~${hi}점</b></div>`);
+
+  const EX = [
+    ['사진을 잘못 읽음 (참외 → 달걀)', '계산 전에 읽은 줄을 보여 줌', '사장님이 고친 뒤에만 계산'],
+    ['산지를 확실히 못 읽음', '지어내지 않고 칸을 비움', '사장님이 채우거나 뺌'],
+    ['"경매에서 골라 온"', '기본으로 꺼 둠', '사실일 때만 켬'],
+    ['읽은 뒤 숫자를 고침', '"숫자가 바뀌었어요"', '다시 받기'],
+    ['AI가 안 되거나 한도 넘음', 'AI 없이 직접 쓰기로 같은 결과', '—'],
+    ['aT 시세를 못 받음 (429)', '"이번에 못 가져왔어요", 지난 값을 오늘처럼 안 보임', '—']
+  ];
+  $('ex').innerHTML = EX.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+  const TEAM = [
+    ['윤채은', '조장 · 프로젝트 총괄 · 기획, 문제 정의와 서비스 방향 설계, 일정 · 역할 조율, 최종 발표', '조장 · 발표: 일정 관리, 현장 방문(12/10, 12/15), 발표 자료, 발표'],
+    ['안지영', '현장 조사 · 시연 영상: 새벽 현장 조사, 시연 영상 제작', '자료 조사 · 현장 · 기록: 자료 수집, 현장 방문(12/10, 12/15 경매장), 회의록 정리, 시연 영상'],
+    ['안상우', '서비스 개발 · 디자인: 세 가지 기능 개발, 앱 화면 디자인', '기획 · 도구 제작: 도구 기획, 화면과 서버 제작 · 배포, 설계도, 최종 점검과 수정']
+  ];
+  $('team').innerHTML = TEAM.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+  const F = [
+    ['23장', '정산으로 할 수 있는 일 (30장 · 부록 18도)', '손글씨 영수증 · 사진을 찍으면 저절로 입력됩니다',
+      '사진을 찍으면 AI가 칸을 채우고, 사장님이 확인합니다',
+      '손글씨 영수증은 실제 AI로 읽어 본 기록이 없습니다. 12/16 개선 전후 보고서에도 "만든 예시와 가짜 AI로만 확인, 실제 AI 읽기는 시험 전"으로 남아 있습니다.'],
+    ['30장', '12/15 현장', '상인이 짚어 준 두 곳을 고쳐 넣었습니다',
+      '들은 말과 같은 방향으로 다듬었습니다. 시간은 재지 못했습니다',
+      '시트 자동 채우기는 12/15 그날 이미 있던 기능이고, 상인이 말한 "다른 탭"이 어느 탭인지는 묻지 못했습니다(사용 확인 보고서). 손글씨 영수증도 기록에는 따로 들은 "현장 이야기"로 적혀 있습니다.'],
+    ['부록 5', '기능 39개 표', '"됨"은 실제 휴대폰 · 실제 자료로 확인한 것만 셉니다',
+      '"됨"은 실제 자료로 확인한 것만 셉니다',
+      '실제 휴대폰(아이폰 · 갤럭시) 확인은 기록상 아직입니다. 기능명세 원본(src/spec.py)에도 "실제 휴대폰 확인 못 함"으로 적혀 있습니다.'],
+    ['29장', '정산 시간 어림', '옮겨 적는 글자가 542자에서 24자로 줄었습니다',
+      '옮겨 적는 글자가 542자에서 24자로 줄 것으로 어림했습니다',
+      'AI 상인 3명으로 계산한 예상치인데, 제목이 확인된 결과처럼 읽힙니다. 위쪽 작은 글에는 "예상치"라고 되어 있어 제목만 맞추면 됩니다.']
+  ];
+  $('fix').innerHTML = F.map(([no, where, now, to, why]) =>
+    `<li><span class="no">${esc(no)}<small>${esc(where)}</small></span><span class="now">${esc(now)}</span><span class="to">${esc(to)}</span><span class="why">${esc(why)}</span></li>`).join('');
+
+  const SITE = [
+    ['33장 시연', '지금은 로그인하지 않으면 "카카오로 시작하기"가 뜹니다. 발표 전에 시연할 휴대폰 · 노트북에서 미리 로그인해 두세요. 무대에서 로그인하면 막힐 수 있습니다.', true],
+    ['부록 7', '"시범 코드가 없으면" → "로그인하지 않았거나 AI가 안 되면"', false],
+    ['25장 기술 구성', '카카오 로그인 한 줄 추가: AI는 로그인한 사람만, 한 사람당 한 시간 한도. AI 활용의 "예외 · 승인" 근거가 하나 더 생깁니다.', false],
+    ['25장 "사진 · 카톡 글 · 장부는 어디에도 저장하지 않습니다"', '사진 · 카톡 글 원본은 맞습니다. 하지만 12/17부터 정산 결과(품목 · 규격별 산 값 · 판 값 · 수량 · 이익, 거래처 이름은 뺌)를 카카오 닉네임과 함께 운영자 시트에 모읍니다. 사이트 따라 하기에는 이미 그렇게 적혀 있어 발표 글만 다릅니다. → "사진과 카톡 글은 저장하지 않습니다. 품목별 값과 이익만 닉네임과 함께 모읍니다"', true]
+  ];
+  $('site-l').innerHTML = SITE.map(([a, b, must]) => `<li><b>${esc(a)}</b><span${must ? ' class="must"' : ''}>${esc(b)}</span></li>`).join('');
+
+  const QA = [
+    ['"오늘 오정(4분)이 손글씨 평소(2분 30초)보다 느린데요?"', '평소 손글씨는 순이익을 구하지 않습니다. 순이익까지 구하면 손글씨 4분 50초, 오늘 오정 4분이고, 거래처별 이익은 그 자리에서 나옵니다. 모두 AI 상인 어림이고 실제 상인 시간은 아직 못 쟀습니다.'],
+    ['"실제 상인이 써 본 결과는?"', '12/15 한 분이 눌러 보고 의견 두 가지를 주셨고, 시간 · 누른 횟수는 재지 못했습니다(부록 13). 가상 상인 1000명 결과는 AI 모형이라 실제 행동은 가설입니다.'],
+    ['"AI가 틀리면?"', 'AI는 글자만 옮기고 계산은 휴대폰이 합니다. 읽은 줄은 사장님이 확인한 뒤에만 계산 · 전송됩니다. 참외를 달걀로 읽은 적이 있어 이 순서로 만들었습니다.'],
+    ['"개인정보는?"', '사진과 카톡 글 원본은 저장하지 않습니다. 운영자 시트에는 카카오 닉네임과 함께 누른 화면 · 고른 품목, 정산한 품목별 값 · 수량 · 이익(거래처 이름 뺌)이 남고, 화면마다 그렇게 적어 두었습니다. 법률 최종 판단은 전문가 확인이 필요합니다.']
+  ];
+  $('qa-l').innerHTML = QA.map(([q, a]) => `<li><b>${esc(q)}</b><span>${esc(a)}</span></li>`).join('');
+}
+</script>
+</body>
+</html>

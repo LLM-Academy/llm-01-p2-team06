@@ -1,0 +1,176 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
+.pg-live .live-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 24vw, 112px);
+  align-items: center;
+  gap: var(--s3);
+  min-height: 124px;
+  margin-top: var(--s2);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(ellipse 62% 110% at 91% 38%, rgba(255, 194, 74, .15), transparent 76%),
+    linear-gradient(110deg, var(--night) 20%, #221e3c);
+}
+
+.pg-live .live-intro h1 {
+  margin: 0;
+  font-size: clamp(26px, 7vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -.05em;
+}
+
+.pg-live .live-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-live .live-intro p {
+  margin-top: var(--s2);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.pg-live .live-intro img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  box-shadow: 0 0 24px rgba(255, 194, 74, .10);
+}
+
+.pg-live .tabs button[aria-selected="true"] {
+  background: var(--amber);
+  color: var(--on-plum);
+}
+
+.pg-live .views {
+  column-gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+.pg-live .live-share-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  text-underline-offset: 3px;
+}
+
+.pg-live .find {
+  margin: var(--s2) 0 var(--s3);
+}
+
+.pg-live .live-record {
+  margin-bottom: var(--s1);
+}
+
+.pg-live .live-basis {
+  margin-bottom: var(--s2);
+  color: var(--accent);
+}
+
+.pg-live .item .market-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+
+.pg-live .market-row .n small {
+  margin-left: var(--s2);
+}
+
+.pg-live .market-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.pg-live .market-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--s2);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+}
+
+.pg-live .market-primary {
+  background: rgba(255, 194, 74, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 194, 74, .28);
+}
+
+.pg-live .market-name {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.pg-live .market-prices .p {
+  color: var(--ink);
+  font-size: clamp(20px, 5.7vw, 27px);
+  letter-spacing: -.04em;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pg-live .market-primary .p {
+  color: var(--amber);
+}
+
+.pg-live .market-basis,
+.pg-live .market-empty {
+  margin-top: var(--s1);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.pg-live .item li .market-price .c {
+  margin-top: var(--s1);
+  padding: 2px 5px;
+  text-align: left;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.pg-live .item li .market-price .c b {
+  margin: 0;
+  font-size: inherit;
+}
+
+.pg-live .item li .market-price .c.none {
+  padding-inline: 0;
+}
+
+.pg-live .live-share {
+  scroll-margin-top: var(--s4);
+}
+
+@media (min-width: 600px) and (max-width:1px) {
+  .pg-live .live-intro {
+    min-height: 152px;
+    padding-inline: var(--s5);
+  }
+}
+
+/* 12/17 받는 동안 자리 (live.html .lv-wait, js/live.js draw 가 치움)
+   사용자: "시세 누르면 밑에 줄이 나오고 제대로 나옴" — 기록이 오기 전엔 맨 아래 '표 그림 만들기'·출처 글이 찾기 칸 바로 밑에 올라와 보였다가
+   기록이 오면 밀려 내려갔다. 이제 한눈 요약(218px)·품목 카드 자리에 같은 크기의 회색 판을 두고, 맨 아래 글은 기록이 온 뒤에 보인다 */
+.pg-live .lv-skel{display:none}
+.pg-live main.lv-wait .lv-skel{display:block;background:#fff;border-radius:24px;padding:18px}
+.pg-live main.lv-wait .lv-skel-sum{height:218px;margin:0 0 12px;box-sizing:border-box}
+.pg-live main.lv-wait .lv-skel-list{display:grid;gap:12px}
+.pg-live main.lv-wait .lv-skel-item{height:440px;box-sizing:border-box}
+.pg-live .lv-skel b,.pg-live .lv-skel i{display:block;border-radius:10px;background:#EEF0F3}
+.pg-live .lv-skel b{height:20px;width:38%;margin-bottom:14px}
+.pg-live .lv-skel b.s{height:14px;width:62%;margin:14px 0 0}
+.pg-live .lv-skel-sum span{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pg-live .lv-skel-sum span i{height:74px;border-radius:14px}
+.pg-live .lv-skel-item i{height:120px;margin-top:14px;border-radius:14px}
+.pg-live main.lv-wait #live-share,.pg-live main.lv-wait .foot{display:none}
+@media (prefers-reduced-motion:no-preference){.pg-live .lv-skel b,.pg-live .lv-skel i{animation:lv-skel 1.4s ease-in-out infinite}}
+@keyframes lv-skel{50%{opacity:.5}}

@@ -1,0 +1,34 @@
+/* 12/16 컴퓨터에서도 휴대폰 모양 한 줄 (사용자: "컴퓨터 오늘오정도 휴대폰 화면에 맞게")
+   - 넓은 화면 규칙(@media (min-width:600~1000px))은 각 스타일 파일에서 'and (max-width:1px)'를 붙여 꺼 둠.
+     되살리려면 그 조건만 지우면 된다. 고치기 전 파일: 백업/261216_컴퓨터휴대폰폭전/
+   - 이 파일은 모든 화면에서 맨 마지막에 읽는다. 520px보다 넓으면 가운데 480px 한 줄로 보여 준다. */
+@media (min-width: 520px) {
+  html.t-light { background: #E5E8EB; }
+  html.t-light body {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #F2F4F6;
+    box-shadow: 0 0 0 1px rgba(25, 31, 40, .06), 0 0 40px rgba(25, 31, 40, .06);
+  }
+
+  /* 화면에 붙어 있는 것도 한 줄 폭 안에 */
+  .t-tabs { max-width: 456px; }
+  .t-more,
+  #intro,
+  .pg-index .cta,
+  .pg-index .acts,
+  .pg-settle .rthumb.big {
+    left: calc(50% - 240px) !important;
+    right: calc(50% - 240px) !important;
+  }
+  .pg-settle .rthumb.big { max-width: 456px; }
+
+  /* 화면 폭(vw)으로 커지는 글자는 480px 휴대폰 크기로 */
+  :root { --fs-xl: 29px; --fs-xxl: 40px; }
+  .pg-index .hero h1 { font-size: 32px; }
+  .pg-reel .reel-intro h1 { font-size: 36px; }
+  .pg-live .live-intro h1,
+  .pg-card .notice-intro h1,
+  .pg-settle .settle-intro h1 { font-size: 34px; }   /* 12/17 정산 제목도 시세·안내문과 같게 */
+}

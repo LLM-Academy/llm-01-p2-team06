@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko" class="t-light">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>발표 자료 · 오정시장 상인 도구</title>
+<meta name="claude:search" content="오정시장 상인 도구 기획 시제품의 발표 자료 페이지. 상인에게 확인한 문제, 인터뷰 뒤 바꾼 것, 기능 39개 현황 막대, 유저플로우, 와이어프레임, 측정 방법과 일정을 확인·추론·가설 표시와 함께 보여 준다.">
+<meta name="description" content="오정시장 상인 도구 기획 시제품의 근거, 기능 현황, 쓰는 흐름, 일정.">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=29">
+<link rel="stylesheet" href="styles/menubar.css?v=2">
+<link rel="stylesheet" href="styles/hannun.css?v=15">
+<link rel="stylesheet" href="styles/desk.css?v=1">
+</head>
+<body class="pg-about">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a></div>
+    <h1>발표를 보시는 분께</h1>
+    <p class="lead">AX 과정 6조가 대전 오정 농수산물도매시장 청과 중도매인과 함께 만든 기획 시제품입니다. 아래 내용은 12/10 상인 인터뷰, 12/15 현장에서 상인 1명에게 들은 의견, 직접 돌려 본 결과, aT 경매 기록에 근거합니다.</p>
+    <div class="legend">
+      <span><span class="ev ok">확인</span> 직접 본 것</span>
+      <span><span class="ev inf">추론</span> 확인한 것에서 끌어낸 해석</span>
+      <span><span class="ev hyp">가설</span> 아직 근거 없음</span>
+      <span><span class="ev un">미확인</span> 아직 못 봄</span>
+    </div>
+  </div>
+</header>
+
+<!-- 12/15 한눈: 맨 위에 붙는 칩 목차 (지금 보는 칸 표시는 js/hn-steps.js) -->
+<nav class="hn-stepnav hn-chipnav" aria-label="이 페이지 목차"><div class="wrap">
+      <a href="#problems">확인한 문제</a><a href="#changed">바꾼 것</a><a href="#status">기능 현황</a><a href="#flow">쓰는 흐름</a><a href="#measure">재는 방법</a><a href="#schedule">일정</a>
+</div></nav>
+<main class="wrap">
+
+  <!-- 12/15 한눈: 숫자 타일 (아래 '기능 현황'의 합계와 같은 숫자) -->
+  <section class="hn-card hn-tiles" aria-labelledby="hnTileT">
+    <div class="hn-ct"><h2 id="hnTileT">기능 39개 한눈에</h2><span class="hn-sub">기능명세 시트 12/12</span></div>
+    <div class="hn-tilegrid">
+      <a href="#status" class="t1"><b class="num">27</b><span>시연에서 됨</span></a>
+      <a href="#status" class="t2"><b class="num">4</b><span>만듦 · 확인 전</span></a>
+      <a href="#status" class="t3"><b class="num">5</b><span>다음 단계</span></a>
+      <a href="#status" class="t4"><b class="num">3</b><span>이번에 하지 않음</span></a>
+    </div>
+  </section>
+  <section class="block" id="problems" aria-labelledby="b1">
+    <h2 id="b1">상인에게 확인한 문제</h2>
+    <p>홍보보다 정산과 시세가 먼저 급했습니다. <span class="ev ok">확인</span> 12/10 인터뷰</p>
+    <ul class="problems">
+      <li><b>정산을 손으로 맞춘다</b><span>낙찰 내역을 구글 시트에 붙여 쓰지만 자동으로 계산되지 않습니다. 영수증도 시트를 복사해 카톡으로 보냅니다.</span></li>
+      <li><b>가락 시세를 따로 찾아본다</b><span>대전 시세가 서울 가락시장을 따라간다고 보고 매일 따로 확인합니다. 카톡으로 오면 편하겠다고 답했습니다.</span></li>
+      <li><b>홍보 글은 손이 많이 간다</b><span>AI로 쓴 글은 많이 고쳐야 했고, 가격이 영상에 나가면 오히려 손해라고 봤습니다.</span></li>
+      <li><b>시간이 없다</b><span>새벽 3시 반에 시작해 오전 10~11시에 끝납니다. 두세 번 눌러 끝나야 쓸 수 있습니다.</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="changed" aria-labelledby="b2">
+    <h2 id="b2">인터뷰 뒤 바꾼 것</h2>
+    <div class="tbl" tabindex="0" role="region" aria-label="인터뷰 뒤 바꾼 것 표, 옆으로 밀어 보기"><table>
+      <thead><tr><th scope="col">처음 생각</th><th scope="col">인터뷰에서 알게 된 것</th><th scope="col">바꾼 것</th></tr></thead>
+      <tbody>
+        <tr><td>릴스에 가격과 시세를 크게</td><td>가격이 나가면 손해</td><td><b>가격 표시 기본 끔.</b> 대신 경매에서 골라 온 물건이라는 사실을 앞에</td></tr>
+        <tr><td>시세는 오정만</td><td>가락 값을 같이 보고 싶어 함</td><td><b>카드 위에 가락, 아래에 오정.</b> 카톡에 바로 붙일 글로</td></tr>
+        <tr><td>정산은 범위 밖</td><td>정산이 가장 급함</td><td>처음엔 범위 밖이던 <b>정산 화면을 새로 만듦</b> (카톡 글 · 영수증 사진 · 파일 · 구글 시트)</td></tr>
+        <tr><td>릴스는 도매 거래처용</td><td>소매 쪽에 더 맞음</td><td>소매 손님용으로 먼저 만들었다가, 세 기능 모두 도매상용으로 맞추며 <b>거래처에 보내는 오늘 입고 안내</b>로 바꿈</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block" id="status" aria-labelledby="b3">
+    <h2 id="b3">기능 39개 중 지금 되는 것</h2>
+    <p>기능마다 확인할 수 있는 수용 기준을 적고, 상태를 넷 중 하나로 나눴습니다. 실제 휴대폰·실제 자료로 확인하기 전에는 "됨"으로 세지 않습니다. <span class="ev ok">확인</span> 기능명세 시트 (12/12 다시 셈)</p>
+    <div class="bars" role="img" aria-label="도구별 기능 상태. 입고 영상 됨 8 확인 전 2 다음 1 밖 1, 시세 됨 8 확인 전 1 다음 2 밖 1, 정산 됨 8 확인 전 1 다음 1 밖 1, 공통 됨 3 다음 1">
+      <div class="barrow"><span>입고 영상</span><div class="stack"><span class="s-now" style="flex:8">8</span><span class="s-draft" style="flex:2">2</span><span class="s-next" style="flex:1">1</span><span class="s-out" style="flex:1">1</span></div></div>
+      <div class="barrow"><span>시세</span><div class="stack"><span class="s-now" style="flex:8">8</span><span class="s-draft" style="flex:1">1</span><span class="s-next" style="flex:2">2</span><span class="s-out" style="flex:1">1</span></div></div>
+      <div class="barrow"><span>정산</span><div class="stack" style="width:91.7%"><span class="s-now" style="flex:8">8</span><span class="s-draft" style="flex:1">1</span><span class="s-next" style="flex:1">1</span><span class="s-out" style="flex:1">1</span></div></div>
+      <div class="barrow"><span>공통</span><div class="stack" style="width:33.3%"><span class="s-now" style="flex:3">3</span><span class="s-next" style="flex:1">1</span></div></div>
+    </div>
+    <div class="barkey">
+      <span><i style="background:var(--plum)"></i>시연에서 됨</span>
+      <span><i style="background:rgba(255,194,74,.45)"></i>만듦 · 확인 전</span>
+      <span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong)"></i>다음 단계</span>
+      <span><i style="background:var(--peach)"></i>이번에 하지 않음</span>
+    </div>
+    <p class="total">됨 <b>27</b> &nbsp; 확인 전 <b>4</b> &nbsp; 다음 단계 <b>5</b> &nbsp; 하지 않음 <b>3</b></p>
+    <p class="p">12/11 오전에는 31개 중 18개(시안 3 포함)였고, 그 뒤 8개를 새로 더했습니다. 확인 전 4개(휴대폰 입고 영상·거래처 그룹 카톡, 밤 11시대 시세 카톡, 정산 AI 설명)는 12/15에 상인이 직접 써 보지 못해 그대로 '확인 전'으로 둡니다. <span class="ev un">미측정</span> 12/12 뒤에 만든 알림 맞추기·카카오 로그인은 이 숫자에 아직 세지 않았습니다.</p>
+
+    <h3 class="sub">다음에 만들 순서</h3>
+    <ol class="order">
+      <li><div><b>농협 화면 그대로 붙이기</b><span>사장님이 쓰는 낙찰 내역 원본을 그대로 붙여도 오류 없이 계산된다.</span></div></li>
+      <li><div><b>품종이 늘어도 계산</b><span>품종 20개를 붙여도 합계가 낙찰 내역 합계와 같다. 만든 시험 파일(50줄 · 35가지)로는 합계가 맞습니다 <span class="ev ok">확인</span> 실제 장부로는 아직입니다.</span></div></li>
+      <li><div><b>아침 시세 저절로 만들기</b><span>누르지 않아도 그날 경매가 끝난 밤 11시대에 그날 기록으로 오고, 실패하면 이유를 한 줄 남긴다. 12/12 멈춤: 지금은 실시간 시세 화면에서 눌러 그 자리에서 만든다.</span></div></li>
+      <li><div><b>휴대폰으로 입고 영상 만들기</b><span>앱 설치 없이, 사진 고르기부터 영상 받기까지 세 번 이하로 누른다. 화면은 만들었습니다(아래 메뉴 '영상'). 세 번 안에 끝나는지는 아직 재지 못했습니다 <span class="ev un">미측정</span></span></div></li>
+      <li><div><b>다음 현장에서 직접 써 보게 하기</b><span>12/15에는 상인 1명에게 보여 주고 의견만 들었습니다. 다음에는 상인이 직접 누르고, 걸린 시간 · 멈춘 화면 · 들은 말을 그 자리에서 적는다.</span></div></li>
+    </ol>
+    <p class="p">정산과 시세가 앞에 오는 이유: 상인이 가장 급하다고 꼽았습니다.</p>
+  </section>
+
+  <section class="block" id="flow" aria-labelledby="b4">
+    <h2 id="b4">쓰는 흐름</h2>
+    <p>역할별로 누가 무엇을 하는지, 막히면 어디로 돌아가는지 그렸습니다. 실선은 지금 되는 길, 회색 점선은 다음 단계, 노란 점선은 예외 길입니다.</p>
+    <div class="seg" role="tablist" aria-label="유저플로우 고르기">
+      <button role="tab" id="ft-1" aria-controls="flow" aria-selected="true" tabindex="0" data-src="assets/flow-sise.svg" data-alt="아침 시세 유저플로우">아침 시세</button>
+      <button role="tab" id="ft-2" aria-controls="flow" aria-selected="false" tabindex="-1" data-src="assets/flow-reels.svg" data-alt="입고 영상 유저플로우">입고 영상</button>
+      <button role="tab" id="ft-3" aria-controls="flow" aria-selected="false" tabindex="-1" data-src="assets/flow-settle.svg" data-alt="정산 유저플로우">정산</button>
+    </div>
+    <div class="flowbox" id="flow" role="tabpanel" aria-labelledby="ft-1" tabindex="0"><img src="assets/flow-sise.svg" alt="아침 시세 유저플로우" loading="lazy" width="760" height="668"></div>
+    <p class="flowtext">그림이 넓어 휴대폰에서는 옆으로 밀어 봅니다.</p>
+  </section>
+
+  <section class="block" aria-labelledby="b5">
+    <h2 id="b5">처음 그린 화면과 지금</h2>
+    <p>12/11에 간단한 와이어프레임으로 먼저 그린 화면입니다. 휴대폰 입고 영상과 붙여 넣기 정산은 지금 사이트에서 눌러 볼 수 있고, 시세 새벽 자동 보내기는 아직입니다.</p>
+    <div class="wires">
+      <figure><img src="assets/w1.jpg" alt="와이어프레임: 휴대폰으로 입고 영상 만들기, 사진 고르기부터 영상 받기까지" loading="lazy"><figcaption>휴대폰으로 입고 영상 만들기 → 지금 '영상' 화면</figcaption></figure>
+      <figure><img src="assets/w2.jpg" alt="와이어프레임: 카톡 아침 시세 새벽 자동" loading="lazy"><figcaption>아침 시세 새벽 자동 → 아직 (지금은 눌러서 표 그림)</figcaption></figure>
+      <figure><img src="assets/w3.jpg" alt="와이어프레임: 붙여 넣기 한 번 정산과 영수증 글" loading="lazy"><figcaption>붙여 넣기 정산과 영수증 글 → 지금 '정산' 화면</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" id="measure" aria-labelledby="b6">
+    <h2 id="b6">성과는 추정하지 않습니다 · 12/15에는 재지 못했습니다</h2>
+    <p>12/15에는 현장에서 기록할 사람과 양식을 정하지 않고 가서, 상인 1명에게 보여 주고 의견만 들었습니다. 아래 '재는 방법'은 다음 현장에서 그대로 씁니다. <span class="ev un">미측정</span></p>
+    <div class="tbl" tabindex="0" role="region" aria-label="재는 방법 표, 옆으로 밀어 보기"><table>
+      <thead><tr><th scope="col">목표</th><th scope="col">지금</th><th scope="col">재는 방법 (다음 현장)</th></tr></thead>
+      <tbody>
+        <tr><td>입고 영상 한 편, 세 번 안에</td><td>한 번 실행, 1분 안팎 <span class="ev ok">확인</span></td><td>상인이 직접 해 보고 누른 횟수와 걸린 시간을 적음</td></tr>
+        <tr><td>시세 글, 전날 밤 11시대 도착</td><td>손으로 3~4분 <span class="ev ok">확인</span></td><td>자동 보내기는 12/12에 멈춤. 다시 켜면 7일 동안 도착 시각 기록</td></tr>
+        <tr><td>정산, 붙여 넣기 한 번</td><td>정산 화면에서 파일 · 붙여 넣기 · 카톡 글로 계산, 시험 파일 합계 맞음 <span class="ev ok">확인</span></td><td>실제 낙찰 내역을 한 번 붙여 보고 걸린 시간을 잼 <span class="ev un">미측정</span></td></tr>
+        <tr><td>젊은 상인 5명쯤 중 3명 이상 끝까지</td><td>12/15 상인 1명에게 보여 주기만 함 <span class="ev un">미측정</span></td><td>현장 기록의 약속 칸</td></tr>
+        <tr><td>영상에 가격 노출 0건</td><td>시험 결과물 0건 <span class="ev ok">확인</span></td><td>결과물마다 장면 확인표를 봄</td></tr>
+        <tr><td>지어낸 숫자 0개</td><td>출처 파일을 함께 남김 <span class="ev ok">확인</span></td><td>카드 숫자와 출처 파일을 맞춰 봄</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block two" aria-label="아직 확인하지 못한 것과 알려진 한계">
+    <div>
+      <h2 class="h-sm">아직 확인하지 못한 것</h2>
+      <ul class="plain">
+        <li>휴대폰에서 세 번 안에 끝난다 <span class="ev hyp">가설</span></li>
+        <li>젊은 상인 5명 중 3명 이상이 끝까지 쓴다 <span class="ev hyp">가설</span></li>
+        <li>대전 시세가 실제로 가락을 따라간다 <span class="ev hyp">가설</span> 10경매일을 쌓은 뒤 판단</li>
+        <li>농협 화면의 실제 열 순서 <span class="ev un">미확인</span> 파일은 맨 윗줄 이름을 보고 읽게 했습니다</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="h-sm">알려진 한계</h2>
+      <ul class="plain">
+        <li>밤 11시대 자동 카톡은 그날 기록이었습니다 (12/11 결정, 12/12 멈춤). 가락 경매는 새벽 1~4시, 오정은 4시 반~9시대에 끝나요 <span class="ev ok">확인</span> 12/11 aT 기록 시각</li>
+        <li>사진 읽기는 틀릴 수 있습니다. 참외 시험에서 달걀로 잘못 읽었습니다 <span class="ev ok">확인</span> 그래서 확인표를 보고 올리게 했습니다.</li>
+        <li>실제 아이폰으로 찍은 영상은 아직 시험하지 못했습니다 <span class="ev un">미확인</span></li>
+        <li>가게 정보와 정산 숫자는 예시입니다. 실제 정보는 상인 동의 뒤에 넣습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="schedule" aria-labelledby="b7">
+    <h2 id="b7">일정</h2>
+    <ol class="timeline">
+      <li>상인 인터뷰, 시험 결과물<b>12/10</b></li>
+      <li>기획 묶음 정리<b>12/11</b></li>
+      <li>시장에서 상인 1명에게 보여 주기<b>12/15</b></li>
+      <li>사용 확인 · 개선 전후 정리<b>12/16</b></li>
+      <li>최종 제출<b>12/17</b></li>
+      <li class="big">발표<b>12/18</b></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site wrap">
+  <p>오정시장 상인 도구 · AX 과정 6조 기획 시제품</p>
+  <p>시세 숫자 출처: 한국농수산식품유통공사(aT) 공공 경매 기록, 12/10. 가게 이름, 전화번호, 정산 숫자는 예시입니다.</p>
+  <p>이용 데이터: 시장 흐름 조사와 개선을 위해 누른 화면·단추, 찾은 품목·내 품목·알림 품목, 정산 결과의 품목·규격·산 값·판 값·수량·이익, 로그인한 때(카카오·시범 코드, 휴대폰 종류)를 카카오 닉네임과 함께 모아 운영자만 봐요(막힌 곳을 찾아가 도와드리려고). 거래처 이름·전화·계좌, 사장님 실명·연락처, 사진, 카톡 글·영수증 원문은 모으지 않아요.</p>
+  <p>© 2026 오늘 오정 (AX 과정 6조). 이 사이트의 글·그림·화면 구성을 허락 없이 복제하거나, 로봇으로 자동 수집(크롤링·AI 학습)하지 말아 주세요.</p>
+  <p><a href="index.html">처음으로</a> · <a href="settle.html">정산 화면</a></p>
+</footer>
+
+<script src="js/about.js"></script>
+<script src="js/hn-steps.js?v=2"></script>
+<script src="js/nav.js?v=4"></script>
+<script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
+<script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
+</body>
+</html>

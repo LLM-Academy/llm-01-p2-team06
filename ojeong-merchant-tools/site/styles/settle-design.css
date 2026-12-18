@@ -1,0 +1,196 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
+.pg-settle .settle-intro {
+  display: grid;
+  align-content: center;
+  min-height: 140px;
+  margin-top: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(90deg, var(--night), rgba(7, 11, 23, .87) 46%, rgba(7, 11, 23, .28)),
+    linear-gradient(0deg, rgba(7, 11, 23, .55), transparent 65%),
+    url("../assets/art/home-dawn-market-mobile.webp") right center / auto 148% no-repeat,
+    var(--night);
+}
+
+.pg-settle .settle-intro h1 {
+  margin: 0;
+  font-size: var(--fs-xxl);
+  line-height: 1.15;
+  letter-spacing: -.05em;
+}
+
+.pg-settle .settle-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-settle .settle-intro p {
+  margin-top: var(--s2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.pg-settle .top .lockmore summary {
+  padding-left: var(--s1);
+}
+
+.pg-settle .top .lockmore svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.pg-settle .try {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pg-settle .settle-try-copy {
+  flex: 1 1 136px;
+}
+
+.pg-settle .settle-try-copy p {
+  margin: 0;
+}
+
+.pg-settle .try .trybtns {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.pg-settle .try .trybtns .btn {
+  min-height: 44px;
+  width: auto;
+  padding-inline: var(--s3);
+  font-size: var(--fs-sm);
+}
+
+.pg-settle .try #ktTrySay {
+  width: 100%;
+  margin: 0;
+}
+
+.pg-settle .try #ktTrySay:empty {
+  display: none;
+}
+
+.pg-settle .ktbox {
+  padding: var(--s3) var(--s4);
+  background:
+    radial-gradient(ellipse 105% 110px at 0 0, rgba(255, 194, 74, .11), transparent),
+    var(--surface);
+}
+
+.pg-settle .ktart {
+  width: 72px;
+  height: 72px;
+}
+
+/* 12/17 제목이 길어 줄이 바뀌어도 번호는 제목 첫 줄 옆에 (번호만 따로 윗줄에 남지 않게) */
+.pg-settle .kthd > div b {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 4px var(--s2);
+  font-size: var(--fs-lg);
+}
+
+.pg-settle .kthd .kt-step-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  color: var(--amber);
+  background: var(--warn-bg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.pg-settle .kthd > div > span {
+  margin-top: var(--s1);
+}
+
+.pg-settle .kt #ktText {
+  display: block;
+  min-height: 94px;
+  border-style: solid;
+}
+
+.pg-settle .ktbox .btns {
+  margin-top: var(--s2);
+}
+
+.pg-settle .ktbox .btns .b2 {
+  width: 100%;
+}
+
+@media (min-width: 600px) and (max-width:1px) {
+  .pg-settle .settle-intro {
+    min-height: 166px;
+    padding-inline: var(--s5);
+    background:
+      linear-gradient(90deg, var(--night), rgba(7, 11, 23, .82) 55%, transparent 88%),
+      url("../assets/art/home-dawn-market.webp") right center / auto 190% no-repeat,
+      var(--night);
+  }
+}
+
+/* 12/16 팀 피드백 2·3·5: 시범 코드 안내, 쓴 돈 넣기, 남은 물건 한 줄 */
+.pg-settle .kt-codenote{margin:0 0 var(--s3);padding:var(--s3);border-radius:var(--r-sm);background:var(--lilac-2,#F2F4F6);font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}
+.pg-settle .kt-codenote b{color:var(--ink)}
+.pg-settle .kt-codenote .linkish{min-height:32px;margin-left:2px}
+.pg-settle .kc-three .kc-add{display:inline;min-height:32px;margin-left:4px;font-size:var(--fs-xs);color:var(--ink-2)}
+.pg-settle .kc-left,.pg-settle .hn-left{margin:var(--s2) 0 0;font-size:var(--fs-sm);color:var(--ink-2)}
+.pg-settle .hn-io .hn-left{grid-column:1/-1;flex-basis:100%}
+
+/* 12/16 판매 영수증 찍기: '복사한 카톡 붙이기' 옆에 나란히 (하나만 보이면 한 칸 다) */
+.pg-settle .ktbox .btns.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.pg-settle .ktbox .btns.two .b2 {
+  min-width: 0;
+  padding-inline: var(--s2);
+}
+
+.pg-settle .ktph.rc .exrc {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: #F4F2EC;
+}
+
+.pg-settle .ktph.rc .exrc img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.pg-settle .ktph.rc .exrc i {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #FFD27A;
+  color: #1A1F2C;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 12/18 판매 영수증을 카톡 칸에서 떼어 따로 한 칸으로 (사용자: 같이 있으니 눈에 안 들어오고 안 중요해 보임).
+   두 칸 사이 '또는' 줄, 카톡 붙이기 버튼을 못 쓰는 휴대폰이면 그 줄째 숨김 */
+.pg-settle .ktor{display:flex;align-items:center;gap:var(--s2);margin:calc(var(--s1) * -1) 0;font-size:var(--fs-xs);font-weight:700;color:var(--ink-2)}
+.pg-settle .ktor::before,.pg-settle .ktor::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+.pg-settle .ktor span{flex:none;max-width:80%;text-align:center}
+.pg-settle .ktbox .btns[hidden]{display:none}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" class="t-light">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=4"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시세 알림 맞추기 · 오정시장 상인 도구</title>
+<meta name="description" content="내 품목과 받을 시간을 고르면, 가락 새벽 경매 시세가 어떤 표 그림으로 오는지 미리 보고 휴대폰에 저장하거나 카톡방에 올릴 수 있어요.">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=29">
+<link rel="stylesheet" href="styles/menubar.css?v=2">
+<link rel="stylesheet" href="styles/hannun.css?v=15">
+<link rel="stylesheet" href="styles/desk.css?v=1">
+</head>
+<body class="pg-alert">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a></div>
+    <h1>시세 알림 맞추기</h1>
+    <p class="lead">내 품목과 받을 시간을 고르면, 시세 <b>표 그림</b>을 바로 만들어 보여 드려요. 정한 시간에 저절로 보내기는 <b>아직 준비 중</b>이라, 지금은 만든 그림을 직접 올려요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 12/15 한눈: 알림이 오면 이렇게 보여요 (문장 미리 보기). js/alert.js hnBubble -->
+  <section class="hn-noti" id="hnBub" aria-label="알림 미리 보기">
+    <p class="hn-notih">알림 모양 미리 보기 (보내기는 준비 중)</p>
+    <div class="hn-bub"><span class="hn-app" aria-hidden="true">오정</span><div><b id="hnBubT">오늘 오정</b><p id="hnBubL"></p></div></div>
+    <p class="hn-notic" id="hnBubCap"></p>
+  </section>
+  <section class="step" aria-labelledby="s1-t">
+    <h2 id="s1-t"><span class="no" aria-hidden="true">1</span>품목 고르기 <small>5개까지</small></h2>
+    <div class="picked" id="picked" aria-live="polite"></div>
+    <p class="sub">자주 찾는 품목</p>
+    <div class="quick" id="quick" role="group" aria-label="자주 찾는 품목"></div>
+    <div class="findrow">
+      <label class="sr" for="q">다른 품목 찾기</label>
+      <input id="q" type="search" placeholder="다른 품목 찾기 (예: 대파, 청양고추)" autocomplete="off" enterkeyhint="search" aria-controls="sugg">
+    </div>
+    <ul class="sugg" id="sugg" hidden aria-label="찾은 이름"></ul>
+  </section>
+
+  <section class="step" aria-labelledby="s2-t">
+    <h2 id="s2-t"><span class="no" aria-hidden="true">2</span>받을 시간</h2>
+    <div class="times" id="times" role="radiogroup" aria-labelledby="s2-t"></div>
+  </section>
+
+  <section class="step" aria-labelledby="s3-t">
+    <h2 id="s3-t"><span class="no" aria-hidden="true">3</span>표 그림 만들기</h2>
+    <button class="btn btn-solid big" id="make" type="button">표 그림 미리 보기</button>
+    <p class="saved" id="saved" role="status" aria-live="polite"></p>
+    <div class="pv" id="pv" hidden>
+      <p class="pvh" id="pvh"></p>
+      <img id="pvImg" alt="">
+      <p class="hint">그림을 길게 눌러도 휴대폰에 저장돼요.</p>
+      <div class="acts">
+        <button class="btn btn-kakao" id="share" type="button">카톡방에 올리기</button>
+        <button class="btn btn-line" id="save" type="button">휴대폰에 저장</button>
+      </div>
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+      <p class="note">정한 시간에 저절로 보내 주는 것은 아직 준비 중이에요. 지금은 이 그림을 만들어 직접 올려요.</p>
+      <a class="go" href="index.html">첫 화면에서 내 품목 보기 →</a>
+    </div>
+  </section>
+  <p class="foot">시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록 · 한 상자 경매값(판매가 아님). 고른 품목과 시간은 이 휴대폰에 저장돼요. 고른 품목과 누른 화면은 시장 흐름 조사와 개선을 위해 카카오 닉네임과 함께 모아요.</p>
+</main>
+
+<script src="js/live-items.js?v=6"></script>
+<script src="js/item-alias.js?v=2"></script>
+<script src="js/item-pic.js?v=1"></script>
+<script src="js/my-items.js?v=4"></script>
+<script src="js/sise-pic.js?v=2"></script>
+<script src="js/alert.js?v=7"></script>
+<script src="js/nav.js?v=4"></script>
+<script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
+<script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
+</body>
+</html>

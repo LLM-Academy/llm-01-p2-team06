@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="wire.css"><style>.phone{height:600px}</style></head><body>
+<h1>W2 · 아침 시세를 카톡에서 보기 <span class="req">다음 단계</span></h1>
+<p class="sub">지금은 상인(또는 조원)이 실행해서 나온 글·카드를 카톡에 붙여 넣는다. 다음 단계는 새벽에 저절로 만들어 두고, 상인은 붙여 넣거나 보기만 한다. <span class="req">REQ-S06</span><span class="req">REQ-S07</span><span class="req">REQ-S08</span></p>
+<div class="row">
+ <div class="step"><p class="cap"><b>A</b>카톡 대화방 (붙여 넣은 모습)</p>
+  <div class="phone" style="background:#e9eef3">
+   <div class="bar" style="border-color:#cfd6dd">나와의 채팅 <span>새벽 3:00</span></div>
+   <div class="box" style="font-size:12.5px;line-height:1.5;border-color:#bbb">[경매 시세] 12/10(목) 가락·오정<br>aT 경매 기록 평균 낙찰가 · 경매가는 판매가가 아니에요<br><br><b>■ 가락시장(서울)</b><br>▼ 배 신고 15kg 파렛트 37,025원 · 17% ↓<br>▲ 딸기 설향 2kg 상자 25,573원 · 22% ↑<br>…<br><b>■ 오정시장(대전)</b><br>▲ 대추방울 3kg 상자 9,414원 · 4% ↑ (가락 11,056원 11%↑)<br>· 비교 못 한 것: 딸기 설향 1kg 상자 …</div>
+   <div class="ph" style="height:150px">시세 카드 그림<br>(실제 화면 S-1)</div>
+   <p class="note" style="margin-top:10px">글은 12/10 카톡글.txt 그대로 줄임. 지금은 붙여 넣기, 자동 보내기는 범위 밖 <span class="req">REQ-S10</span></p>
+  </div></div>
+ <div class="step"><p class="cap"><b>B</b>받는 품목·시각 정하기</p>
+  <div class="phone">
+   <div class="bar">아침 시세 설정 <span>○○청과</span></div>
+   <div class="lbl">볼 품목 <span class="req">REQ-S01</span></div>
+   <div><span class="chip">딸기</span><span class="chip">대추방울</span><span class="chip">감귤</span><span class="chip">사과</span><span class="chip">배</span><span class="chip off">+ 더하기</span></div>
+   <div class="tog"><span>가락시장 함께 보기 (위) <span class="req">REQ-S05</span></span><span class="sw"></span></div>
+   <div class="tog next" style="border:none;border-bottom:1px dashed #aaa"><span>생산자·출하지별 값 <span class="req">REQ-S08</span></span><span class="sw off"></span></div>
+   <div class="box next" style="margin-top:12px"><div class="lbl">매일 만들어 둘 시각 <span class="req">REQ-S07</span></div><div class="val">새벽 3:00</div><div class="note">경매 시작(3시 반) 전</div></div>
+   <div class="box"><div class="lbl">오늘 상태</div>✓ 12/10 글·카드 준비됨 · 기준 시각 09:22</div>
+   <div class="warn"><b>실패한 날</b>: 이유 한 줄을 남기고, 어제 파일을 오늘 것처럼 보이지 않아요.</div>
+  </div></div>
+ <div class="step"><p class="cap"><b>C</b>생산자별 값 (펼친 모습)</p>
+  <div class="phone next">
+   <div class="bar">감귤 조생귤 5kg 상자 <span>오정</span></div>
+   <table><tr><th>출하지 · 생산자</th><th>낙찰가</th><th>물량</th></tr>
+   <tr><td>○○ · ○○○</td><td>—</td><td>—</td></tr><tr><td>○○ · ○○○</td><td>—</td><td>—</td></tr><tr><td>○○ · ○○○</td><td>—</td><td>—</td></tr></table>
+   <p class="note" style="margin-top:10px">전광판처럼 생산자별로. 값은 aT 원본 기록을 그대로 쓰고 평균과 섞지 않아요. 원본에 칸이 있는지는 [추론], 만들 때 확인.</p>
+  </div></div>
+</div>
+<p class="legend">점선 = 다음 단계 · 노란 점선 = 예외 · 표의 —·○○ = 아직 없는 값(지어내지 않음)</p>
+</body></html>

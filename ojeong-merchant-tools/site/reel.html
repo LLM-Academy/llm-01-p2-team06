@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko" class="t-light">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=4"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홍보 영상 만들기 · 오정시장 상인 도구</title>
+<meta name="description" content="도매상이 오늘 들어온 물건 사진을 고르면 AI가 글을 쓰고, 휴대폰이 15초 입고 안내 영상을 만들어 거래처 카톡 단톡방에 보냅니다.">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=29">
+<link rel="stylesheet" href="styles/reel-design.css?v=2">
+<link rel="stylesheet" href="styles/menubar.css?v=2">
+<link rel="stylesheet" href="styles/hannun.css?v=15">
+<link rel="stylesheet" href="styles/desk.css?v=1">
+</head>
+<body class="pg-reel">
+<header class="top">
+  <div class="wrap">
+    <div class="row"><a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a><a class="toplink" href="guide.html#reels">따라 하기</a></div>
+    <div class="reel-intro">
+      <div>
+        <h1>홍보 영상 <span>만들기</span></h1>
+        <p>사진 한 장으로 15초 영상을 만들어 거래처 카톡에 보내요.</p>
+      </div>
+      <img src="assets/art/home-reel.webp" alt="" width="112" height="112">
+    </div>
+  </div>
+</header>
+<!-- 12/15 한눈: 4단계 줄 (맨 위에 붙음, 누르면 그 칸으로). js/hn-steps.js -->
+<nav class="hn-stepnav" aria-label="영상 만들기 단계"><div class="wrap">
+  <a href="#h1"><i></i><span>① 사진</span></a>
+  <a href="#h2"><i></i><span>② 가게·물건</span></a>
+  <a href="#h4"><i></i><span>③ 글·영상</span></a>
+  <a href="#h6"><i></i><span>④ 보내기</span></a>
+</div></nav>
+<main class="wrap">
+  <section class="try" id="try" aria-labelledby="try-t">
+    <div class="reel-try-head">
+      <div><b id="try-t">영상 만들기가 처음이라면</b><p>오정시장 딸기 사진으로 만든 영상과 카톡 글을 봐요.</p></div>
+      <button class="btn btn-line" id="tryGo" type="button" aria-controls="tryOut" aria-expanded="false">예시로 해 보기</button>
+    </div>
+    <div class="tryout" id="tryOut" hidden>
+      <!-- 12/16: 예시를 진짜 오정시장 딸기 사진 2장(전화번호·계좌는 흐리게, 진열대는 딸기만 자름)으로 이 화면에서 실제로 뽑은 영상으로 바꿈 -->
+      <p class="tstep">예시 · 사진 2장을 골랐어요</p>
+      <div class="tphotos">
+        <figure><img src="assets/photo-strawberry-1-720.webp" alt="경매장에 쌓인 딸기 상자" width="720" height="480" loading="lazy"><figcaption>사진 1</figcaption></figure>
+        <figure><img src="assets/photo-strawberry-2.webp" alt="가게 진열대에 담아 놓은 딸기" width="350" height="570" loading="lazy"><figcaption>사진 2</figcaption></figure>
+      </div>
+      <p class="tstep">예시 · 영상과 카톡 글이 나왔어요</p>
+      <div class="stage">
+        <video id="tryVid" controls playsinline preload="none" poster="assets/reel-strawberry-poster-540.webp" width="540" height="960" aria-label="딸기 사진 2장으로 만든 15초 홍보 영상 예시"><source src="assets/reel-strawberry.mp4" type="video/mp4"></video>
+        <div class="side">
+          <pre class="tcap" aria-label="거래처 카톡 글 예시">사장님들 안녕하세요, ○○청과입니다.
+
+오늘 경매에서 골라 온 딸기예요.
+
+주문·문의 ☎ 010-0000-0000
+오정농수산물도매시장 ○○청과 00호</pre>
+          <p class="foot">가게 이름·전화는 예시 값이에요. 가격은 넣지 않아요.</p>
+        </div>
+      </div>
+      <p class="tstep">예시 · 거래처에 보내기</p>
+      <div class="btns">
+        <button class="b line" id="trySend" type="button">카톡으로 보내기 (예시)</button>
+        <a class="b line" href="card.html?item=%EB%94%B8%EA%B8%B0">이 물건으로 카톡 안내문도 만들기 →</a>
+      </div>
+      <p class="msg" id="trySay" role="status" aria-live="polite"></p>
+      <a class="mine" href="#h1">이제 내 사진으로 만들기 ↓</a>
+    </div>
+  </section>
+  <section class="card reel-media-card" aria-labelledby="h1">
+    <h2 id="h1"><span class="no">1</span>사진·동영상 고르기</h2>
+    <p class="hint">물건 사진 한 장이면 시작할 수 있어요. 사진과 동영상은 최대 4개까지 골라요.</p>
+    <label class="pick" id="drop"><input id="files" type="file" accept="image/*,video/*" multiple><span>＋ 사진·동영상 고르기 <span class="dnd">또는 여기로 끌어다 놓기</span></span></label>
+    <p class="msg" id="msg0" role="status" aria-live="polite"></p>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="order" id="orderHint"></p>
+    <div class="clips" id="clips"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h2">
+    <h2 id="h2"><span class="no">2</span>가게 정보</h2>
+    <div class="two">
+      <div class="f"><label for="sName">가게 이름</label><input id="sName" type="text" autocomplete="organization" placeholder="예: ○○청과"></div>
+      <div class="f"><label for="sPhone">전화</label><input id="sPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
+    </div>
+    <details class="more" id="storeMore">
+      <summary>호수 · 가게 안내 더 적기 <small>(선택)</small></summary>
+      <div class="f"><label for="sRoom">호수</label><input id="sRoom" type="text" placeholder="예: 00호"></div>
+      <div class="f"><label for="sNotes">가게 안내 <small>(실제로 하는 것만, / 로 나눔)</small></label><input id="sNotes" type="text" placeholder="예: 오전 10시까지 주문 시 당일 배송 / 상자 단위"></div>
+    </details>
+    <label class="chk"><input id="remember" type="checkbox" checked><span>이 휴대폰에 기억하기<small>사진·영상은 남지 않아요.</small></span></label>
+  </section>
+
+  <section class="card" aria-labelledby="h3">
+    <h2 id="h3"><span class="no">2</span>오늘 들어온 물건</h2>
+    <div class="f"><span class="lab" id="dayLab">언제 들어온 물건인가요?</span>
+      <div class="seg" role="radiogroup" aria-labelledby="dayLab" aria-describedby="dayHint">
+        <label><input type="radio" name="day" value="오늘" checked>오늘</label>
+        <label><input type="radio" name="day" value="어제">어제</label>
+        <label><input type="radio" name="day" value="">날짜 안 적기</label>
+      </div>
+      <!-- 12/16: '말 안 함'이 무슨 뜻인지 헷갈려서, 고른 날이 어디에 어떻게 들어가는지 적음 -->
+      <span class="hint" id="dayHint">고른 날이 영상과 카톡 글에 '오늘 들어온'처럼 들어가요. <b>날짜 안 적기</b>를 고르면 날 없이 '새로 들어온'으로 나와요.</span>
+    </div>
+    <label class="chk"><input id="auction" type="checkbox"><span>경매에서 직접 골라 온 물건이에요<small>사실일 때만 눌러 켜 주세요.</small></span></label>
+    <details class="more" id="memoMore">
+      <summary>영상에 넣고 싶은 말 적기 <small>(선택)</small></summary>
+      <!-- 12/16: 'AI에게 한마디 더 하기'가 무슨 칸인지 처음 보는 사람이 헷갈려서, 하는 일을 그대로 적음 -->
+      <div class="f"><label for="memo">사진만으로는 모르는 사실</label><input id="memo" type="text" maxlength="120" placeholder="예: 오늘 물량 넉넉해요, 상자째 보내 드려요" aria-describedby="memoHint">
+        <span class="hint" id="memoHint">적은 말은 <b>AI에게 글 맡기기</b>를 누를 때 AI가 영상 자막과 카톡 글에 넣어요. 사실인 것만 적어 주세요.</span></div>
+    </details>
+    <div class="f" id="codeBox" hidden><label for="code">시범 코드</label><input id="code" type="text" autocomplete="off"><span class="hint" id="codeWhy"></span><span class="hint">담당자에게 받은 코드예요. 없으면 <b>AI 없이 직접 쓰기</b>로 만들어요.</span></div>
+    <div class="btns">
+      <button class="b main" id="ai" type="button">AI에게 글 맡기기</button>
+      <button class="b line" id="manual" type="button">AI 없이 직접 쓰기</button>
+      <button class="b line two" id="reuse" type="button" hidden>지난번 글 다시 쓰기<small id="lastWhat"></small></button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h4" id="step4" hidden>
+    <h2 id="h4"><span class="no">3</span>글 확인</h2>
+    <p class="hint">틀린 칸만 고쳐 주세요. 맛·당도·가격 같은 말은 빼는 게 안전해요.</p>
+    <div class="checks" id="checks"></div>
+    <div class="two">
+      <div class="f"><label for="item">품목</label><input id="item" type="text" maxlength="14"></div>
+      <div class="f"><label for="origin">산지 <small>(박스 글씨)</small></label><input id="origin" type="text" maxlength="12"></div>
+    </div>
+    <div class="f"><label for="looks">모습 한 줄</label><input id="looks" type="text" maxlength="16"></div>
+    <div class="f"><label for="info1">안내 줄 1</label><input id="info1" type="text" maxlength="16"></div>
+    <div class="f"><label for="info2">안내 줄 2</label><input id="info2" type="text" maxlength="16"></div>
+    <p class="warn" id="bad" role="alert"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h5" id="step5" hidden>
+    <h2 id="h5"><span class="no">3</span>영상 만들기</h2>
+    <div class="stage">
+      <canvas id="cv" aria-label="영상 미리 보기"></canvas>
+      <div class="side">
+        <div class="btns">
+          <button class="b line" id="play" type="button">소리와 함께 미리 보기</button>
+          <button class="b main" id="rec" type="button">영상 만들기 (15초)</button>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+        <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+        <p class="foot">만드는 15초 동안 이 화면을 켜 두세요. 소리도 함께 녹음돼요.</p>
+      </div>
+    </div>
+    <div class="out" id="out">
+      <div class="stage">
+        <video id="vid" controls playsinline></video>
+        <div class="side">
+          <div class="f"><label for="caption">카톡 글 <small>(모든 그룹 공통, 고쳐도 돼요)</small></label><textarea id="caption" rows="6"></textarea></div>
+          <p class="foot" id="fmt"></p>
+                  </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h6" id="step6" hidden>
+    <h2 id="h6"><span class="no">4</span>거래처 그룹에 보내기</h2>
+    <p class="hint">그룹을 고르고 <b>카톡으로 보내기</b> → 그 단톡방을 고르면 끝이에요.</p>
+    <p class="kakao" id="inKakao" hidden>지금 카톡 안에서 열었어요. 카톡 안 화면에서는 영상 만들기·보내기가 안 될 수 있어요. 오른쪽 위(또는 아래) <b>⋮ → 다른 브라우저로 열기</b>로 사파리·크롬에서 열어 주세요.</p>
+    <div class="f"><span class="lab" id="gLab">받을 그룹</span>
+      <div class="glist" id="glist" role="radiogroup" aria-labelledby="gLab"></div>
+    </div>
+    <div class="gtools">
+      <button class="b line sm" id="gAdd" type="button">＋ 그룹 만들기</button>
+      <button class="b line sm" id="gEdit" type="button" hidden>이 그룹 고치기</button>
+    </div>
+    <div class="gedit" id="gEditor" hidden>
+      <div class="f"><label for="gName">그룹 이름 <small>(카톡 단톡방 이름과 같게 하면 찾기 쉬워요)</small></label><input id="gName" type="text" maxlength="20" placeholder="예: 식당 거래처"></div>
+      <div class="f"><label for="gMembers">거래처 이름 <small>(한 줄에 하나, 메모용)</small></label><textarea id="gMembers" rows="4" placeholder="예:&#10;○○식당&#10;△△과일"></textarea></div>
+      <div class="f"><label for="gGreet">인사말 <small>(카톡 글 맨 앞에 붙어요)</small></label><textarea id="gGreet" rows="3" maxlength="200" placeholder="예: 사장님들 안녕하세요, ○○청과입니다. 오늘 들어온 물건 영상 보내 드려요."></textarea></div>
+      <div class="btns two">
+        <button class="b main" id="gSave" type="button">저장</button>
+        <button class="b line" id="gCancel" type="button">닫기</button>
+      </div>
+      <button class="b line sm del" id="gDel" type="button" hidden>이 그룹 지우기</button>
+      <p class="msg" id="msg4" role="status" aria-live="polite"></p>
+    </div>
+    <div class="f"><label for="sendText">이 그룹에 보낼 글</label><textarea id="sendText" rows="7"></textarea></div>
+    <div class="btns">
+      <button class="b kakao-b" id="send" type="button">카톡으로 보내기 (영상 + 글)</button>
+      <a class="b line" id="save" href="#" role="button" aria-disabled="true" download>영상 저장</a>
+      <button class="b line" id="copy" type="button">글 복사</button>
+    </div>
+    <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+    <a class="b line tocard" id="toCard" href="card.html">이 물건으로 카톡 안내문도 만들기 →</a>
+    <details class="sentlog" id="logBox" hidden>
+      <summary>보낸 기록 <span id="logN"></span></summary>
+      <p class="hint">"카톡으로 보내기"나 "글 복사"를 누른 시각이에요. 최근 10건만 보여요. 이 목록은 이 휴대폰에 저장돼요.</p>
+      <ul id="logList"></ul>
+      <button class="b line sm" id="logClear" type="button">기록 지우기</button>
+    </details>
+    <details class="more howto">
+      <summary>처음 한 번만: 그룹마다 카톡 단톡방 만들기</summary>
+      <ol>
+        <li>카톡에서 거래처 단톡방을 그룹별로 만들어 두세요. 예: "식당 거래처", "과일가게 거래처".</li>
+        <li>여기 그룹 이름을 단톡방 이름과 같게 지어 두면, 카톡 화면에서 받을 방을 바로 찾을 수 있어요.</li>
+        <li>받을 방은 카톡 화면에서 사장님이 직접 골라요. 이 사이트가 자동으로 보내지 않아요.</li>
+      </ol>
+      <p>공유 창이 안 뜨는 휴대폰은 <b>영상 저장</b> → <b>글 복사</b> → 카톡 단톡방에서 ＋ → 앨범으로 영상을 보내고, 입력칸을 길게 눌러 글을 붙여 넣으세요.</p>
+    </details>
+    <details class="more gfile">
+      <summary>휴대폰 바꿀 때: 그룹 파일 내보내기 · 불러오기</summary>
+      <p class="foot">거래처 그룹은 <b>이 휴대폰에만</b> 저장돼요(서버에 안 올라가요). 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라지니, 파일로 내보내 두세요.</p>
+      <div class="gtools">
+        <button class="b line sm" id="gExport" type="button">그룹 파일로 내보내기</button>
+        <label class="b line sm" for="gImport">그룹 파일 불러오기<input id="gImport" type="file" accept=".json,application/json"></label>
+      </div>
+    </details>
+  </section>
+  <p class="foot">AI 글은 Claude(Anthropic)가 써요. 보내기 전에 사실인지 확인해 주세요. 사진은 저장하지 않고, 영상·그룹·보낸 기록 목록은 이 휴대폰에만 있어요. 누른 화면·단추는 개선을 위해 카카오 닉네임과 함께 모아요(거래처 이름·글·사진은 빼고).</p>
+</main>
+<script src="js/reel-render.js?v=7"></script>
+<script src="js/reel.js?v=13"></script>
+<script src="js/login.js?v=5"></script><!-- 12/17 카카오 로그인 (docs/intent/ojeong-login.md) -->
+<script src="js/try.js?v=4"></script>
+<script src="js/hn-steps.js?v=2"></script>
+<script src="js/nav.js?v=4"></script>
+<script src="js/menubar.js?v=1"></script>
+<i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
+<script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
+</body>
+</html>

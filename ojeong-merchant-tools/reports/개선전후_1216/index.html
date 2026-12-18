@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>오늘 오정 · 8일차 개선 결과와 수정 전·후 (6조)</title>
+<style>
+@page{size:A4;margin:12mm 13mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Apple SD Gothic Neo","Pretendard",sans-serif;color:#1A1F2C;font-size:10.5pt;line-height:1.5}
+h1{font-size:18pt;margin:0 0 2mm;letter-spacing:-.02em}
+.sub{color:#5B6475;margin:0 0 5mm}
+h2{font-size:12.5pt;margin:6mm 0 2mm;padding-bottom:1mm;border-bottom:2px solid #C84F0A}
+.links{display:grid;grid-template-columns:auto 1fr;gap:1mm 4mm;padding:3mm 4mm;background:#FFF6EC;border-radius:3mm}
+.links b{white-space:nowrap}
+a{color:#B4440A}
+table{width:100%;border-collapse:collapse;font-size:9.3pt;margin-top:1mm}
+th,td{border:1px solid #D8DCE3;padding:1.6mm 2mm;vertical-align:top;text-align:left}
+th{background:#F2F4F7;font-weight:700}
+td.k{font-weight:700;white-space:nowrap}
+tr{break-inside:avoid}
+.tag{display:inline-block;padding:0 1.6mm;border-radius:1mm;font-size:8pt;font-weight:700;color:#fff;background:#C84F0A;margin-right:1mm}
+.tag.p1{background:#D97706}.tag.fb{background:#2563EB}.tag.new{background:#16A34A}
+.pics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;align-items:start;margin-top:2mm;break-inside:avoid}
+.pics figure{margin:0}.pics img{width:100%;border:1px solid #D8DCE3;border-radius:2mm}
+.pics figcaption{font-size:8.6pt;color:#5B6475;margin-top:1mm}
+ul{margin:1mm 0;padding-left:5mm}li{margin:.6mm 0}
+.note{font-size:8.6pt;color:#5B6475}
+</style></head><body>
+<h1>오늘 오정 · 8일차 개선 결과와 수정 전·후</h1>
+<p class="sub">실전 AX 프로젝트 6조 · 2026-12-16 · 대전 오정시장 중도매인용 휴대폰 웹 도구 (시세 · 홍보 영상 · 정산)</p>
+
+<div class="links">
+  <b>개선한 결과물</b><a href="https://ojeong-merchant-tools.vercel.app">https://ojeong-merchant-tools.vercel.app</a>
+  <b>정산 화면</b><span><a href="https://ojeong-merchant-tools.vercel.app/settle.html">https://ojeong-merchant-tools.vercel.app/settle.html</a> ('예시로 해 보기' · '영수증 예시로 해 보기')</span>
+  <b>코드 기록</b><span>GitHub 팀 저장소 reels-3-team 브랜치 (오늘 커밋 22개, 마지막 1f74100)</span>
+</div>
+
+<h2>1. 무엇을 근거로 고쳤나</h2>
+<ul>
+  <li><b>최종 QA (12/16 오전)</b>: 담당 6명(기능·버그, 정산 숫자, 가독성, 문구·개인정보, 가상 사용자, 배포·보안)이 찾은 문제 — 치명(P0) 2개, 큰 버그(P1) 7개 등.</li>
+  <li><b>팀 피드백 5개</b>: 정산 화면을 써 본 조원 의견.</li>
+  <li><b>현장 이야기</b>: 상인들이 거래처에 팔 때 영수증 책에 손으로 써 주고 그걸로 정산한다 → 판 것 입력에 손글씨 판매 영수증 사진을 더함.</li>
+</ul>
+
+<h2>2. 수정 전·후 비교</h2>
+<table>
+<tr><th style="width:17%">무엇</th><th style="width:27%">전</th><th style="width:27%">후</th><th>왜 · 확인 결과</th></tr>
+<tr><td class="k"><span class="tag">P0</span>시트 스크립트 기본값</td><td>누구나 받을 수 있는 스크립트 기본값에 실제 장부에서 온 거래처·이름으로 보이는 값이 들어 있음</td><td>지어낸 본보기('거래처 가' 식)로 바꿔 다시 배포</td><td>개인정보 노출. 정식 주소에서 바뀐 파일 확인</td></tr>
+<tr><td class="k"><span class="tag p1">P1</span>영상 산지 글자</td><td>끝 '산'을 지워 '논산'→'논', '부산'→'부'</td><td>'논산'·'부산'은 그대로, '나주산'만 '나주'</td><td>딸기 시연(논산)에서 틀린 글이 나올 수 있었음</td></tr>
+<tr><td class="k"><span class="tag p1">P1</span>쓴 돈 금액 칸</td><td>'2만2천'을 22원으로 읽음</td><td>만·천을 읽어 22,000원</td><td>돈 숫자 오류</td></tr>
+<tr><td class="k"><span class="tag p1">P1</span>알림 · 홈</td><td>알림 시간을 바꿔도 옛 그림이 남음 / 홈 3분 새로 받기가 펼친 목록을 접어 화면이 168px 튐</td><td>옛 미리보기 숨김 / 펼친 목록 유지</td><td>보이는 것과 실제가 다름, 화면 튐</td></tr>
+<tr><td class="k"><span class="tag p1">P1</span>정산 기록</td><td>예시 숫자가 '지난 정산 7일'에 12/9로 남음 (예시 바로 뒤 '새로 쓰기' 경로 포함)</td><td>예시로 계산한 숫자는 남기지 않음, 늦게 온 예시 결과는 버림</td><td>실제 장사 기록이 예시와 섞임. 헤드리스 확인에서 기록 0건</td></tr>
+<tr><td class="k"><span class="tag">대비</span>읽기 어려운 글씨</td><td>정산 숫자 표 첫 칸 대비 1.0:1, 주 버튼(주황) 3.13:1</td><td>표 첫 칸 밝게, 주 버튼 #C84F0A 4.59:1</td><td>글씨가 안 보임 (기준 4.5:1)</td></tr>
+<tr><td class="k"><span class="tag">숫자</span>품목 카드</td><td>'산 20 · 판 6 · 남은 4' (빼기가 안 맞아 보임)</td><td>'산 20 · 판 16(단가 미정 10) · 남은 4'</td><td>단가를 아직 안 넣은 상자가 안 보였음</td></tr>
+<tr><td class="k"><span class="tag fb">피드백</span>정산 1~5</td><td>예시를 누르면 적은 글이 묻지 않고 지워짐 · 시범 코드가 필요하다는 걸 글을 다 쓴 뒤에 앎 · 쓴 돈 넣는 곳을 찾기 어려움 · '고치기'를 누르면 단가가 사라짐 · 남은 물건이 순이익에 빠진 줄 모름</td><td>내 글이 있을 때만 지우기 전에 물음 · 글 칸 위에 '시범 코드가 필요해요'와 코드 넣기 · 순이익 카드 '쓴 돈 + 넣기' · 원래 단가 유지 + '그대로 두기' · '남은 물건 16상자(원가 195,500원)는 순이익에서 안 뺐어요'</td><td>조원 피드백. 시연 숫자(112,500원 → 설향 16000 → 162,500원)는 그대로인 것 확인</td></tr>
+<tr><td class="k"><span class="tag new">추가</span>손글씨 판매 영수증</td><td>판 것은 거래처 주문 <b>카톡 글</b>로만 넣을 수 있음 → 가게에서 바로 팔고 손으로 영수증을 써 준 거래는 넣을 길이 없음</td><td>'판매 영수증 찍기'(3장까지)를 카톡 붙이기 옆에 더함. AI가 거래처('○○ 귀하')·품목·수량·단가·금액만 옮기고, 원가·순이익은 휴대폰이 계산. 카톡과 함께 넣으면 한 정산으로 합침</td><td>현장 이야기. 영수증 위쪽 공급자 칸(사업자번호·계좌 등)은 읽지 않고, 전화·사업자번호·계좌처럼 보이는 숫자는 결과에서 지움. 서버 시험 43개 통과, 휴대폰 폭(390px)에서 시연 순서 확인·콘솔 오류 0</td></tr>
+</table>
+
+<div class="pics">
+  <figure><img src="전_판것칸.png" alt=""><figcaption><b>전</b> · 판 것 = 카톡 글만</figcaption></figure>
+  <figure><img src="후_판것칸.png" alt=""><figcaption><b>후</b> · '판매 영수증 찍기' + 만든 예시 영수증 2장 (실명·사업자번호·계좌 없음)</figcaption></figure>
+  <figure><img src="후_순이익.png" alt=""><figcaption><b>후</b> · 영수증 예시 → 순이익 86,000원 → 거래처별 카드</figcaption></figure>
+</div>
+
+<h2>3. 남은 한계</h2>
+<ul>
+  <li><b>손글씨 영수증의 실제 AI 읽기는 아직 시험 전</b>: 지금은 만든 예시와 가짜 AI로만 확인했다. 실제 글씨는 흐리거나 줄이 비뚤어 틀리게 읽을 수 있어, 사장님이 카드에서 고치는 흐름에 기대고 있다.</li>
+  <li>카톡과 영수증에 같은 주문이 있으면 <b>자동으로 빼지 않고 알림만</b> 준다 (두 번 셀 수 있음).</li>
+  <li>가상 사용자 반응은 실제 상인 의견이 아니다. 실제 상인이 써 본 확인은 아직 없다.</li>
+  <li>QA에서 나온 작은 문제(P2·P3) 가운데 일부는 남아 있을 수 있다. 예: 작은 보조 글씨 11~12.5px, 품목 칩 높이 34~36px, 글씨 200% 확대 시 홈 겹침 (최종 확인 필요).</li>
+  <li>시트 스크립트 기본값은 지금 파일에서는 바꿨지만, 공개 저장소의 예전 기록에는 남아 있다.</li>
+</ul>
+
+<h2>4. 최종 제출 전에 할 일</h2>
+<ul>
+  <li>시범 코드로 손글씨 영수증 사진 2~3장을 실제 AI로 읽어 보고, 틀린 줄을 기록한다.</li>
+  <li>발표 자료와 따라 하기 화면에 '판매 영수증 찍기'를 넣는다.</li>
+  <li>인터넷이 끊길 때 쓸 시연 녹화 영상을 최신 화면(시작 화면 · 162,500원 · 영수증 예시)으로 준비한다.</li>
+  <li>남은 P2(작은 글씨 · 누르는 칸 크기 · 확대 겹침)를 다시 점검한다.</li>
+  <li>공개 저장소 예전 기록 정리는 팀이 정한다.</li>
+</ul>
+<p class="note">이 문서의 숫자는 오늘 커밋 기록, 최종 QA 보고(reviews/최종QA_1216/최종보고.md), 헤드리스 Chrome 확인 결과에서 옮겼다. 예시의 거래처·숫자는 만든 예시이며 실제 장사 숫자가 아니다.</p>
+</body></html>

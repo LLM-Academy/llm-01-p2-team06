@@ -1,0 +1,174 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
+.pg-card .notice-intro {
+  display: grid;
+  align-content: center;
+  min-height: 126px;
+  margin-top: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(90deg, var(--night), rgba(7, 11, 23, .89) 47%, rgba(7, 11, 23, .33)),
+    url("../assets/art/home-dawn-market-mobile.webp") right center / auto 145% no-repeat,
+    var(--night);
+}
+
+.pg-card .notice-intro h1 {
+  margin: 0;
+  font-size: clamp(25px, 7.15vw, 44px);
+  letter-spacing: -.05em;
+  line-height: 1.15;
+}
+
+.pg-card .notice-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-card .notice-intro p {
+  max-width: 28ch;
+  margin-top: var(--s2);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.pg-card .notice-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.pg-card .notice-flow a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 46px;
+  padding: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pg-card .notice-flow a span {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--warn-bg);
+  color: var(--amber);
+}
+
+.pg-card .notice-editor,
+.pg-card .notice-preview {
+  scroll-margin-top: var(--s3);
+}
+
+.pg-card .notice-editor {
+  background:
+    radial-gradient(ellipse 95% 138px at 0 0, rgba(255, 194, 74, .1), transparent),
+    var(--surface);
+}
+
+.pg-card .notice-editor .rowc {
+  background: var(--bg);
+}
+
+.pg-card .notice-editor .two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pg-card .notice-store {
+  margin-top: var(--s3);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.pg-card .notice-store summary {
+  min-height: 44px;
+  padding: var(--s2) 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.pg-card .notice-store summary small {
+  margin-left: var(--s1);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.pg-card .notice-store[open] {
+  padding-bottom: var(--s2);
+}
+
+.pg-card .notice-next {
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.pg-card .notice-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+}
+
+.pg-card .notice-preview-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  text-underline-offset: 3px;
+}
+
+.pg-card .notice-format {
+  margin-top: var(--s2);
+}
+
+.pg-card .notice-preview canvas {
+  margin-inline: auto;
+}
+
+.pg-card .notice-preview .txt {
+  display: none;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  margin-bottom: 0;
+}
+
+.pg-card .notice-preview:has(#notice-text-view:checked) .stage2 {
+  display: none;
+}
+
+.pg-card .notice-preview:has(#notice-text-view:checked) .txt {
+  display: block;
+}
+
+.pg-card .notice-preview:has(#notice-text-view:checked) .notice-actions #copy {
+  order: -1;
+  background: var(--amber);
+  color: var(--on-plum);
+  box-shadow: none;
+}
+
+@media (min-width: 600px) and (max-width:1px) {
+  .pg-card .notice-intro {
+    min-height: 152px;
+    padding-inline: var(--s5);
+    background:
+      linear-gradient(90deg, var(--night), rgba(7, 11, 23, .85) 48%, transparent 90%),
+      url("../assets/art/home-dawn-market.webp") right center / auto 175% no-repeat,
+      var(--night);
+  }
+}

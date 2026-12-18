@@ -1,0 +1,46 @@
+{
+  "regions": [
+    "icn1"
+  ],
+  "functions": {
+    "api/sise.js": {
+      "maxDuration": 60
+    },
+    "api/receipt.js": {
+      "maxDuration": 60
+    },
+    "api/reel.js": {
+      "maxDuration": 60
+    },
+    "api/settle-ai.js": {
+      "maxDuration": 60
+    },
+    "api/live.js": {
+      "maxDuration": 30
+    },
+    "api/settle-read.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/sise",
+      "schedule": "0 14 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" class="t-light">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=4"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오정시장 상인 도구</title>
+<meta name="description" content="대전 오정 농수산물도매시장 중도매인 도구: 오늘 새벽 경매 시세가 어제보다 올랐는지 내렸는지, 사진 한 장으로 홍보 영상, 주문 카톡과 영수증 사진으로 정산.">
+<meta property="og:title" content="오정시장 상인 도구">
+<meta property="og:description" content="오늘 새벽 경매 시세를 바로 보고 카톡으로. 홍보 영상과 정산도 예시로 먼저 해 볼 수 있어요.">
+<!-- 2차 E4(B4-9): og:image(대추방울 홍보 포스터)를 뺐던 자리. 12/18 최종 심사: 날짜·값 없는 이름 그림(assets/icon/og-share.png, 만든 곳 src/og-share.html)을 넣음 → 카톡 링크 미리보기에 그림이 붙음 -->
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ojeong-merchant-tools.vercel.app/assets/icon/og-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="오늘 오정 — 대전 오정 농수산물도매시장 상인 도구: 새벽 경매 시세, 홍보 영상, 정산">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://ojeong-merchant-tools.vercel.app/">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="preload" href="fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/icon/icon-192.png" type="image/png">
+<!-- 12/16 홈 화면 설치(PWA): 앱 이름·아이콘 (manifest.webmanifest, js/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 오정">
+<!-- 12/17 아이폰: 홈 화면 아이콘으로 열 때 하얀 화면 대신 보이는 시작 그림 (시안/앱설치/아이콘만들기/시작화면.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
+<link rel="stylesheet" href="styles/site.css?v=29">
+<link rel="stylesheet" href="styles/home2.css?v=3">
+<!-- 12/16 시작 화면 v2(9장면 약 31초): 새로 열 때만 홈 위에 뜨는 기능 소개 (js/intro.js). 먼저 읽어 홈이 번쩍 보이지 않게 head 안에 둠 -->
+<link rel="preload" href="fonts/paperlogy-8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/intro.css?v=9">
+<link rel="stylesheet" href="styles/desk.css?v=1">
+<script src="js/intro.js?v=11"></script>
+</head>
+<body class="pg-index">
+
+<div id="home">
+  <!-- 12/15 한눈 홈 (시안/한눈홈2.html 을 사용자가 고름): 시세 카드 하나 + 정산 한 줄 + 오정 전체 시세 + 아래 색 메뉴판.
+       예전 소개·큰 카드 3개 홈은 백업/261215_한눈홈넣기전/ -->
+  <header class="t-head">
+    <div class="t-hrow"><div class="brand">오늘 <b>오정</b></div>
+      <div class="t-hico"><span class="when" id="when"></span>
+        <!-- 12/16: 처음 열 때 뜨는 시작 화면(기능 소개)을 다시 보는 버튼. js/intro.js -->
+        <button type="button" class="t-replay" id="introReplay" aria-label="30초 소개 영상 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6c0 .6.6.9 1.1.6l9-5.8c.5-.3.5-.9 0-1.2l-9-5.8c-.5-.3-1.1 0-1.1.6z"/></svg><span>30초 소개</span></button>
+        <a href="alert.html" aria-label="시세 알림 · 내 품목"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></a>
+        <button type="button" class="t-menu" aria-label="메뉴 더보기" aria-haspopup="dialog" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>
+    <p class="t-status"><i aria-hidden="true"></i><span class="asof" id="asof">aT 경매 기록을 가져오는 중…</span></p>
+  </header>
+
+  <main class="t-main">
+    <section class="t-card t-top" aria-labelledby="h-title">
+      <h1 id="h-title">오늘 새벽 경매 시세</h1>
+      <p class="t-say" id="say" aria-live="polite"><span class="sk" style="width:78%;height:26px"></span></p>
+      <div class="band" id="band" role="status" hidden>
+        <p class="bt">오늘 시세가 아니에요 (예시)</p>
+        <p class="bw" id="bandWhy"></p>
+        <button type="button" class="again" id="again">다시 가져오기</button>
+      </div>
+      <div class="t-seg" role="tablist" aria-label="보기 고르기"><span class="pill" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tb-mine" data-tab="mine" aria-selected="false" aria-controls="top">내 품목</button><button type="button" role="tab" id="tb-up" data-tab="up" aria-selected="false" aria-controls="top">오른 것</button><button type="button" role="tab" id="tb-down" data-tab="down" aria-selected="false" aria-controls="top">내린 것</button></div>
+      <div id="top" role="tabpanel"></div>
+      <div class="t-acts">
+        <button class="t-main-btn" id="kkMake" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.3 0 .7.1 1 .1 5 0 9-3.1 9-7s-4-7.3-9-7.3z"/></svg><span><span id="kkLabel">오늘 시세 </span>표 그림</span></button>
+        <a class="t-sub-btn" href="alert.html" id="bcsubT">내 품목 고르기</a>
+      </div>
+    </section>
+
+    <a class="t-card t-nudge" href="settle.html"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/></svg></i>
+      <span class="t"><b>오늘 장사 정산하기</b>주문 카톡 + 영수증 사진이면 순이익이 나와요</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+
+    <section class="t-card t-all" aria-labelledby="all-t">
+      <div class="t-allh"><h2 id="all-t">가락 전체 시세</h2><button type="button" class="t-sort" id="sort" aria-label="줄 세우는 차례 바꾸기"><span>품목 이름 순</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
+      <div class="find" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="내 품목 찾기 (예: 대파, 청양고추)" autocomplete="off" enterkeyhint="search" aria-label="품목 찾기" aria-controls="sugg">
+        <ul class="sugg" id="sugg" hidden></ul>
+      </div>
+      <div class="t-chips" id="chips" role="group" aria-label="품목으로 거르기"></div>
+      <div class="hboard" id="board">
+        <div id="rows"><p class="bstate">오늘 경매 기록을 aT에서 가져오는 중이에요… (10초쯤 걸려요)</p></div>
+      </div>
+      <div class="miss" id="miss" role="status" hidden><p id="missText"></p><button type="button" class="again" id="missAgain">다시 가져오기</button></div>
+      <div class="t-foot">
+        <button type="button" id="moreRows" aria-expanded="false" hidden></button>
+        <a href="live.html#garak" id="moreLink" aria-label="시세 자세히 (가락 전체 · 크기별 값)">시세 자세히 →</a>
+      </div>
+      <p class="t-note">▲▼ <span id="prevWhen">전날</span> 경매 평균보다 · 한 상자 경매값(판매가 아님) · <span id="subNote">오정은 같은 규격 대전 값</span><br>시세 출처: 한국농수산식품유통공사(aT) 공공 경매 기록</p>
+    </section>
+
+    <!-- 12/16 홈 화면 설치(PWA): 작은 버튼 하나. 저절로 뜨는 창 없음. 앱으로 열었으면 숨김 (js/pwa.js) -->
+    <p class="pwa-get" id="pwaGet" hidden><button type="button" id="pwaBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg>앱으로 설치</button><span id="pwaSay" role="status"></span></p>
+  </main>
+
+  <nav class="t-tabs" aria-label="화면 이동">
+    <a class="t1" href="./" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></i>홈</a>
+    <a class="t2 ext" href="live.html#ojeong"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 12l3.5 3.5L20 7"/><path d="M15 7h5v5"/></svg></i>시세</a>
+    <a class="t3 ext" href="reel.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg></i>영상</a>
+    <a class="t4" href="settle.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/></svg></i>정산</a>
+    <button type="button" class="t5 t-menu" aria-haspopup="dialog" aria-controls="more"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></i>더보기</button>
+  </nav>
+  <i id="oj-mb" hidden></i><!-- 12/17 메뉴판까지 읽은 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->
+
+  <div class="t-more" id="more" role="dialog" aria-modal="true" aria-labelledby="more-t" hidden>
+    <div class="t-dim" data-close></div>
+    <div class="t-sheet">
+      <div class="t-sheeth"><h2 id="more-t" tabindex="-1">더보기</h2><button type="button" class="t-x" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <a href="alert.html"><i class="c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i><span><b>시세 알림 · 내 품목</b>받을 품목과 시간 고르기</span></a>
+      <!-- 12/17: 앱 아이콘 길게 누르기 바로가기와 같은 '영수증 찍기' (manifest shortcuts, settle.html#kt) -->
+      <a href="settle.html#kt"><i class="c6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span><b>영수증 찍기</b>판매·낙찰 영수증을 찍어 정산</span></a>
+      <a href="settle.html#sheet"><i class="c2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16"/></svg></i><span><b>구글 시트 자동 채우기</b>시트로 장부 쓰는 분</span></a>
+      <a class="ext" href="card.html"><i class="c3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></i><span><b>거래처 카톡 안내문</b>오늘 들어온 물건을 카톡 그림·글로</span></a>
+      <a href="guide.html"><i class="c4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/></svg></i><span><b>따라 하기</b>처음이면 여기부터</span></a>
+      <a href="about.html"><i class="c5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11.5" rx="2"/><path d="M12 16.5V20M8.5 20h7"/></svg></i><span><b>이 도구 소개 · 발표 자료</b>대전 오정시장 사장님을 위한 도구</span></a>
+    </div>
+  </div>
+
+  <!-- 12/16 '앱으로 설치'를 눌렀는데 설치 창을 띄울 수 없을 때(아이폰·카톡 안 창 등) 보여 주는 짧은 그림 안내 (js/pwa.js) -->
+  <div class="t-more pwa-how" id="pwaHow" role="dialog" aria-modal="true" aria-labelledby="pwaHowT" hidden>
+    <div class="t-dim" data-close></div>
+    <div class="t-sheet">
+      <div class="t-sheeth"><h2 id="pwaHowT" tabindex="-1">홈 화면에 '오늘 오정' 놓기</h2><button type="button" class="t-x" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <ol class="pwa-steps" data-for="ios">
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/></svg></i><span><b>공유 버튼 누르기</b>사파리 아래 가운데(또는 주소창 옆) 네모에 위 화살표</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span><b>'홈 화면에 추가' 누르기</b>안 보이면 목록을 위로 밀어 찾아요</span></li>
+        <li><i class="pwa-app"><img src="assets/icon/apple-touch-icon.png" alt="" width="44" height="44"></i><span><b>오른쪽 위 '추가' 누르기</b>홈 화면에 '오늘 오정'이 생겨요</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="kakao-ios" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>카톡 안에서는 설치가 안 돼요</b>오른쪽 아래 공유(또는 ⋯) → 'Safari로 열기'</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/></svg></i><span><b>사파리에서 공유 → '홈 화면에 추가'</b>오른쪽 위 '추가'를 누르면 끝</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="kakao-and" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>카톡 안에서는 설치가 안 돼요</b>오른쪽 위 ⋮ → '다른 브라우저로 열기'</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg></i><span><b>크롬에서 다시 '앱으로 설치'</b>뜨는 창에서 '설치'를 누르면 끝</span></li>
+      </ol>
+      <ol class="pwa-steps" data-for="other" hidden>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></i><span><b>브라우저 메뉴(⋮) 누르기</b>주소창 오른쪽 점 세 개</span></li>
+        <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span><b>'홈 화면에 추가' 또는 '앱 설치'</b>홈 화면에 '오늘 오정'이 생겨요</span></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<section class="kk" id="kakao" aria-labelledby="kk-title" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="row"><a class="back" href="./" id="kkBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</a></div>
+      <h2 id="kk-title" class="kkh" tabindex="-1">오늘 시세 표 그림</h2>
+      <p class="meta" id="kkMeta"></p>
+      <p class="kkwarn" id="kkWarn" role="status" hidden></p>
+    </div>
+  </header>
+  <div class="wrap">
+    <p class="kkstate" id="kkState" role="status" hidden></p>
+    <img class="kkimg" id="kkImg" alt="" hidden>
+    <pre id="kkText" class="sr" aria-hidden="true"></pre>
+  </div>
+  <div class="acts">
+    <p class="say" id="kkSay" role="status" aria-live="polite"></p>
+    <button class="btn btn-kakao" id="kkShare" type="button">카톡방에 올리기</button>
+    <button class="btn btn-line" id="kkSave" type="button">휴대폰에 저장</button>
+    <button class="lnk" id="kkCopy" type="button">글로 복사</button>
+  </div>
+</section>
+
+<script src="js/live-items.js?v=6"></script>
+<script src="js/item-alias.js?v=2"></script>
+<script src="js/sise-sample.js?v=2"></script>
+<script src="js/item-pic.js?v=1"></script>
+<script src="js/my-items.js?v=4"></script>
+<script src="js/sise-pic.js?v=2"></script>
+<script src="js/home.js?v=24"></script>
+<script src="js/pwa.js?v=5"></script>
+<script src="js/usage-clean.js?v=1"></script>
+<script src="js/usage.js?v=1"></script><!-- 12/17 이용 데이터 (docs/intent/ojeong-usage-data-sheet.md) -->
+</body>
+</html>

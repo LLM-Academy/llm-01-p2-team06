@@ -1,0 +1,251 @@
+/* 새벽 경매장 디자인 (slides/시안_새벽시장_레퍼런스.md)
+   - 어두운 새벽 + 등불 호박색. 글자 대비 4.5:1 이상, 회색 글자는 #C4CBDA까지.
+   - 표는 낙찰 모니터, 큰 숫자는 플립 전광판, 부 표지는 청과 상자, 시연은 하역장. */
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-7Bold.ttf");font-weight:700}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-8ExtraBold.ttf");font-weight:800}
+@font-face{font-family:"Pap";src:url("../../../produce-reels/assets/fonts/Paperlogy-9Black.ttf");font-weight:900}
+:root{--on-amber:#14100A;
+  --paper:#0F1526;--soft:#161E36;--ink:#F6F1E7;--ink2:#C4CBDA;--ink3:#8E97AD;--line:#2A3350;--line2:#3A4566;
+  --sun:#FFB547;--sun-d:#FFB547;--sun-t:rgba(255,181,71,.13);
+  --t1:#FF8A1F;--t1d:#FFA552;--t1t:rgba(255,138,31,.2);
+  --t2:#2BC46A;--t2d:#52DC8D;--t2t:rgba(43,196,106,.2);
+  --t3:#FF5A86;--t3d:#FF82A3;--t3t:rgba(255,90,134,.2);
+  --up:#FF6B5E;--down:#7AA2FF;
+  --c-me:#EDE6D6;--c-site:#5B8CFF;--c-data:#2CC7B4;--c-ai:#A98BFF;
+  --deep:#080C17;--kraft:#C99D5F;--kraft2:#B88A4E;--print:#C2261D;--print2:#1C6A3A;--kink:#2A1A08;--signy:#FFCC2E;
+}
+html,body{height:100%;overflow:hidden;background:var(--deep)}
+body{-webkit-font-smoothing:antialiased}
+.deck{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--deep)}
+section.s{position:absolute;inset:0;visibility:hidden;
+  background:radial-gradient(ellipse 900px 420px at 50% -120px,rgba(255,176,70,.15),transparent 72%),linear-gradient(180deg,#151D33,#0F1526 60%)}
+section.s.cur{visibility:visible;z-index:3}
+
+/* 머리줄: 경매장 구역 표지 (검정·노랑) */
+.part{top:50px;font-size:25px;color:var(--ink2);display:flex;align-items:center}
+.part b{min-width:0;height:auto;line-height:1;border-radius:4px;background:var(--signy);color:#14100A;font:900 25px/1 "Pap";padding:9px 13px 8px;margin-right:14px;vertical-align:0}
+.tag{top:56px;color:var(--ink3)}
+.pg{font:800 26px/1 "Pap";color:var(--sun);bottom:46px}
+.src{color:var(--ink3);bottom:46px}
+
+/* 글자: 투사 기준에 맞춰 조금씩 키움 */
+.title{font-family:"Pap";font-weight:800;color:var(--ink)}
+.hero{font-family:"Pap";font-weight:900}
+.big{font-size:40px}
+.mid{font-size:32px}
+.txt{font-size:30px}
+.sm{font-size:26px}
+.ev{font-size:25px}
+.kicker{font-size:30px}
+.legend{font-size:24px}
+.dim{color:var(--ink3)}
+.num{font-family:"Pap";color:var(--sun)}
+
+/* 플립 전광판 글자판 */
+.tile{display:inline-block;position:relative;min-width:.66em;text-align:center;padding:.04em .1em;margin-right:.05em;border-radius:.1em;line-height:1.08;
+  background:linear-gradient(180deg,#222C48 0 49.4%,#090D1A 49.4% 50.6%,#19213A 50.6%);color:#FFC24A;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 #05070E}
+.tile.u{min-width:0;padding-left:.06em;padding-right:.06em}
+.tile.dot{min-width:.3em}
+.weak .tile{color:#FF6B5E}
+
+/* 칸 · 카드 */
+.card{background:var(--soft);border:2px solid var(--line);border-radius:14px}
+.card.hot{background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.5)}
+.chip{color:#120B02}
+.chip.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2)}
+.bar{background:#070A12;border:2px solid var(--line);border-left:8px solid var(--sun);border-radius:8px}
+.bar .txt{color:var(--ink2)}
+.hl{color:var(--tcd)}
+.qbox{border-left-color:var(--sun)}
+.blank{border-bottom-color:var(--sun)}
+.shot{background:#070A12;border-radius:16px;box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 2px var(--line)}
+.phone{border-color:#070A12;background:#070A12;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 2px var(--line)}
+.mark{font-size:21px}
+.m-ok{background:rgba(43,196,106,.18);color:#6BE59E}
+.m-inf{background:rgba(91,140,255,.2);color:#9DB8FF}
+.m-hyp{background:rgba(255,181,71,.2);color:#FFC774}
+.m-un{background:rgba(255,107,94,.2);color:#FF9A90}
+
+/* 표: 낙찰 모니터 */
+table.t{border-collapse:separate;border-spacing:0;background:#070A12;border:2px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.8)}
+table.t th{color:var(--sun);border-bottom:2px solid var(--line);padding-top:22px;font-size:25px}
+table.t td{border-bottom:1px solid #1C2440;color:var(--ink2)}
+table.t tr:last-child td{border-bottom:0}
+table.t th:first-child,table.t td:first-child{padding-left:34px}
+table.t th:last-child,table.t td:last-child{padding-right:30px}
+table.t td.ok.am{font-family:"Pap";font-weight:800;color:#FFC24A}
+
+/* 흐름 */
+.step{background:var(--soft);border:2px solid var(--line);border-top:7px solid var(--c)}
+.arr{color:var(--ink3)}
+.ex{background:rgba(255,255,255,.02)}
+.track{border-top-color:var(--line)}
+.time{color:var(--ink)}
+
+/* 초판 → 최종 */
+.evo img{border-color:#070A12;box-shadow:0 0 0 2px var(--line)}
+.evo figure.now img{border-color:var(--sun);box-shadow:0 0 40px rgba(255,181,71,.25)}
+.vs .cell{border:2px solid var(--line)}
+.vs .cell.now{border-color:var(--tc)}
+.metric .v s{color:#7D86A0;text-decoration-color:#5A637C}
+.mgrid .metric{border-top-color:var(--line)}
+.mgrid .weak .v b{color:inherit}
+
+/* ---- 표지 · 마무리: 전광판 띠 ---- */
+section.dawn{background:radial-gradient(ellipse 900px 420px at 50% -120px,rgba(255,176,70,.15),transparent 72%),linear-gradient(180deg,#151D33,#0F1526 60%)}
+section.dawn::before{display:none}
+section.s>.board{position:absolute!important;left:0;right:0;top:0;height:76px;background:#070A12;border-bottom:2px solid var(--line);overflow:hidden;z-index:3}
+.board p{white-space:nowrap;font:800 34px/76px "Pap";color:#FFC24A;animation:tick 34s linear infinite;padding-left:40px;width:max-content}
+@keyframes tick{to{transform:translateX(-50%)}}
+.cover{padding-top:150px!important}
+.cover .tag{top:100px}
+.cover .hero{font-size:190px}
+
+/* ---- 부 표지: 청과 상자 골판지 두 색 인쇄 ---- */
+section.crate{background:
+   linear-gradient(180deg,rgba(255,240,210,.18),transparent 30%,rgba(60,30,0,.18)),
+   repeating-linear-gradient(90deg,rgba(70,40,10,.10) 0 3px,transparent 3px 15px),
+   linear-gradient(180deg,var(--kraft),var(--kraft2));color:var(--kink);justify-content:center;padding-left:150px}
+.crate .part,.crate .tag{color:rgba(42,26,8,.75)}.crate .part{left:96px;top:84px}.crate .tag{right:96px;top:90px}
+.crate .part b{background:var(--kink);color:var(--kraft)}
+.crate .pg{color:var(--kink);right:96px;bottom:84px}
+.crate .frame{position:absolute;inset:44px;border:6px solid var(--print);border-radius:14px;opacity:.85}
+.crate .stamp{width:250px;height:250px;border-radius:50%;border:12px solid var(--print);display:grid;place-items:center;font:900 150px/1 "Pap";color:var(--print);transform:rotate(-8deg);flex:none}
+.crate .name{font:900 230px/.95 "Pap";color:var(--print);letter-spacing:-.03em;margin:0}
+.crate .line2{font:700 48px/1.3 "Pre";color:var(--print2)}
+
+/* ---- 시연: 하역장 ---- */
+section.dock{background:linear-gradient(180deg,#FFB547,#FF9A1F);color:#14100A;padding-top:150px;padding-bottom:150px}
+section.dock::before,section.dock::after{content:"";position:absolute;left:0;right:0;height:46px;background:repeating-linear-gradient(-45deg,#14100A 0 34px,var(--signy) 34px 68px)}
+section.dock::before{top:0}section.dock::after{bottom:0}
+.dock .tag{top:84px;color:rgba(20,16,10,.7)}
+.dock .pg{bottom:76px;color:#14100A}
+.dock .hero{color:#14100A}
+
+/* ===== 들어오기 (첫 장, R 키) ===== */
+.a{opacity:0}
+.on .a{animation:pop .72s cubic-bezier(.22,.7,.2,1) both;animation-delay:calc(var(--d,0)*1ms + var(--base,0ms))}
+@keyframes pop{from{opacity:0;translate:0 26px;filter:blur(6px)}60%{filter:blur(0)}to{opacity:1;translate:0 0;filter:none}}
+.on .stamp.a{animation:stamp .34s cubic-bezier(.3,0,.2,1) both;animation-delay:calc(var(--d,0)*1ms + var(--base,0ms))}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.5)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.ln{display:block;padding-bottom:.08em;margin-bottom:-.08em}
+.ln>i{display:inline-block;font-style:normal;opacity:0;transform:translateY(34px)}
+.on .ln>i{animation:up .8s cubic-bezier(.22,.7,.2,1) both;animation-delay:calc(var(--lt,0)*1ms + var(--base,0ms))}
+@keyframes up{from{opacity:0;transform:translateY(34px);filter:blur(8px)}55%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.still *{animation:none!important}.still .a{opacity:1}.still .ln>i{transform:none;opacity:1}
+/* 셔터 뒤에서 차려진 장은 다 놓인 모습으로 열린다 */
+.landed .a{animation:none!important;opacity:1}
+.landed .ln>i{animation:none!important;transform:none;opacity:1}
+
+/* ===== 넘김: 가게 철문 셔터 (흰 골판 + 빨강·파랑·노랑 줄) ===== */
+.shut{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.shut .cur{position:absolute;left:0;right:0;top:0;height:1080px;transform:translateY(-100%);
+  background:repeating-linear-gradient(180deg,#F4F5F7 0 4px,#E3E6EA 4px 20px,#C9CDD3 20px 25px,#8F959E 25px 27px,#F7F8FA 27px 30px)}
+.shut .stripe{position:absolute;left:0;right:0;height:30px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 4px,rgba(0,0,0,0) 4px 20px,rgba(0,0,0,.18) 20px 25px,rgba(0,0,0,.45) 25px 27px,rgba(255,255,255,.3) 27px 30px),var(--c)}
+.shut .rail{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#D5D9DF,#9CA2AB 60%,#6E747D);box-shadow:0 10px 30px 6px rgba(255,180,70,.55)}
+.shut .rail::after{content:"";position:absolute;left:50%;top:9px;width:120px;height:14px;margin-left:-60px;border-radius:7px;background:#5A6068;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.shut .box{position:absolute;left:0;right:0;top:0;height:58px;z-index:2;background:linear-gradient(180deg,#5C626B,#3B4048);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.shut .sign{position:absolute;left:50%;top:330px;transform:translateX(-50%);background:#C8231E;border:6px solid #A31612;border-radius:8px;padding:34px 70px 30px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);text-align:center;white-space:nowrap}
+.shut .sign b{display:block;font:900 120px/1 "Pap";color:#FFD23A;letter-spacing:.02em}
+.shut .sign small{display:block;font:800 34px/1 "Pap";color:#fff;margin-top:20px;letter-spacing:.2em}
+/* 파란 번호판 (사진 속 점포 번호판처럼) */
+.shut .plate{position:absolute;left:50%;top:380px;transform:translateX(-50%);background:#1F4A8F;border:5px solid #E9EDF3;border-radius:10px;padding:22px 54px 20px;
+  box-shadow:0 14px 30px rgba(0,0,0,.3);text-align:center;white-space:nowrap}
+.shut .plate b{display:block;font:900 110px/1 "Pap";color:#fff}
+.shut .plate small{display:block;font:700 28px/1 "Pre";color:#CFE0FF;margin-top:12px;letter-spacing:.06em}
+
+.hud{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.06);z-index:10}
+.hud i{display:block;height:100%;background:var(--sun);width:0;transition:width .4s}
+.help{position:fixed;right:18px;bottom:14px;z-index:10;font:600 13px "Pre";color:rgba(255,255,255,.5);transition:opacity .6s}.help.hide{opacity:0}
+@media (prefers-reduced-motion:reduce){.on .a,.on .ln>i,.on .stamp.a{animation-duration:1ms!important;animation-delay:0ms!important}.board p{animation:none}}
+
+/* 첫 화면 비교 장: 전광판 숫자가 오른쪽 여백을 넘지 않게 */
+.evo+.col .metric .v{font-size:44px}
+
+
+/* ================= 시장 안, 동트는 새벽 =================
+   하늘은 장이 넘어갈수록 밝아진다 (--p: 첫 장 0 → 마지막 장 1).
+   경매동 안에서 열린 끝을 내다보는 장면(새벽시장_장면.svg) 위에, 내용은 반투명 판에 정갈하게. */
+section.s{isolation:isolate}
+section.s:not(.crate):not(.dock){background:linear-gradient(180deg,#0B1028 0%,#141A3C 40%,#1F2350 66%,#33295A 82%,#4A3060 100%)}
+section.s>.sky,section.s>.scene,section.s>.haze{position:absolute!important;inset:0;z-index:-1!important;pointer-events:none}
+.sky{opacity:calc(.18 + .82*var(--p));background:
+  radial-gradient(ellipse 760px 210px at 58% 100%,rgba(255,214,150,.95),rgba(255,160,100,.5) 45%,transparent 75%),
+  linear-gradient(180deg,rgba(40,60,140,.0) 0%,rgba(60,70,150,.25) 45%,rgba(150,90,150,.42) 72%,rgba(240,135,105,.62) 86%,rgba(255,190,130,.85) 100%)}
+.scene{background:url("새벽시장_장면.svg") 0 0/1920px 1080px no-repeat}
+.haze{opacity:.55;background:
+  radial-gradient(ellipse 600px 90px at 20% 86%,rgba(220,200,230,.10),transparent 70%),
+  radial-gradient(ellipse 700px 100px at 75% 88%,rgba(255,220,200,.09),transparent 70%);
+  animation:haze 26s ease-in-out infinite alternate}
+@keyframes haze{to{transform:translateX(-60px)}}
+
+/* 작은 제목: 등불색 글자 + 짧은 선 */
+.kicker{display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:34px;height:3px;border-radius:2px;background:currentColor;flex:none}
+
+/* 판: 반투명 유리, 위쪽에만 가는 빛줄 */
+.card,.step,.ex,.vs .cell,.voices .rule,.qbox{background:rgba(8,11,26,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.07);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card{border-top:2px solid rgba(255,190,120,.5)}
+.card.hot{border-top:3px solid var(--sun);background:rgba(40,26,10,.6)}
+.step{border-top:6px solid var(--c);padding-top:26px}
+.ex{position:relative;padding-left:44px;border-style:solid}
+.ex::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,#FFCC2E 0 7px,#14100A 7px 14px)}
+.voices .rule{padding:30px 36px 28px;border-top:3px solid var(--tc,var(--sun))}
+.qbox{padding:22px 32px;border-left:6px solid var(--sun)}
+.vs .cell.now{border-color:var(--tc);background:linear-gradient(180deg,var(--tct),rgba(8,11,26,.6))}
+.chip.ghost{background:rgba(8,11,26,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.arr{color:var(--sun)}
+
+/* 강조 문장: 빨간 가게 간판 하나 */
+.bar{background:#B8231D;border:0;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35);color:#FFF6E0}
+.bar .big,.bar .mid{color:#FFF6E0}.bar .txt{color:#FFDCA8}
+
+/* 표: 천장에 매단 낙찰 모니터 */
+table.t{background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px),rgba(4,6,14,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:2px solid #232A3D;box-shadow:0 0 0 5px rgba(6,8,16,.9),0 24px 50px rgba(0,0,0,.45)}
+
+/* 시간 줄: 쇠 레일 */
+.track{border-top:8px solid #2E3446}
+.stop.hot{border-top:8px solid var(--tc,var(--sun));margin-top:-8px}
+
+/* 표지 · 마무리 */
+.cover .phone{box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.08),0 0 120px rgba(255,170,110,.18)}
+
+/* ================= 카드가 시장에 녹아들게 (12/14) =================
+   상자를 바닥에 놓은 게 아니라, 같은 공기 속에 떠 있는 판처럼:
+   - 뒤의 새벽 하늘이 비쳐 보이도록 더 투명하게, 흐림은 더 크게
+   - 위쪽은 천장 등불빛이 닿아 따뜻하게, 아래로 갈수록 어둡게
+   - 테두리는 없애고 윗변에만 빛을 받은 가는 선
+   - 그림자는 사방이 아니라 바닥 쪽으로 길게 */
+section.s:not(.crate):not(.dock) :is(.card,.step,.ex,.vs .cell,.voices .rule,.qbox){
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(255,196,130,.16),rgba(255,196,130,0) 60%),
+    linear-gradient(180deg,rgba(28,24,52,.30) 0%,rgba(12,12,30,.46) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
+  border:0;border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,222,180,.20),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .card{box-shadow:inset 0 2px 0 rgba(255,196,130,.45),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .card.hot{
+  background:radial-gradient(120% 80% at 50% -10%,rgba(255,190,90,.28),rgba(255,190,90,0) 65%),linear-gradient(180deg,rgba(60,36,16,.38),rgba(24,16,20,.5));
+  box-shadow:inset 0 3px 0 var(--sun),inset 0 0 0 1px rgba(255,200,120,.08),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .step{box-shadow:inset 0 5px 0 var(--c),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65);padding-top:26px}
+section.s:not(.crate):not(.dock) .voices .rule{box-shadow:inset 0 3px 0 var(--tc,var(--sun)),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .qbox{box-shadow:inset 6px 0 0 var(--sun),inset 0 0 0 1px rgba(255,255,255,.035),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .vs .cell.now{background:radial-gradient(120% 70% at 50% -10%,var(--tct),transparent 65%),linear-gradient(180deg,rgba(28,24,52,.30),rgba(12,12,30,.46));
+  box-shadow:inset 0 0 0 1.5px var(--tc),0 46px 50px -34px rgba(0,0,0,.65)}
+section.s:not(.crate):not(.dock) .ex::before{border-radius:14px 0 0 14px;opacity:.85}
+
+/* 전체화면 버튼 (왼쪽 아래) */
+.fs{position:fixed;left:16px;bottom:16px;z-index:11;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;
+  border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(10,12,28,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#FFF3DC;font:600 14px "Pre",sans-serif;cursor:pointer;transition:opacity .5s,background .2s}
+.fs:hover{background:rgba(255,190,90,.22)}
+.fs:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.fs.idle:not(:hover):not(:focus-visible){opacity:0}
+.fsmsg{position:fixed;left:50%;bottom:28px;translate:-50% 12px;z-index:12;max-width:min(92vw,760px);padding:12px 20px;border-radius:12px;
+  background:rgba(10,12,28,.9);color:#FFF3DC;font:600 15px/1.4 "Pre",sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
+.fsmsg.on{opacity:1;translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.fs,.fsmsg{transition:none}}

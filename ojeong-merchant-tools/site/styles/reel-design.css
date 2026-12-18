@@ -1,0 +1,108 @@
+/* 12/16 컴퓨터도 휴대폰 한 줄: 넓은 화면 규칙은 "and (max-width:1px)"를 붙여 꺼 둠 (styles/desk.css) */
+.pg-reel .reel-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 25vw, 112px);
+  align-items: center;
+  gap: var(--s3);
+  min-height: 140px;
+  margin-top: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(ellipse 64% 110% at 90% 38%, rgba(255, 194, 74, .15), transparent 76%),
+    linear-gradient(110deg, var(--night) 20%, #221e3c);
+}
+
+.pg-reel .reel-intro h1 {
+  margin: 0;
+  font-size: clamp(26px, 7.5vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -.05em;
+}
+
+.pg-reel .reel-intro h1 span {
+  color: var(--amber);
+}
+
+.pg-reel .reel-intro p {
+  margin-top: var(--s2);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.pg-reel .reel-intro img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  box-shadow: 0 0 24px rgba(255, 194, 74, .10);
+}
+
+.pg-reel #try {
+  margin-bottom: var(--s3);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pg-reel .reel-try-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+.pg-reel .reel-try-head > div {
+  flex: 1 1 176px;
+}
+
+.pg-reel .reel-try-head b {
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+
+.pg-reel .reel-try-head .btn {
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: var(--s3);
+  box-shadow: inset 0 0 0 1px var(--amber);
+  color: var(--amber);
+  font-size: var(--fs-sm);
+}
+
+.pg-reel .reel-media-card {
+  background:
+    radial-gradient(ellipse 115% 125px at 0 0, rgba(255, 194, 74, .12), transparent),
+    var(--surface);
+}
+
+.pg-reel .card h2 .no {
+  background: var(--warn-bg);
+  color: var(--amber);
+}
+
+.pg-reel .reel-media-card .pick {
+  padding: var(--s2) var(--s3);
+  border: 1px dashed var(--warn-line);
+  background: var(--warn-bg);
+  text-align: center;
+}
+
+.pg-reel .reel-media-card .pick.drop {
+  border-color: var(--accent);
+  background: var(--lilac-2);
+}
+
+@media (min-width: 600px) and (max-width:1px) {
+  .pg-reel .reel-intro {
+    min-height: 166px;
+    padding-inline: var(--s5);
+  }
+
+  .pg-reel .reel-intro p {
+    font-size: var(--fs-md);
+  }
+}
