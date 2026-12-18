@@ -6,6 +6,7 @@
 //   http://localhost:8790/_usage      가짜 시트의 탭 3개 (쓴 기록 · 관심 흐름 · 거래 흐름)
 //   http://localhost:8790/_login?nick=오정딸기네   카카오로 로그인한 것처럼 시험용 로그인 표 쿠키를 받음 (닉네임 칸 확인용)
 //   http://localhost:8790/_login?code=1          시범 코드로 들어온 것처럼 (닉네임 빈칸이어야 함)
+//   12/18 /api/login 도 진짜 파일로 돈다 (?me=1 · 로그아웃 · 시범 코드 'localcode'). 로그인하면 가짜 시트 '로그인' 탭에 한 줄
 //   http://localhost:8790/_logout                로그인 표 지우기
 //   (12/17 닉네임: 로그인 표는 시험용 열쇠 LOCAL_SECRET 으로 서명한다. 진짜 카카오는 부르지 않음)
 //   /api/usage 는 진짜 site/api/usage.js 를 그대로 쓰고, 넘기는 곳만 가짜 시트(시트자동/이용기록.gs 를 vm 에서 돌림)로 바꾼다.
@@ -43,6 +44,18 @@ process.env.USAGE_SHEET_CODE = CODE;
 process.env.LOGIN_SECRET = 'LOCAL_SECRET-usage-dev-server';   // 시험용 로그인 표 열쇠 (진짜 열쇠 아님)
 const auth = await import(pathToFileURL(path.join(ROOT, 'site/api/_lib/auth.js')).href);
 const usage = await import(pathToFileURL(path.join(ROOT, 'site/api/usage.js')).href);
+// 12/18 로그인 문(진짜 site/api/login.js)과 로그인 기록. 시트로 가는 fetch 는 가짜 시트로 돌린다 (밖으로 안 나감)
+process.env.RECEIPT_CODE = 'localcode';   // 시험용 시범 코드
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opt) => {
+  if (String(url) !== process.env.USAGE_SHEET_URL) return realFetch(url, opt);
+  received.push(JSON.parse(opt.body));
+  const out = JSON.parse(gs.module.exports.doPost({ postData: { contents: opt.body } }).t);
+  console.log('[가짜 시트]', JSON.stringify(out));
+  return { status: 200 };
+};
+const loginApi = (await import(pathToFileURL(path.join(ROOT, 'site/api/login.js')).href)).default;
+const loginLog = await import(pathToFileURL(path.join(ROOT, 'site/api/_lib/login-log.js')).href);
 const usageHandler = usage.makeHandler(async (url, body) => {
   received.push(JSON.parse(body));
   const out = JSON.parse(gs.module.exports.doPost({ postData: { contents: body } }).t);
@@ -76,17 +89,20 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/_usage') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(sheetPage()); }
   if (url.pathname === '/_login' || url.pathname === '/_logout') {
     // 진짜 쿠키와 같은 이름·경로(/api). 이 맥(http://localhost)에서도 붙게 Secure 는 뺌
-    const tok = url.pathname === '/_login' ? auth.makeToken(url.searchParams.get('code') ? { id: '0', nick: '시범 코드', c: true } : { id: '4242', nick: url.searchParams.get('nick') || '오정딸기네' }) : '';
+    const user = url.searchParams.get('code') ? { id: '0', nick: '시범 코드', c: true } : { id: '4242', nick: url.searchParams.get('nick') || '오정딸기네' };
+    const tok = url.pathname === '/_login' ? auth.makeToken(user) : '';
+    if (tok) await loginLog.logLogin(req, user, user.c ? '시범 코드' : '카카오');   // 카카오에서 돌아온 것처럼 로그인 탭에 한 줄
     res.setHeader('Set-Cookie', `${auth.LOGIN_COOKIE}=${tok}; Path=/api; Max-Age=${tok ? 3600 : 0}; HttpOnly; SameSite=Lax`);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.end(`<!doctype html><meta charset="utf-8"><p>${tok ? '시험 로그인 표를 받았어요' : '로그인 표를 지웠어요'}. <a href="/">사이트로</a> · <a href="/_usage">가짜 시트</a></p>`);
   }
   if (url.pathname === '/_usage.json') { res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ sheets: Object.fromEntries(Object.entries(sheets).map(([k, v]) => [k, v.rows])), received })); }
-  if (url.pathname === '/api/usage' || url.pathname === '/api/live') {
+  if (url.pathname === '/api/usage' || url.pathname === '/api/live' || url.pathname === '/api/login') {
     let raw = ''; for await (const c of req) raw += c;
     req.body = raw; res.status = (c) => { res.statusCode = c; return res; };
     res.json = (b) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); };
     if (url.pathname === '/api/live') return res.json(liveBody(url.searchParams.get('item')));
+    if (url.pathname === '/api/login') return loginApi(req, res);
     return usageHandler(req, res);
   }
   if (url.pathname.startsWith('/api/')) { res.statusCode = 503; res.setHeader('Content-Type', 'application/json'); return res.end('{"ok":false,"why":"시험 서버에는 없음"}'); }

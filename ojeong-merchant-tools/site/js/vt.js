@@ -25,6 +25,7 @@
         vt = e.viewTransition;
         vt.finished.then(function () { vt = null; }, function () { vt = null; });
         if (vt.ready) vt.ready.catch(function () { /* 연타로 모션이 끊겨도 오류로 남기지 않음 */ });
+        if (vt.updateCallbackDone) vt.updateCallbackDone.catch(function () { /* 12/18 최종 심사: 'Page already revealed'로 끊길 때 콘솔 빨간 오류가 남던 것 */ });
       }
       if (fresh() && !e.viewTransition) enter();
     });

@@ -3,7 +3,7 @@
    홈(index.html)은 같은 모양을 styles/home2.css 에 따로 갖고 있음 (값을 바꾸면 두 곳을 같이). */
 html.has-mb body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .t-tabs{position:fixed;z-index:35;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:576px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 6px 9px;border-radius:26px;background:#fff;box-shadow:0 10px 30px rgba(25,31,40,.22),0 0 0 1px rgba(25,31,40,.06);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif}
-.t-tabs a,.t-tabs button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;letter-spacing:0;color:#4E5968;text-decoration:none;cursor:pointer}
+.t-tabs a,.t-tabs button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:0;color:#4E5968;text-decoration:none;cursor:pointer}
 .t-tabs i{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-style:normal;transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .t-tabs a:active i,.t-tabs button:active i{transform:scale(.92)}
 .t-tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}

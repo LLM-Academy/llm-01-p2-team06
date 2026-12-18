@@ -73,6 +73,11 @@
     // 2차 E3(B3-16): '12000원'처럼 끝에 '원'을 붙여 적어도 숫자 모양이면 '12,000원'으로
     var q = p.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\s*원$/, '');
     if (/^[1-9]\d*$/.test(q) || /^[1-9]\d{0,2}(,\d{3})+$/.test(q)) return Number(q.replace(/,/g, '')).toLocaleString('ko-KR') + '원';
+    // 12/18 최종 심사: 안내 글이 '1.2만원'처럼 적으라는데 '1.2만'·'1만2천'은 '원' 없이 그대로 나갔음 → 만·천도 숫자로 (정산 단가 칸과 같은 읽기)
+    var k = q.replace(/\s/g, ''), v = 0, mm = k.match(/^(\d+(?:\.\d+)?)만(?:(\d+)천|(\d{1,4}))?$/), mt = k.match(/^(\d+(?:\.\d+)?)천$/);
+    if (mm) v = Math.round(parseFloat(mm[1]) * 10000 + (mm[2] ? Number(mm[2]) * 1000 : mm[3] ? Number(mm[3]) : 0));
+    else if (mt) v = Math.round(parseFloat(mt[1]) * 1000);
+    if (v > 0) return v.toLocaleString('ko-KR') + '원';
     return p;
   }
   function dayTxt() {
@@ -89,7 +94,7 @@
     var html = '';
     rows.forEach(function (r, i) {
       var q = QTY.map(function (v) {
-        return '<label><input type="radio" name="q' + i + '" value="' + v + '"' + (r.qty === v ? ' checked' : '') + ' data-i="' + i + '" data-k="qty">' + (v || '물량 안 적기') + '</label>';
+        return '<label><input type="radio" name="q' + i + '" value="' + v + '"' + (r.qty === v ? ' checked' : '') + ' data-i="' + i + '" data-k="qty">' + (v || '안 적기') + '</label>';
       }).join('');
       html += '<div class="rowc"><span class="rno">물건 ' + (i + 1) + '</span>' +
         (rows.length > 1 ? '<button type="button" class="del" data-del="' + i + '" aria-label="물건 ' + (i + 1) + ' 지우기">✕</button>' : '') +
@@ -197,7 +202,7 @@
     if (ex) { ctx.fillStyle = C.lilac; rr(X - 24, 1110, W - 2 * (X - 24), 72, 22); ctx.fill(); text(ex, W / 2, 1157, 34, 700, C.ink, 'center', W - 2 * X); }
     // 바닥: 전화·호수
     ctx.fillStyle = C.plum; ctx.fillRect(0, 1210, W, 140);
-    text(phone ? '주문·문의 ' + phone : '주문·문의는 전화 주세요', X, 1272, 46, 800, '#FFFFFF', 'left', R - X);
+    text(phone ? '주문·문의 ' + phone : '주문·문의는 카톡 주세요', X, 1272, 46, 800, '#FFFFFF', 'left', R - X);
     text(['오정농수산물도매시장' + (room ? ' ' + room : '')].concat(notes).join(' · '), X, 1320, 28, 700, C.onDark2, 'left', R - X, 20);
   }
   function plain() {
@@ -210,7 +215,7 @@
       lines.push('· ' + bits.join(' / '));
     });
     var ex = $('extra').value.trim(); if (ex) lines.push('', ex);
-    lines.push('', phone ? '주문·문의 ' + phone : '주문·문의는 전화 주세요');
+    lines.push('', phone ? '주문·문의 ' + phone : '주문·문의는 카톡 주세요');   // 12/18: 전화번호가 없으면 '전화 주세요'만 나가던 것
     lines.push('오정농수산물도매시장' + (room ? ' ' + room : ''));
     $('sNotes').value.split('/').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x) { lines.push(x); });
     return lines.join('\n');
@@ -266,8 +271,10 @@
   // ---------- 글꼴 (Pretendard, SIL OFL, jsDelivr) ----------
   function loadFonts() {
     if (!window.FontFace) return Promise.resolve();
-    var base = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/';
-    return Promise.all([['Pretendard-ExtraBold.woff2', '800'], ['Pretendard-Bold.woff2', '700']].map(function (f) {
+    // 12/18 최종 심사: 전체 글꼴 2개가 약 1.5MB라 느린 LTE에서 그림 글자가 늦었음 → 같은 글꼴의 흔한 글자판(KS X 1001 한글 2,350자 + 영문·숫자, 2개 약 540KB).
+    //   드문 글자(예: 똠)는 그 글자만 휴대폰 기본 글꼴로 그려진다.
+    var base = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2-subset/';
+    return Promise.all([['Pretendard-ExtraBold.subset.woff2', '800'], ['Pretendard-Bold.subset.woff2', '700']].map(function (f) {
       return new FontFace('CardSans', 'url(' + base + f[0] + ')', { weight: f[1] }).load()
         .then(function (x) { document.fonts.add(x); }).catch(function () { /* 기본 글꼴로 */ });
     }));

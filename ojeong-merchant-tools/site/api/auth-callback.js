@@ -3,6 +3,7 @@
 //   카카오 토큰은 여기서 쓰고 버린다. 서버에 저장하는 것은 없다.
 import { tokenFromCode } from './_lib/kakao.js';
 import { makeToken, loginCookie, safeBack, readCookie, authPage, STATE_COOKIE } from './_lib/auth.js';
+import { logLogin } from './_lib/login-log.js';
 
 async function kakaoMe(accessToken) {
   const r = await fetch('https://kapi.kakao.com/v2/user/me', {
@@ -13,7 +14,8 @@ async function kakaoMe(accessToken) {
   return { id: String(j.id), nick };
 }
 
-export function makeHandler(deps = { tokenFromCode, kakaoMe }) {
+export function makeHandler(deps = { tokenFromCode, kakaoMe, logLogin }) {
+  const log = deps.logLogin || logLogin;
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     const q = new URL(req.url, 'http://x').searchParams;
@@ -37,6 +39,7 @@ export function makeHandler(deps = { tokenFromCode, kakaoMe }) {
       const t = await deps.tokenFromCode(q.get('code'), `https://${host}/api/auth-callback`);
       const me = await deps.kakaoMe(t.access_token);
       console.log(JSON.stringify({ kind: 'login-ok' }));   // 회원번호·닉네임은 기록에 남기지 않는다
+      await log(req, me, '카카오');   // 12/18 운영자 시트 '로그인' 탭에 닉네임·방법·기기 (회원번호는 안 넘김. 실패해도 로그인은 그대로)
       return go(back + '?login=ok', [loginCookie(makeToken(me)), clearState]);
     } catch (e) {
       console.error(JSON.stringify({ kind: 'login-fail', why: String((e && e.message) || e).slice(0, 160) }));

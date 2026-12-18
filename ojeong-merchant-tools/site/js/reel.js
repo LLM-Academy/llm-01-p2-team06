@@ -369,7 +369,7 @@
     var str = function (x) { return typeof x === 'string' ? x.slice(0, 80) : ''; };
     fill({ item: str(o.item), origin: str(o.origin), looks: str(o.looks), infoLines: [str(o.info1), str(o.info2)], checks: [] });
     if (typeof o.auction === 'boolean') $('auction').checked = o.auction;
-    say('msg', '지난번 글을 넣었어요. 오늘 물건과 다른 곳(산지·규격 등)은 4번에서 고쳐 주세요.');
+    say('msg', '지난번 글을 넣었어요. 오늘 물건과 다른 곳(산지·규격 등)은 ③ 글 확인에서 고쳐 주세요.');
   });
   $('manual').addEventListener('click', function () {
     if (!photos.length) return say('msg', '사진이나 동영상을 먼저 골라 주세요.', true);
@@ -447,7 +447,7 @@
       $('caption').value = caption();
       $('fmt').textContent = ext + ' · ' + (res.blob.size / 1048576).toFixed(1) + 'MB' +
         (mp4 ? '' : ' · 이 브라우저는 webm으로만 녹화돼요. 카톡에서 바로 재생이 안 될 수 있어요. 아이폰 사파리나 최신 크롬으로 만들어 주세요.');
-      $('out').classList.add('on'); say('msg2', '다 만들었어요. 글을 확인하고 아래 6번에서 거래처 그룹에 보내 주세요.');
+      $('out').classList.add('on'); say('msg2', '다 만들었어요. 글을 확인하고 아래 ④ 거래처 그룹에 보내기에서 보내 주세요.');
       Groups.ready();
       $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function (err) {

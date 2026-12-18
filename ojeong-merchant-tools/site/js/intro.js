@@ -234,8 +234,9 @@
           .then(function (r) { return r.json().catch(function () { return { ok: false, why: '서버 답을 읽지 못했어요' }; }); })
           .then(function (o) {
             if (!o.ok) { say(o.why || '들어가지 못했어요'); btn.disabled = false; return; }
-            try { localStorage.setItem('ojeong.login', JSON.stringify({ nick: o.nick || '', until: Date.now() + 30 * 864e5 })); } catch (e) { /* 저장 못 해도 됨 */ }
+            try { localStorage.setItem('ojeong.login', JSON.stringify({ nick: o.nick || '', code: true, until: Date.now() + 30 * 864e5 })); } catch (e) { /* 저장 못 해도 됨 */ }
             html.classList.remove('lg-need');
+            if (window.OjBadge) window.OjBadge({ login: true, nick: o.nick, code: true });   // 12/18 맨 위 '시범 코드' 표 (js/gate.js)
             if (back !== '/' && back !== '/index.html') { location.replace(back); return; }
             try { history.replaceState(history.state, '', location.pathname); } catch (e) { /* 그대로 둠 */ }
             enter();

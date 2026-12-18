@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 오정 최종 수정 요약</title>
+<meta name="claude:search" content="오정시장 상인 도구 '오늘 오정' 사이트의 12/18 최종 심사 뒤 고친 것을 한 장으로 정리한 요약입니다. 고치기 전과 후를 작은 화면 그림으로 비교하고, 고친 17곳을 글·헷갈림·안내문·보기 편함·속도 다섯 묶음으로 보여 줍니다. 일부러 그대로 둔 것, 확인한 것, 남은 일도 적었습니다. 버그 수정 보고, 변경 내역, 릴리스 노트에 해당합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2F4F6,#0E1325);--card:light-dark(#FFFFFF,#171D33);--ink:light-dark(#191F28,#F2F4F6);
+  --sub:light-dark(#4E5968,#B6BDCC);--line:light-dark(#E5E8EB,#2A3150);--old:light-dark(#6B7684,#8F98AB);
+  --a:light-dark(#C84F0A,#FF9A5C);--a-soft:light-dark(#FFF1E6,#3A2417);--hero:light-dark(#C84F0A,#6B2A06);--ok:light-dark(#1B7F45,#6FD69A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+a{color:var(--a)}
+h1,h2,h3,p{margin:0}
+
+/* 첫 화면: 주황 판 위에 결론 + 전·후 그림 */
+.hero{background:var(--hero);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,48px);align-items:center}
+.hero .k{font-size:15px;font-weight:700;opacity:.92}
+.hero h1{font-size:clamp(32px,4.6vw,48px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 16px;font-weight:800}
+.hero p{font-size:17px;line-height:1.6;max-width:34em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16)}
+.meta a{color:#fff}
+.ba{display:grid;gap:12px}
+.ba figure{margin:0;background:var(--card);color:var(--ink);border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.ba figcaption{font-size:14px;font-weight:700;color:var(--sub);margin-bottom:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.pair .ar{color:var(--a);font-weight:800;font-size:20px}
+.side{border-radius:12px;padding:10px 12px;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.side.o{background:light-dark(#F2F4F6,#10152A);color:var(--old)}
+.side.n{background:var(--a-soft)}
+.tag{font-size:13px;font-weight:800;letter-spacing:.02em}
+.o .tag{color:var(--old)}.n .tag{color:var(--a)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:700}
+.sw{flex:none;width:34px;height:20px;border-radius:10px;background:#C9CED6;position:relative}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#C84F0A}.sw.on::after{left:16px}
+.rd{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #8B95A1;background:#fff}
+.rd.on{box-shadow:inset 0 0 0 2px #C84F0A,inset 0 0 0 6px #fff;background:#C84F0A}
+.msg{font-size:15px;font-weight:700;line-height:1.45}
+.n .msg b{color:var(--a)}
+.nums{display:flex;gap:5px;flex-wrap:wrap}
+.nums i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1.5px currentColor}
+.n .nums i{color:var(--a)}
+.top{font-size:13px;font-weight:700}
+
+/* 목차 */
+.nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none}
+.scroll a:hover,.scroll a:focus-visible{background:var(--a-soft);color:var(--a)}
+a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media(max-width:900px){.nav{position:static}}
+
+/* 고친 것 */
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.sum a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:14px;padding:14px 14px 12px}
+.sum b{display:block;font-size:30px;line-height:1.1;color:var(--a);font-weight:800}
+.sum span{font-size:14px;font-weight:700;color:var(--sub)}
+.sec{margin-top:clamp(28px,4vw,44px)}
+.sec>h2{font-size:clamp(24px,3vw,30px);line-height:1.2;letter-spacing:-.01em}
+.sec>p{color:var(--sub);margin-top:6px;max-width:46em}
+.grp{margin-top:26px}
+.grp h3{font-size:20px;line-height:1.3;display:flex;align-items:baseline;gap:8px}
+.grp h3 small{font-size:14px;color:var(--a);font-weight:800}
+.lst{list-style:none;margin:12px 0 0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+.lst li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1.2fr);gap:6px 20px;padding:14px 18px;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+.lst .nm{font-weight:800}
+.lst .nm small{display:block;font-size:13px;font-weight:600;color:var(--sub)}
+.lst .was{color:var(--old)}
+.lst .now{font-weight:600}
+.lst .was::before,.lst .now::before{display:none;font-size:13px;font-weight:800;margin-right:6px}
+.lst .was::before{content:"전";color:var(--old)}.lst .now::before{content:"후";color:var(--a)}
+@media(max-width:720px){
+  .hero .in{grid-template-columns:minmax(0,1fr)}
+  .sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lst li{grid-template-columns:minmax(0,1fr)}
+  .lst .was::before,.lst .now::before{display:inline}
+}
+@media(max-width:420px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,1fr)}.pair .ar{transform:rotate(90deg);justify-self:center;line-height:1}}
+
+/* 그대로 둔 것 · 확인 · 남은 일 */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border-radius:16px;padding:18px}
+.box h3{font-size:18px;margin-bottom:6px}
+.box p{color:var(--sub)}
+.chk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.chk li{background:var(--card);border-radius:12px;padding:12px 16px 12px 44px;position:relative}
+.chk li::before{content:"";position:absolute;left:16px;top:17px;width:16px;height:16px;border-radius:50%}
+.chk.y li::before{background:radial-gradient(circle,var(--ok) 0 45%,transparent 50%),var(--card);outline:2px solid var(--ok);outline-offset:-2px}
+.chk.n li::before{outline:2px dashed var(--old);outline-offset:-2px}
+.todo{counter-reset:t;list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.todo li{background:var(--card);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.todo li b{grid-row:span 2;font-size:14px;color:var(--a);padding-top:2px}
+.todo li span{color:var(--sub);font-size:15px}
+footer{color:var(--sub);font-size:14px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div>
+      <p class="k">오늘 오정 · 12/18 최종 심사 뒤 수정</p>
+      <h1>시연을 막는 버그는 없었고, 17곳을 다듬어 배포했습니다</h1>
+      <p>심사위원과 상인 눈으로 모든 화면을 눌러 본 뒤, 발표 때 읽히는 글을 사실대로 맞추고 헷갈리거나 잘 안 보이던 곳을 고쳤습니다.</p>
+      <div class="meta">
+        <span>12/18 배포</span>
+        <span>시험 14개 통과</span>
+        <span><a href="https://ojeong-merchant-tools.vercel.app">사이트 열기</a></span>
+      </div>
+    </div>
+    <div class="ba" aria-label="고치기 전과 후">
+      <figure>
+        <figcaption>알림 · 받을 시간 (하나만 고름)</figcaption>
+        <div class="pair">
+          <div class="side o"><span class="tag">전 · 스위치</span>
+            <div class="row">아침 7시<i class="sw"></i></div>
+            <div class="row">밤 11시<i class="sw on"></i></div></div>
+          <span class="ar" aria-hidden="true">→</span>
+          <div class="side n"><span class="tag">후 · 동그라미</span>
+            <div class="row">아침 7시<i class="rd"></i></div>
+            <div class="row">밤 11시<i class="rd on"></i></div></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>거래처 안내문 · 가격을 '1.2만'으로 적었을 때</figcaption>
+        <div class="pair">
+          <div class="side o"><span class="tag">전</span><p class="msg">· 딸기 설향 / 1.2만<br>주문·문의는 전화 주세요</p></div>
+          <span class="ar" aria-hidden="true">→</span>
+          <div class="side n"><span class="tag">후</span><p class="msg">· 딸기 설향 / <b>12,000원</b><br>주문·문의는 <b>카톡</b> 주세요</p></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>홍보 영상 · 위 단계는 ①~④인데 아래 칸 번호는?</figcaption>
+        <div class="pair">
+          <div class="side o"><span class="tag">전 · 번호 두 벌</span><div class="nums"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div></div>
+          <span class="ar" aria-hidden="true">→</span>
+          <div class="side n"><span class="tag">후 · 위 단계와 같게</span><div class="nums"><i>1</i><i>2</i><i>2</i><i>3</i><i>3</i><i>4</i></div></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="이 문서 안에서 가기">
+  <div class="scroll">
+    <a href="#fixed">고친 것</a><a href="#kept">그대로 둔 것</a><a href="#checked">확인한 것</a><a href="#next">남은 일</a>
+  </div>
+</nav>
+
+<main class="band">
+  <div class="in">
+
+    <section id="fixed" class="sec" style="margin-top:0">
+      <h2>고친 것 17곳</h2>
+      <p>큰 버그는 없었습니다. 대부분 글이 지금 상태와 달랐거나, 상인이 헷갈리거나 잘 안 보이던 곳입니다.</p>
+      <div class="sum" id="sum"></div>
+      <div id="groups"></div>
+    </section>
+
+    <section id="kept" class="sec">
+      <h2>일부러 그대로 둔 것 2곳</h2>
+      <div class="two">
+        <div class="box"><h3>영상 예시의 뿌연 동그라미 2개</h3><p>진열대 사진 속 전화번호·계좌번호·이름을 가린 자리입니다. 지우면 개인 정보가 보입니다.</p></div>
+        <div class="box"><h3>시작 애니메이션의 '동작 줄이기'</h3><p>휴대폰 설정과 관계없이 늘 같은 모션이 나옵니다. 12/16에 "모션감이 아예 없다"는 의견으로 일부러 그렇게 바꾼 것이라 되돌리지 않았습니다.</p></div>
+      </div>
+    </section>
+
+    <section id="checked" class="sec">
+      <h2>확인한 것과 아직 못 본 것</h2>
+      <div class="two">
+        <div>
+          <h3 style="font-size:18px">확인함</h3>
+          <ul class="chk y">
+            <li>자동 시험 14개 모두 통과 (시세·정산·영수증·영상·로그인·이용 기록)</li>
+            <li>배포할 묶음을 컴퓨터에 띄워 휴대폰 크기(375·360px)로 눌러 봄: 감귤 칩, 안내문 복사 글, 영상 칸 번호, 글자 색</li>
+            <li>홈 ↔ 시세를 4번 오가도 새 오류 없음</li>
+            <li>정식 주소에 바뀐 글·번호·미리보기 그림·글꼴이 올라간 것</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:18px">아직 못 봄</h3>
+          <ul class="chk n">
+            <li>카톡에 링크를 보냈을 때 미리보기 그림이 실제로 뜨는지</li>
+            <li>느린 LTE에서 그림 글자가 얼마나 빨라졌는지</li>
+            <li>실제 휴대폰에서 손가락으로 누르기, 글씨 200% 확대</li>
+            <li>실제 카카오 로그인과 AI 호출 (요금이 들어 이번에 하지 않음)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="next" class="sec">
+      <h2>남은 일</h2>
+      <ol class="todo">
+        <li><b>확인</b>카톡 미리보기 그림 보기<span>카톡이 예전 미리보기를 한동안 기억할 수 있어, 바로 안 바뀌면 조금 뒤 다시 보내 봅니다.</span></li>
+        <li><b>현장</b>다음 현장에서 상인이 직접 써 보게 하기<span>12/15에는 보여 주기만 했습니다. 기록할 사람과 양식을 정하고 가서 끝까지 쓰는지 잽니다.</span></li>
+        <li><b>정리</b>깃허브에 올리기<span>이번 수정은 커밋(d4efad4)까지 했고 팀 저장소에는 아직 올리지 않았습니다.</span></li>
+      </ol>
+    </section>
+
+    <footer class="sec">자세한 심사 내용: 프로젝트 폴더 reviews/최종심사_1218/보고.md (9장이 고친 것) · 커밋 d4efad4 · 12/18</footer>
+  </div>
+</main>
+
+<script>
+{
+  const G = [
+    { id: 'g1', name: '발표 때 읽는 글을 사실대로', short: '글', items: [
+      ['소개 화면', '발표 자료', '12/15에 "시장에서 재겠다"는 글이 그대로. 이미 만든 정산·영상 화면이 "다음 단계"로 적혀 있음', '"상인 1명에게 보여 주기만 했고 재지 못했다"로 고침. 정산·영상은 "지금 있음"으로. 기능 수(39개 중 27개)는 발표 자료와 같아 그대로'],
+      ['따라 하기', '안내', '"AI를 쓰려면 시범 코드가 필요해요"가 3곳', '"카카오로 로그인하면 바로 돼요". 시범 코드는 카카오가 안 될 때만'],
+      ['기능 목록 표', '기능명세 시트', '12/12에 멈춰 있음', '지금 기능 39개 기준으로 다시 뽑음. 소개 화면 숫자와 같음']
+    ]},
+    { id: 'g2', name: '헷갈리던 동작', short: '헷갈림', items: [
+      ['칸 번호', '홍보 영상', '위 진행 표시는 ①~④, 아래 칸 번호는 1~6으로 두 벌', '아래 칸을 1·2·2·3·3·4로 맞추고 안내 문구도 "③ 글 확인", "④ 거래처 그룹에 보내기"로'],
+      ['받을 시간', '시세 알림', '켜고 끄는 스위치 모양이라 여러 개를 켤 수 있어 보임. 실제로는 하나만 고름', '하나만 고르는 동그라미 모양으로'],
+      ['품목 칩', '시세 알림', '"조생귤"을 골라도 "감귤" 버튼이 꺼진 채로 보임', '품종을 골라도 품목 버튼이 켜짐. 누르면 그 품종을 뺌']
+    ]},
+    { id: 'g3', name: '거래처 안내문에 나가는 글', short: '안내문', items: [
+      ['가격', '안내문', '"1.2만"이 "원" 없이 그대로 나감', '"12,000원"으로. "1만2천", "5천"도 숫자로 바꿔 줌'],
+      ['전화 칸이 빌 때', '안내문', '번호 없이 "주문·문의는 전화 주세요"만 나감', '"주문·문의는 카톡 주세요"로'],
+      ['물량 버튼', '안내문', '"물량 안 적기"가 두 줄로 접힘', '"안 적기"로 줄여 한 줄에']
+    ]},
+    { id: 'g4', name: '잘 안 보이던 곳', short: '보기 편함', items: [
+      ['흐린 글씨', '영상·안내문·정산·소개', '단계 표시, 정산 진행, "아직 몰라요", 소개의 [확인] 꼬리표가 연한 회색 (대비 1.3~2 : 1)', '진한 회색·진한 색으로'],
+      ['작은 글씨와 버튼', '모든 화면', '아래 메뉴 글씨 12.5px, 칩·작은 버튼의 누르는 곳 28~36px', '메뉴 13px. 칩은 모양은 그대로 두고 손가락 닿는 곳만 44px 안팎으로'],
+      ['날짜 줄', '홈', '"오정 / 08:11까지"처럼 중간에서 끊김', '"가락 09:16", "오정 08:11까지"가 덩어리째 줄을 바꿈'],
+      ['품목 이름', '시세', '오른쪽 "규격 확인" 설명이 넓어 이름이 세 줄로 접힘', '설명을 두 줄로 접어 이름 자리를 넓힘'],
+      ['띄어쓰기', '정산', '"○○사장 님으로 로그인했어요"', '"○○사장님으로 로그인했어요"']
+    ]},
+    { id: 'g5', name: '속도와 공유', short: '속도·공유', items: [
+      ['그림 글꼴', '안내문·홍보 영상', '그림을 만들 때 글꼴을 약 1.5MB 받음', '자주 쓰는 한글 2,350자 판으로 약 540KB. 아주 드문 글자만 휴대폰 기본 글꼴'],
+      ['링크 미리보기', '카톡 공유', '사이트 주소를 보내면 그림 없이 글만', '날짜·값이 없는 "오늘 오정" 그림을 붙임'],
+      ['화면 넘김 오류', '모든 화면', '화면을 넘길 때 개발자 화면에 빨간 오류 (상인 눈에는 안 보임)', '없앰']
+    ]}
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.getElementById('sum').innerHTML = G.map(g =>
+    `<a href="#${g.id}"><b>${g.items.length}</b><span>${esc(g.short)}</span></a>`).join('');
+  document.getElementById('groups').innerHTML = G.map(g =>
+    `<div class="grp" id="${g.id}"><h3>${esc(g.name)}<small>${g.items.length}곳</small></h3><ul class="lst">` +
+    g.items.map(([n, where, was, now]) =>
+      `<li><span class="nm">${esc(n)}<small>${esc(where)}</small></span><span class="was">${esc(was)}</span><span class="now">${esc(now)}</span></li>`).join('') +
+    `</ul></div>`).join('');
+  addEventListener('claude:export', e => e.detail.setRows('#groups', G.flatMap(g => g.items.map(([n, where, was, now]) =>
+    ({ '묶음': g.name, '무엇': n, '화면': where, '전': was, '후': now })))));
+}
+</script>
+</body>
+</html>

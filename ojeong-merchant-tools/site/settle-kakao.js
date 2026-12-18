@@ -110,7 +110,7 @@
     buy: { box: 'ktPhotos', pick: 'ktPick', file: 'ktFile', hint: 'ktPhotoHint', max: MAX_PHOTOS, word: '사진',
       pickText: '사진 찍기 · 고르기', moreText: '사진 더 넣기', empty: '한 번에 ' + MAX_PHOTOS + '장까지. 사진은 남기지 않아요.' },
     sale: { box: 'ktSalePhotos', pick: 'ktSalePick', file: 'ktSaleFile', hint: 'ktSaleHint', max: MAX_SALE_PHOTOS, word: '영수증',
-      pickText: '판매 영수증 찍기', moreText: '영수증 더 찍기', empty: '손으로 써 준 판매 영수증도 돼요. 한 장에 거래처 하나, ' + MAX_SALE_PHOTOS + '장까지.' }
+      pickText: '판매 영수증 찍기', moreText: '영수증 더 찍기', empty: '한 장에 거래처 하나, ' + MAX_SALE_PHOTOS + '장까지. 사진은 남기지 않아요.' }   // 12/18: '손으로 써 준'은 칸 제목 아래로
   };
   function listOf(kind) { return kind === 'sale' ? salePhotos : photos; }
   function setList(kind, v) { if (kind === 'sale') salePhotos = v; else photos = v; }
@@ -161,7 +161,7 @@
     $('ktPaste').addEventListener('click', function () {
       navigator.clipboard.readText().then(function (t) { if (t) { ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; example = false; newBtn(); } else ta.focus(); }, function () { ta.focus(); });
     });
-  } else $('ktPaste').hidden = true;
+  } else $('ktPaste').parentNode.hidden = true;   // 12/18: 카톡 칸에 버튼이 이것 하나라 줄째 숨김 (판매 영수증은 따로 한 칸)
 
   // ---------- AI로 읽기 ----------
   function send(body) {

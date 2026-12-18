@@ -29,8 +29,10 @@
   var fontsReady = null;
   function loadFonts() {
     if (fontsReady) return fontsReady;
-    var base = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/';
-    var list = [['Pretendard-ExtraBold.woff2', '800'], ['Pretendard-Bold.woff2', '700']];
+    // 12/18 최종 심사: 전체 글꼴 2개가 약 1.5MB라 느린 LTE에서 그림 글자가 늦었음 → 같은 글꼴의 흔한 글자판(KS X 1001 한글 2,350자 + 영문·숫자, 2개 약 540KB).
+    //   드문 글자(예: 똠)는 그 글자만 휴대폰 기본 글꼴로 그려진다.
+    var base = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2-subset/';
+    var list = [['Pretendard-ExtraBold.subset.woff2', '800'], ['Pretendard-Bold.subset.woff2', '700']];
     fontsReady = Promise.all(list.map(function (f) {
       if (!window.FontFace) return null;
       var face = new FontFace('ReelSans', 'url(' + base + f[0] + ')', { weight: f[1] });

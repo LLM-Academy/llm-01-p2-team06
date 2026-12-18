@@ -2,6 +2,7 @@
    - 화면을 열 때 api/login?me=1 로 로그인했는지 한 번 묻는다. 답이 없으면(아티팩트·서버 없음) 아무것도 바꾸지 않는다.
    - 시범 코드 칸(#ktCode #aiCode #rcptCode #codeBox)에 '카카오로 로그인' 버튼을 넣고, 코드 입력은 작은 '코드로 열기' 뒤로 접는다 (발표장 비상용).
    - 정산 화면 위 안내(.kt-codenote)와 영상 화면 AI 버튼 아래에 로그인 상태를 보여 준다.
+     (12/18부터 로그인한 이름·로그아웃은 모든 화면 맨 위 표 js/gate.js 가 맡는다. 여기 로그아웃 버튼은 뺐다)
    - 로그인 표는 서버가 HttpOnly 쿠키로 준다. 이 파일은 아무것도 저장하지 않는다.
    - 로그인하면 이 화면으로 다시 돌아온다 (고른 사진은 한 번 더 골라야 함). */
 (function () {
@@ -48,8 +49,7 @@
     p.textContent = '';
     if (me.login) {
       var b = el('b'); b.textContent = me.nick || '카카오';
-      p.appendChild(b); p.appendChild(document.createTextNode(' 님으로 로그인했어요. AI를 바로 쓸 수 있어요. '));
-      p.appendChild(outBtn());
+      p.appendChild(b); p.appendChild(document.createTextNode('님으로 로그인했어요. AI를 바로 쓸 수 있어요.'));   // 로그아웃은 맨 위 표에서 (12/18, js/gate.js)
       if (has) { has.hidden = true; p.appendChild(has); }
     } else {
       p.innerHTML = '내 장사로 하려면 <b>카카오 로그인</b>이 필요해요. 처음이면 위 <b>예시로 해 보기</b>부터 해 보세요.';
@@ -62,19 +62,10 @@
   // 영상 화면: AI 버튼 아래 한 줄 (로그인 안 했을 때만)
   function reelLine() {
     var ai = document.getElementById('ai'); if (!ai || !ai.parentNode || document.querySelector('.lg-line')) return;
+    if (me.login) return;   // 12/18 로그인했으면 맨 위 표(js/gate.js)로 충분
     var line = el('p', 'hint lg-line');
-    if (me.login) { line.appendChild(document.createTextNode('카카오로 로그인했어요. ')); line.appendChild(outBtn()); }
-    else { line.innerHTML = 'AI에게 맡기려면 카카오 로그인이 필요해요. '; var a = el('a', 'lg-open', '카카오로 로그인'); a.href = loginHref; line.appendChild(a); }
+    line.innerHTML = 'AI에게 맡기려면 카카오 로그인이 필요해요. '; var a = el('a', 'lg-open', '카카오로 로그인'); a.href = loginHref; line.appendChild(a);
     ai.parentNode.parentNode.insertBefore(line, ai.parentNode.nextSibling);
-  }
-  function outBtn() {
-    var b = el('button', 'lg-open', '로그아웃'); b.type = 'button';
-    b.addEventListener('click', function () {
-      b.disabled = true;
-      try { localStorage.removeItem('ojeong.login'); } catch (e) { /* 없음 */ }   // js/gate.js 가 기억하는 것
-      fetch('api/login?out=1', { method: 'POST' }).then(function () { location.replace('./'); /* 첫 화면 시작 화면에서 다시 로그인 */ }, function () { b.disabled = false; });
-    });
-    return b;
   }
   // 로그인하고 돌아왔을 때 한 줄 알림, 주소의 ?login= 은 지운다
   function arrived() {

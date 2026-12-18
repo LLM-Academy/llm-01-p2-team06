@@ -2,7 +2,8 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
-<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<script src="js/gate.js?v=4"></script><!-- 12/17 로그인해야 들어감 (docs/intent/ojeong-login.md) · 12/18 아티팩트 사본에도 (배포 묶음의 첫 화면·정산이 이 사본이라 빠져 있었음. 아티팩트 안에서는 아무것도 안 함) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 파일·숫자는 이 휴대폰 안에서 읽고 계산한다. 연결은 이 사이트의 /api/receipt (영수증 사진 분류)·/api/settle-ai (누를 때만 정산 숫자 설명)·예시 파일만 연다.
      엑셀·PDF 읽기 도구는 이 사이트 안 vendor/ 에 있다 (script-src 'self'). -->
@@ -31,10 +32,10 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
-<link rel="stylesheet" href="styles/site.css?v=28">
-<link rel="stylesheet" href="styles/settle-design.css?v=5">
-<link rel="stylesheet" href="styles/menubar.css?v=1">
-<link rel="stylesheet" href="styles/hannun.css?v=13">
+<link rel="stylesheet" href="styles/site.css?v=29">
+<link rel="stylesheet" href="styles/settle-design.css?v=6">
+<link rel="stylesheet" href="styles/menubar.css?v=2">
+<link rel="stylesheet" href="styles/hannun.css?v=15">
 <link rel="stylesheet" href="styles/desk.css?v=1">
 </head>
 <body class="pg-settle">
@@ -74,17 +75,23 @@
     <h2 id="kt-t" class="sr">카톡 글과 사진으로 정산</h2>
     <!-- 12/16 팀 피드백 2: 코드가 필요하다는 걸 글을 적기 전에 먼저 알림 (코드는 담당자가 종이로 나눠 줌) -->
     <p class="kt-codenote">내 장사로 하려면 <b>시범 코드</b>가 필요해요. 코드는 담당자가 종이로 나눠 드려요. 없으면 위 <b>예시로 해 보기</b>부터 해 보세요. <button type="button" class="linkish" id="ktCodeHas">코드 넣기</button></p>
-    <div class="ktbox">
+    <div class="ktbox ktk">
       <div class="kthd"><span class="ktart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.3 0 .7.1 1 .1 5 0 9-3.1 9-7s-4-7.3-9-7.3z"/></svg><img class="art" src="assets/art/settle-kakao-warm.webp" alt="" hidden></span>
-        <div><b><span class="kt-step-num" aria-label="1단계">1</span> 판 것 · 주문 카톡 · 판매 영수증</b><span>거래처 주문 카톡 글을 붙이거나, 판매 영수증을 사진으로 찍어요.</span></div></div>
+        <div><b><span class="kt-step-num" aria-label="1단계">1</span> 판 것 · 주문 카톡 글</b><span>거래처가 보낸 주문 카톡을 복사해서 붙여요.</span></div></div>
       <label class="sr" for="ktText">거래처 주문 카톡 글</label>
       <textarea id="ktText" placeholder="예: 사장님 설향 2키로 10박스 내일 아침에요" spellcheck="false" autocomplete="off"></textarea>
-      <!-- 12/16 손으로 쓴 판매 영수증 (docs/intent/ojeong-settle-handwritten-receipt.md): 카톡 붙이기 옆에 더함 -->
-      <div class="btns two"><button type="button" class="b2" id="ktPaste">복사한 카톡 붙이기</button><button type="button" class="b2" id="ktSalePick">판매 영수증 찍기</button><input type="file" id="ktSaleFile" accept="image/*" multiple hidden></div>
-      <div class="ktphotos" id="ktSalePhotos"></div>
-      <p class="hint small" id="ktSaleHint">손으로 써 준 판매 영수증도 돼요. 한 장에 거래처 하나, 3장까지.</p>
+      <div class="btns"><button type="button" class="b2" id="ktPaste">복사한 카톡 붙이기</button></div>
     </div>
-    <div class="ktbox">
+    <!-- 12/18 사용자: 판매 영수증 찍기가 카톡 붙이기와 한 칸에 있어 눈에 안 들어오고 덜 중요해 보임 → 따로 한 칸 (docs/intent/ojeong-settle-handwritten-receipt.md) -->
+    <p class="ktor"><span>또는 · 둘 다 넣어도 한 정산으로 합쳐요</span></p>
+    <div class="ktbox kts">
+      <div class="kthd"><span class="ktart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg></span>
+        <div><b><span class="kt-step-num" aria-label="1단계">1</span> 판 것 · 판매 영수증 사진</b><span>가게에서 팔고 손으로 써 준 영수증을 찍어요.</span></div></div>
+      <div class="ktphotos" id="ktSalePhotos"></div>
+      <div class="btns"><button type="button" class="b2" id="ktSalePick">판매 영수증 찍기</button><input type="file" id="ktSaleFile" accept="image/*" multiple hidden></div>
+      <p class="hint small" id="ktSaleHint">한 장에 거래처 하나, 3장까지. 사진은 남기지 않아요.</p>
+    </div>
+    <div class="ktbox ktb">
       <div class="kthd"><span class="ktart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><img class="art" src="assets/art/settle-photo-warm.webp" alt="" hidden></span>
         <div><b><span class="kt-step-num" aria-label="2단계">2</span> 산 것 · 낙찰 영수증 사진</b><span>경매 낙찰 영수증이나 외상판매내역서를 사진으로 찍어요.</span></div></div>
       <div class="ktphotos" id="ktPhotos"></div>
@@ -277,8 +284,9 @@
 <script src="settle-ai.js?v=2"></script>
 <script src="settle-file-ui.js?v=8"></script>
 <script src="js/item-pic.js?v=1"></script>
-<script src="settle-kakao.js?v=11"></script>
+<script src="settle-kakao.js?v=12"></script>
 <script src="js/sheet-link.js?v=4"></script>
+<script src="js/login.js?v=5"></script><!-- 12/17 카카오 로그인 (docs/intent/ojeong-login.md) -->
 <script src="js/nav.js?v=4"></script>
 <script src="js/menubar.js?v=1"></script>
 <i id="oj-mb" hidden></i><!-- 12/17 메뉴판이 만들어진 뒤에야 첫 화면을 그림 (넘김 때 메뉴판이 잠깐 사라지지 않게) -->

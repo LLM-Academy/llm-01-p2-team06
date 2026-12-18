@@ -243,6 +243,19 @@
     $('kkLabel').textContent = (past ? String(lab).replace(/\(.\)$/, '') : '오늘') + ' 시세 ';   // 12/15 한눈 홈: 버튼이 두 줄이 되지 않게 요일은 뺌 (12/11 시세 표 그림)
     $('kk-title').textContent = (past ? lab : '오늘') + ' 시세 표 그림';
   }
+  // 12/18 최종 심사: '오정 08:11'이 줄 끝에서 '오정 / 08:11까지'로 갈라지지 않게, ' · ' 사이 덩어리를 한 묶음으로 (모양은 js/gate.js CSS .nw)
+  function keepTogether(el) {
+    [].slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3 || n.nodeValue.indexOf(' · ') < 0) return;
+      var f = document.createDocumentFragment();
+      n.nodeValue.split(' · ').forEach(function (p, i) {
+        if (i) f.appendChild(document.createTextNode(' · '));
+        if (p) { var s = document.createElement('span'); s.className = 'nw'; s.textContent = p; f.appendChild(s); }
+      });
+      el.replaceChild(f, n);
+    });
+  }
+
   function show(s, why) {
     shown = s;
     if (!s.sample) lastReal = s;
@@ -264,6 +277,7 @@
       $('asof').textContent = at.length ? ' · ' + at.join(' · ') + '까지' : '';
       $('asof').insertBefore(wb, $('asof').firstChild);
     }
+    keepTogether($('asof'));
     $('moreLink').textContent = past && todayGarak ? '오늘 가락(서울) 시세 보기 →' : '시세 자세히 →';   // 2차 E1(B1-6)
     $('board').classList.toggle('sample', !!s.sample);
     band(!!s.sample, s.sample ? why || '' : '');

@@ -48,14 +48,15 @@ const st = cookieOf(r.h['set-cookie'], A.STATE_COOKIE);
 ok(st && st.split('.')[0] === loc.searchParams.get('state') && /HttpOnly; Secure/.test(r.h['set-cookie']), '시작: 확인용 표(state) 쿠키, HttpOnly·Secure');
 
 // 3. 돌아오기
-let seen = null;
+let seen = null, logged = [];
 const cb = makeCallback({ tokenFromCode: async (code, uri) => { seen = { code, uri }; return { access_token: 'at' }; },
-  kakaoMe: async () => ({ id: '4242', nick: '청과 사장' }) });
+  kakaoMe: async () => ({ id: '4242', nick: '청과 사장' }), logLogin: async (req, user, how) => { logged.push({ nick: user.nick, how }); } });
 const state = st.split('.')[0];
 r = await call(cb, { url: `/api/auth-callback?code=c1&state=${state}`, headers: { cookie: `${A.STATE_COOKIE}=${st}` } });
 const lg = cookieOf(r.h['set-cookie'], A.LOGIN_COOKIE);
 ok(r.code === 302 && r.h.location === '/reel.html?login=ok' && seen.uri === 'https://ojeong-merchant-tools.vercel.app/api/auth-callback', '돌아오기: 원래 화면(/reel.html)으로, 같은 돌아올 주소로 토큰 받음');
 ok(lg && A.readToken(lg).id === '4242' && /Path=\/api; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax/.test([].concat(r.h['set-cookie']).join('|')), '돌아오기: 30일 로그인 표 쿠키 (/api 에만, HttpOnly)');
+ok(logged.length === 1 && logged[0].nick === '청과 사장' && logged[0].how === '카카오', '돌아오기: 로그인 성공 때 운영자 시트 로그인 탭에 한 번 (12/18)');
 r = await call(cb, { url: `/api/auth-callback?code=c1&state=bad`, headers: { cookie: `${A.STATE_COOKIE}=${st}` } });
 ok(r.code === 400 && !cookieOf(r.h['set-cookie'], A.LOGIN_COOKIE), '돌아오기: 확인용 표가 다르면 로그인 안 함');
 r = await call(cb, { url: `/api/auth-callback?code=c1&state=${state}` });
@@ -65,10 +66,14 @@ ok(r.code === 302 && r.h.location === '/?login=no&back=%2Freel.html', '돌아오
 const bad = makeCallback({ tokenFromCode: async () => { throw new Error('카카오 401 KOE010'); }, kakaoMe: async () => ({}) });
 r = await call(bad, { url: `/api/auth-callback?code=c1&state=${state}`, headers: { cookie: `${A.STATE_COOKIE}=${st}` } });
 ok(r.code === 502 && /코드로 열기/.test(r.body), '돌아오기: 카카오가 실패하면 안내 화면 (코드로 열기 안내)');
+ok(logged.length === 1, '돌아오기: 실패·취소·확인용 표가 다르면 로그인 탭에 안 남김');
+const slow = makeCallback({ tokenFromCode: async () => ({ access_token: 'at' }), kakaoMe: async () => ({ id: '1', nick: 'a' }), logLogin: async () => 'fail' });
+r = await call(slow, { url: `/api/auth-callback?code=c1&state=${state}`, headers: { cookie: `${A.STATE_COOKIE}=${st}` } });
+ok(r.code === 302 && cookieOf(r.h['set-cookie'], A.LOGIN_COOKIE), '돌아오기: 시트 기록이 실패해도 로그인은 그대로');
 
 // 4. 로그인했는지 · 로그아웃
 r = await call(login, { url: '/api/login?me=1', headers: { cookie: `${A.LOGIN_COOKIE}=${lg}` } });
-ok(r.body.login === true && r.body.nick === '청과 사장', '상태: 로그인했으면 닉네임');
+ok(r.body.login === true && r.body.nick === '청과 사장' && r.body.code === false, '상태: 로그인했으면 닉네임 (카카오면 code false)');
 r = await call(login, { url: '/api/login?me=1' });
 ok(r.body.login === false, '상태: 쿠키 없으면 로그인 안 함');
 r = await call(login, { url: '/api/login?out=1', method: 'POST', headers: { origin: 'https://evil.example' } });
@@ -83,6 +88,8 @@ ok(r.code === 401 && !r.h['set-cookie'], '코드로 들어가기: 틀리면 401,
 r = await call(login, { url: '/api/login?code=1', method: 'POST', body: { code: ' code1217 ' } });
 const codeTok = cookieOf(r.h['set-cookie'], A.LOGIN_COOKIE);
 ok(r.code === 200 && codeTok && A.readToken(codeTok).c === true && A.readToken(codeTok).nick === '시범 코드', '코드로 들어가기: 맞으면 로그인 표 (시범 코드 표시)');
+r = await call(login, { url: '/api/login?me=1', headers: { cookie: `${A.LOGIN_COOKIE}=${codeTok}` } });
+ok(r.body.login === true && r.body.code === true, '상태: 시범 코드로 들어왔으면 code true (맨 위 표에 \'시범 코드\')');
 r = await call(login, { url: '/api/login?code=1', method: 'POST', body: { code: 'code1217' }, headers: { origin: 'https://evil.example' } });
 ok(r.code === 403, '코드로 들어가기: 다른 사이트에서는 막음');
 _resetTries();

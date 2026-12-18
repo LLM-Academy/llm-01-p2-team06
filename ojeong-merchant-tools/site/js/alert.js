@@ -24,7 +24,8 @@
       return '<button type="button" class="pk" data-del="' + esc(k) + '" aria-label="' + esc(nameOf(k)) + ' 빼기">' + esc(nameOf(k)) + '<span aria-hidden="true">✕</span></button>';
     }).join('') : '<p class="none">아직 고른 품목이 없어요. 아래에서 눌러 고르세요.</p>';
     Array.prototype.forEach.call($('quick').querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-pressed', cfg.items.indexOf(b.getAttribute('data-add')) >= 0);
+      var k = b.getAttribute('data-add');
+      b.setAttribute('aria-pressed', cfg.items.some(function (x) { return inGroup(x, k); }));
     });
     $('make').disabled = !cfg.items.length;
     hnBubble();
@@ -54,6 +55,8 @@
       });
     }, 250);
   }
+  // 12/18 최종 심사: '조생귤'을 골라도 '감귤' 칩이 꺼져 보였음 → 품목(4자리) 칩은 그 아래 품종(6자리)을 골라도 켜짐, 누르면 그 품목·품종을 함께 뺌
+  function inGroup(x, k) { return x === k || (k.length === 4 && x.length > 4 && x.indexOf(k) === 0); }
   function add(k) {
     if (cfg.items.indexOf(k) >= 0) return;
     if (cfg.items.length >= M.MAX) { $('saved').textContent = '품목은 ' + M.MAX + '개까지 고를 수 있어요. 하나를 빼고 골라 주세요.'; return; }
@@ -68,7 +71,12 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
     var a = t.closest('[data-add]'), d = t.closest('[data-del]'), s = t.closest('[data-pick]');
-    if (a) { var k = a.getAttribute('data-add'); if (cfg.items.indexOf(k) >= 0) del(k); else add(k); }
+    if (a) {
+      var k = a.getAttribute('data-add'), hit = cfg.items.filter(function (x) { return inGroup(x, k); });
+      if (!hit.length) add(k);
+      else if (hit.length === 1) del(hit[0]);
+      else { cfg.items = cfg.items.filter(function (x) { return !inGroup(x, k); }); drawPicked(); store(hit.map(nameOf).join(', ') + ' 빼고 저장했어요.'); stale(); }
+    }
     if (d) del(d.getAttribute('data-del'));
     if (s) { add(s.getAttribute('data-pick')); $('q').value = ''; showSugg(); }
   });

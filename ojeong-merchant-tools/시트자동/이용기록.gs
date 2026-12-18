@@ -1,9 +1,13 @@
 // 오늘 오정 — 이용 데이터 받는 시트 (12/17, docs/intent/ojeong-usage-data-sheet.md)
 //   운영자 구글 계정의 새 시트에 붙여 넣는 Apps Script. 설치 순서는 시트자동/이용기록_설치안내.md
-//   사이트 서버(/api/usage)가 거른 묶음을 POST 로 보내면 탭 3개에 한 줄씩 쌓는다:
+//   사이트 서버(/api/usage)가 거른 묶음을 POST 로 보내면 탭 4개에 한 줄씩 쌓는다:
 //     쓴 기록   : 시각 | 화면 | 누른 것 | 휴대폰 종류 | 익명 번호 | 카카오 닉네임
 //     관심 흐름 : 시각 | 화면 | 한 일 | 품목 | 익명 번호 | 카카오 닉네임
 //     거래 흐름 : 정산 날짜 | 품목 | 규격 | 산 수량 | 산 값(평균 단가) | 판 수량 | 판 값(평균 단가) | 이익(쓴 돈 빼기 전) | 보낸 시각 | 익명 번호 | 카카오 닉네임
+//     로그인    : 시각 | 카카오 닉네임 | 들어온 방법 | 기기   (12/18, docs/intent/ojeong-login-visible.md)
+//       사이트 서버가 로그인에 성공한 순간(카카오·시범 코드)에만 req.login 을 붙여 보낸다. 회원번호는 오지 않는다.
+//       들어온 방법은 '카카오'·'시범 코드' 둘, 기기는 '아이폰'·'안드로이드'·'컴퓨터' 셋 말고는 빈칸.
+//       이 탭은 첫 로그인 기록 때 저절로 생긴다 (이미 있는 세 탭은 그대로).
 //   카카오 닉네임 (12/17, docs/intent/ojeong-usage-nickname.md): 사이트 서버가 로그인 표(서명된 쿠키)에서만 꺼내 붙인다.
 //     로그인 안 함·시범 코드는 빈칸. 칸은 맨 끝에 붙였다 (운영 중인 시트의 열 순서를 바꾸지 않으려고).
 //     이미 있는 탭은 첫 기록 때 머리줄 끝에 '카카오 닉네임'을 채워 넣는다 (그 전 줄은 그대로, 닉네임 칸만 비어 있음).
@@ -13,8 +17,10 @@
 var TABS = {
   use: { name: '쓴 기록', head: ['시각', '화면', '누른 것', '휴대폰 종류', '익명 번호', '카카오 닉네임'] },
   interest: { name: '관심 흐름', head: ['시각', '화면', '한 일', '품목', '익명 번호', '카카오 닉네임'] },
-  trade: { name: '거래 흐름', head: ['정산 날짜', '품목', '규격', '산 수량', '산 값(평균 단가)', '판 수량', '판 값(평균 단가)', '이익(쓴 돈 빼기 전)', '보낸 시각', '익명 번호', '카카오 닉네임'] }
+  trade: { name: '거래 흐름', head: ['정산 날짜', '품목', '규격', '산 수량', '산 값(평균 단가)', '판 수량', '판 값(평균 단가)', '이익(쓴 돈 빼기 전)', '보낸 시각', '익명 번호', '카카오 닉네임'] },
+  login: { name: '로그인', head: ['시각', '카카오 닉네임', '들어온 방법', '기기'] }
 };
+var HOW = ['카카오', '시범 코드'], DEVICES = ['아이폰', '안드로이드', '컴퓨터'];
 var MAX_EVENTS = 60;
 
 // ---------- 거르기 (사이트 js/usage-clean.js 와 같은 규칙) ----------
@@ -53,7 +59,12 @@ function cleanDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? Str
 function toRows(req, now) {
   now = now || new Date();
   var anon = cleanAnon(req.anon), device = cleanText(req.device, 40), nick = cleanText(req.nick, 30);
-  var out = { use: [], interest: [], trade: [] };
+  var out = { use: [], interest: [], trade: [], login: [] };
+  if (req.login && typeof req.login === 'object') {
+    var how = HOW.indexOf(req.login.how) >= 0 ? req.login.how : '';
+    var dev = DEVICES.indexOf(req.login.device) >= 0 ? req.login.device : '';
+    if (how) out.login.push([now, how === '시범 코드' ? '' : nick, how, dev]);
+  }
   (Array.isArray(req.events) ? req.events.slice(0, MAX_EVENTS) : []).forEach(function (e) {
     if (!e || typeof e !== 'object') return;
     var t = cleanTime(e.t, now), screen = cleanText(e.screen, 12);
@@ -75,7 +86,7 @@ function toRows(req, now) {
 // ---------- 시트 ----------
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('오늘 오정 이용 기록')
-    .addItem('탭 3개 만들기', 'makeTabs')
+    .addItem('탭 만들기', 'makeTabs')
     .addItem('연결 코드 정하기', 'setUsageCode')
     .addToUi();
 }
@@ -110,7 +121,7 @@ function fillHead(sh, head) {
 function makeTabs() {
   var ss = book();
   Object.keys(TABS).forEach(function (k) { tabOf(ss, k); });
-  SpreadsheetApp.getUi().alert('「쓴 기록」「관심 흐름」「거래 흐름」 탭을 만들었어요. 다음은 메뉴의 「연결 코드 정하기」예요.');
+  SpreadsheetApp.getUi().alert('「쓴 기록」「관심 흐름」「거래 흐름」「로그인」 탭을 만들었어요. 다음은 메뉴의 「연결 코드 정하기」예요.');
 }
 function setUsageCode() {
   var ui = SpreadsheetApp.getUi();

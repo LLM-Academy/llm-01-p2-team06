@@ -187,3 +187,10 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+/* 12/18 판매 영수증을 카톡 칸에서 떼어 따로 한 칸으로 (사용자: 같이 있으니 눈에 안 들어오고 안 중요해 보임).
+   두 칸 사이 '또는' 줄, 카톡 붙이기 버튼을 못 쓰는 휴대폰이면 그 줄째 숨김 */
+.pg-settle .ktor{display:flex;align-items:center;gap:var(--s2);margin:calc(var(--s1) * -1) 0;font-size:var(--fs-xs);font-weight:700;color:var(--ink-2)}
+.pg-settle .ktor::before,.pg-settle .ktor::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+.pg-settle .ktor span{flex:none;max-width:80%;text-align:center}
+.pg-settle .ktbox .btns[hidden]{display:none}

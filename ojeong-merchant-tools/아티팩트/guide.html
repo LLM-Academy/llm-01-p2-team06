@@ -2,7 +2,7 @@
 <html lang="ko" class="t-light">
 <head>
 <meta charset="utf-8">
-<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=2"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#oj-mb" blocking="render"><script src="js/vt.js?v=3"></script><!-- 12/17 화면 넘김 모션: 맨 앞에 적어야 늘 켜짐 (모양은 styles/site.css 끝) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>따라 하기 · 오정시장 상인 도구</title>
 <meta name="claude:search" content="오정시장 상인 도구 사용법 안내. 휴대폰 첫 화면에 붙이기, 가락·오정 아침 시세 카톡에서 등급·크기 읽는 법, 오늘 정산 화면 순서(실제 화면 그림), 홍보 영상을 만들어 거래처 카톡 단톡방에 보내는 순서를 번호 단계로 보여 준다.">
@@ -27,10 +27,10 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1170x2532.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash/splash-1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-750x1334.png">
-<link rel="stylesheet" href="styles/site.css?v=28">
+<link rel="stylesheet" href="styles/site.css?v=29">
 <link rel="stylesheet" href="styles/guide-design.css?v=3">
-<link rel="stylesheet" href="styles/menubar.css?v=1">
-<link rel="stylesheet" href="styles/hannun.css?v=12">
+<link rel="stylesheet" href="styles/menubar.css?v=2">
+<link rel="stylesheet" href="styles/hannun.css?v=15">
 <link rel="stylesheet" href="styles/desk.css?v=1">
 </head>
 <body class="pg-guide">
@@ -134,7 +134,7 @@
 <section class="block" id="reels" aria-labelledby="h-reels">
   <div class="guide-section-head"><h2 id="h-reels">홍보 영상 만들기</h2><a href="#guide-nav">목차로 ↑</a></div>
   <p>물건 사진으로 15초 영상과 카톡 글을 만들어 거래처 단톡방에 보내요. 영상은 어디에도 올라가지 않아요.</p>
-  <p class="flag">AI 글을 받으려면 영수증 AI와 같은 시범 코드가 필요해요. 코드 없이도 "AI 없이 직접 쓰기"로 만들 수 있어요.</p>
+  <p class="flag">AI 글은 카카오로 로그인하면 바로 받아요. 로그인 없이도 "AI 없이 직접 쓰기"로 만들 수 있어요.</p>
   <div class="go"><a class="btn btn-solid" href="https://ojeong-merchant-tools.vercel.app/reel.html" target="_blank" rel="noopener">영상 만들기 열기</a><a class="btn btn-line" href="https://ojeong-merchant-tools.vercel.app/reel.html#try" target="_blank" rel="noopener">예시 영상 먼저 보기</a></div>
   <ol class="gv-steps gv-swipe" aria-label="그림 4장, 옆으로 넘겨 봐요">
     <li class="gv-step"><p class="gv-cap"><span class="n" aria-hidden="true">1</span><span><b>물건 사진을 골라요</b><small>1~4장 · ◀ ▶로 순서를 바꿔요</small></span></p>
@@ -172,7 +172,7 @@
     </div></li>
     <li><span class="no">5</span><div>
       <h3>처음 한 번: 거래처 그룹을 만들어요</h3>
-      <p>6번 칸에서 <span class="key line">＋ 그룹 만들기</span>를 눌러 그룹 이름(예: 식당 거래처), 거래처 이름, 인사말을 적어요. 그룹은 <b>이 휴대폰에만</b> 저장돼요.</p>
+      <p>④ <b>거래처 그룹에 보내기</b> 칸에서 <span class="key line">＋ 그룹 만들기</span>를 눌러 그룹 이름(예: 식당 거래처), 거래처 이름, 인사말을 적어요. 그룹은 <b>이 휴대폰에만</b> 저장돼요.</p>
       <details class="more"><summary>자세히</summary>
       <p class="tip">카톡에서도 <b>그룹마다 단톡방을 하나씩</b> 만들어 두고, 그룹 이름을 단톡방 이름과 같게 지으면 보낼 방을 바로 찾아요. 휴대폰을 바꿀 땐 <span class="key line">그룹 파일로 내보내기</span> → 새 휴대폰에서 <span class="key line">그룹 파일 불러오기</span>.</p>
       </details>
@@ -258,7 +258,7 @@
       <p><span class="key">사진 찍기 · 고르기</span>를 누르고 운임·박스·수수료 영수증을 찍으면, AI가 칸(포장재, 운송비 같은)과 금액을 나누고 이유를 한 줄로 적어 줘요. 틀린 칸은 고치고 <span class="key">확인 · 쓴 돈에 넣기</span>를 눌러야 계산에 들어가요.</p>
       <figure class="shot"><img src="assets/guide/settle-3.webp?v=2" alt="영수증 사진 칸. 예시 포장 상사 거래명세서가 포장재 110,000원으로 나뉘고, 확인 · 쓴 돈에 넣기 버튼이 있다" width="656" height="1300" loading="lazy"><figcaption>예시 영수증으로 찍은 화면</figcaption></figure>
       <details class="more"><summary>자세히</summary>
-      <p class="tip">처음 쓸 때 시범 코드를 물어보면 담당자에게 받은 코드를 넣어 주세요. 확인을 누르지 않은 영수증은 빠져요.</p>
+      <p class="tip">카카오로 로그인했으면 코드 없이 바로 돼요(카카오가 안 될 때만 담당자에게 받은 시범 코드를 넣어요). 확인을 누르지 않은 영수증은 빠져요.</p>
       </details>
     </div></li>
     <li><span class="no">5</span><div>
@@ -270,7 +270,7 @@
       <h3>AI 설명으로 짚어 볼 곳을 봐요</h3>
       <p>결과 아래 <span class="key line">AI 설명 받기</span>를 누르면 그날 숫자만 보고 <b>손해 본 품종, 남는 게 적은 거래처, 낙찰·판매 수량이 안 맞는 줄</b>을 짚어 줘요. 줄마다 회색 칸의 숫자는 화면이 계산한 그대로이고, AI는 왜 봐야 하는지만 적어요.</p>
       <details class="more"><summary>자세히</summary>
-      <p class="tip">영수증과 같은 시범 코드를 써요. 숫자를 고치면 "숫자가 바뀌었어요"가 뜨니 다시 받아 주세요. 누를 때만 정산 숫자를 AI로 보내요. AI로 보낸 내용은 저장하지 않아요.</p>
+      <p class="tip">카카오로 로그인했으면 바로 돼요. 숫자를 고치면 "숫자가 바뀌었어요"가 뜨니 다시 받아 주세요. 누를 때만 정산 숫자를 AI로 보내요. AI로 보낸 내용은 저장하지 않아요.</p>
       </details>
     </div></li>
     <li><span class="no">7</span><div>
@@ -351,7 +351,7 @@
 <footer class="site wrap">
   <p>오정시장 상인 도구 · AX 과정 6조 기획 시제품</p>
   <p>시세 예시: 한국농수산식품유통공사(aT) 공공 경매 기록(등급·크기 예시 12/10, 오정 줄 12/11)으로 만든 글. 정산 화면 그림의 거래처·숫자·영수증은 예시입니다.</p>
-  <p>이용 데이터: 시장 흐름 조사와 개선을 위해 누른 화면·단추, 찾은 품목·내 품목·알림 품목, 정산 결과의 품목·규격·산 값·판 값·수량·이익을 카카오 닉네임과 함께 모아 운영자만 봐요(막힌 곳을 찾아가 도와드리려고). 거래처 이름·전화·계좌, 사장님 실명·연락처, 사진, 카톡 글·영수증 원문은 모으지 않아요.</p>
+  <p>이용 데이터: 시장 흐름 조사와 개선을 위해 누른 화면·단추, 찾은 품목·내 품목·알림 품목, 정산 결과의 품목·규격·산 값·판 값·수량·이익, 로그인한 때(카카오·시범 코드, 휴대폰 종류)를 카카오 닉네임과 함께 모아 운영자만 봐요(막힌 곳을 찾아가 도와드리려고). 거래처 이름·전화·계좌, 사장님 실명·연락처, 사진, 카톡 글·영수증 원문은 모으지 않아요.</p>
   <p><a href="index.html">처음으로</a> · <a href="settle.html">정산 화면</a> · <a href="about.html">발표 자료</a></p>
 </footer>
 <script src="js/guide-swipe.js?v=1"></script>

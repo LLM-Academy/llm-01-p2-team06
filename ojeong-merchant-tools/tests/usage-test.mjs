@@ -184,7 +184,8 @@ const G = gs.module.exports;
   const rows = G.toRows({ ...dirty, nick: '' }, now);
   const s = JSON.stringify(rows);
   for (const p of PII) assert.ok(!s.includes(p), '시트에 남으면 안 됨: ' + p);
-  deq(Object.keys(rows), ['use', 'interest', 'trade']);
+  deq(Object.keys(rows), ['use', 'interest', 'trade', 'login']);
+  deq(rows.login, []);   // 로그인 줄은 서버가 req.login 을 붙였을 때만
   deq(G.TABS.use.head, ['시각', '화면', '누른 것', '휴대폰 종류', '익명 번호', '카카오 닉네임']);
   deq(G.TABS.interest.head, ['시각', '화면', '한 일', '품목', '익명 번호', '카카오 닉네임']);
   assert.equal(G.TABS.trade.head.length, 11);
@@ -201,7 +202,7 @@ const G = gs.module.exports;
   // 휴대폰 시계가 엉뚱하면 받은 때로
   const far = G.toRows({ events: [{ tab: 'use', t: '2020-01-01T00:00:00.000Z', what: '#a' }] }, now);
   assert.equal(far.use[0][0].getTime(), now.getTime());
-  ok('시트 스크립트도 한 번 더 거르고, 탭 3개 머리줄과 칸 수가 맞음');
+  ok('시트 스크립트도 한 번 더 거르고, 탭 머리줄과 칸 수가 맞음');
 }
 {
   // doPost: 연결 코드가 맞을 때만 씀 (가짜 SpreadsheetApp)
@@ -217,7 +218,7 @@ const G = gs.module.exports;
   let r = JSON.parse(ctx.module.exports.doPost({ postData: { contents: JSON.stringify({ code: 'wrong', ...b }) } }).t);
   assert.equal(r.ok, false); assert.equal(Object.keys(sheets).length, 0);
   r = JSON.parse(ctx.module.exports.doPost({ postData: { contents: JSON.stringify({ code: 'rightcode12345', ...b }) } }).t);
-  deq(r, { ok: true, wrote: { use: 3, interest: 2, trade: 2 } });
+  deq(r, { ok: true, wrote: { use: 3, interest: 2, trade: 2, login: 0 } });
   deq(Object.keys(sheets), ['쓴 기록', '관심 흐름', '거래 흐름']);
   assert.equal(sheets['쓴 기록'].rows.length, 1 + 3);   // 머리줄 + 3줄
   deq(sheets['거래 흐름'].rows[0], G.TABS.trade.head);
@@ -243,8 +244,8 @@ const G = gs.module.exports;
   vm.runInNewContext(fs.readFileSync(ROOT + '시트자동/이용기록.gs', 'utf8'), ctx);
   const post = (o) => JSON.parse(ctx.module.exports.doPost({ postData: { contents: JSON.stringify({ code: 'rightcode12345', ...o }) } }).t);
   const one = { anon: 'abc123def456', events: [{ tab: 'use', what: '#b' }, { tab: 'interest', kind: '찾기', item: '딸기' }, { tab: 'trade', date: '2026-12-17', item: '설향', buyQty: 2 }] };
-  deq(post({ ...one, nick: '오정 딸기네' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1 } });
-  deq(post({ ...one, nick: '' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1 } });   // 두 번째: 머리줄이 이미 맞음 → 그대로
+  deq(post({ ...one, nick: '오정 딸기네' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1, login: 0 } });
+  deq(post({ ...one, nick: '' }), { ok: true, wrote: { use: 1, interest: 1, trade: 1, login: 0 } });   // 두 번째: 머리줄이 이미 맞음 → 그대로
   for (const k of Object.keys(OLD)) {
     const g = sheets[k].g;
     deq(g[0], [...OLD[k], '카카오 닉네임']);   // 기존 칸 순서 그대로 + 끝에 하나
@@ -264,6 +265,52 @@ const G = gs.module.exports;
   assert.ok(!/textContent|innerText|innerHTML|aria-label|\.value\b/.test(code), 'usage.js 가 화면 글자나 칸 값을 읽음');
   assert.ok(!/getItem\('ojeong-reel|ojeong\.settleLog|ojeong-sheet-link|ojeong-card/.test(src), 'usage.js 가 거래처 그룹·장부·가게 정보 저장소를 읽음');
   ok('usage.js 는 화면 글자·칸 값·aria-label·거래처 그룹 저장소를 읽지 않음 (단추 id·링크 주소·품목 이름표만)');
+}
+
+// ⑤ 12/18 로그인 탭 (docs/intent/ojeong-login-visible.md): 서버가 로그인에 성공한 순간에만 한 줄
+{
+  const now = new Date('2026-12-18T02:00:00Z');
+  deq(G.TABS.login.head, ['시각', '카카오 닉네임', '들어온 방법', '기기']);
+  const k = G.toRows({ nick: '오정 딸기네', login: { how: '카카오', device: '아이폰' }, events: [] }, now);
+  deq(k.login, [[now, '오정 딸기네', '카카오', '아이폰']]);
+  deq([k.use, k.interest, k.trade], [[], [], []]);
+  const c = G.toRows({ nick: '가짜사장', login: { how: '시범 코드', device: '컴퓨터' }, events: [] }, now);
+  deq(c.login, [[now, '', '시범 코드', '컴퓨터']]);   // 시범 코드는 닉네임 빈칸
+  const odd = G.toRows({ nick: 'x', login: { how: '=HYPERLINK("x")', device: 'Mozilla/5.0 (iPhone)' }, events: [] }, now);
+  deq(odd.login, []);   // 정해 둔 방법이 아니면 안 씀
+  const dev = G.toRows({ nick: 'x', login: { how: '카카오', device: 'Mozilla/5.0 (iPhone)' }, events: [] }, now);
+  assert.equal(dev.login[0][3], '');   // 기기는 셋 말고는 빈칸 (User-Agent 원문 안 남김)
+  ok('시트 스크립트: 로그인 탭은 정해 둔 방법·기기만, 시범 코드는 닉네임 빈칸');
+}
+{
+  const L = await import(pathToFileURL(ROOT + 'site/api/_lib/login-log.js').href);
+  assert.equal(L.deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), '아이폰');
+  assert.equal(L.deviceOf('Mozilla/5.0 (Linux; Android 15; SM-S928N)'), '안드로이드');
+  assert.equal(L.deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), '컴퓨터');
+  assert.equal(L.deviceOf(''), '');
+  const sentL = [];
+  const fake = async (url, body) => { sentL.push({ url, body: JSON.parse(body) }); return { status: 200 }; };
+  const req = { headers: { 'user-agent': 'Mozilla/5.0 (iPhone)', 'x-forwarded-for': '1.2.3.4' } };
+  const saved = { u: process.env.USAGE_SHEET_URL, c: process.env.USAGE_SHEET_CODE };
+  delete process.env.USAGE_SHEET_URL;
+  assert.equal(await L.logLogin(req, { id: '4242424242', nick: '오정 딸기네' }, '카카오', fake), 'off');
+  assert.equal(sentL.length, 0);   // 받는 곳이 꺼져 있으면 아무것도 안 보냄
+  process.env.USAGE_SHEET_URL = 'https://script.google.com/macros/s/TEST/exec'; process.env.USAGE_SHEET_CODE = 'rightcode12345';
+  assert.equal(await L.logLogin(req, { id: '4242424242', nick: '오정 딸기네 010-1234-5678' }, '카카오', fake), 'sent');
+  const body = sentL[0].body, raw = JSON.stringify(body);
+  deq(body.login, { how: '카카오', device: '아이폰' });
+  assert.equal(body.nick, '오정 딸기네');   // 전화번호 꼴은 지움
+  assert.ok(!raw.includes('4242424242') && !raw.includes('1.2.3.4') && !raw.includes('Mozilla'), '회원번호·IP·User-Agent 원문이 시트로 감: ' + raw);
+  await L.logLogin(req, { id: '0', nick: '시범 코드', c: true }, '시범 코드', fake);
+  assert.equal(sentL[1].body.nick, ''); assert.equal(sentL[1].body.login.how, '시범 코드');
+  assert.equal(await L.logLogin(req, { nick: 'a' }, '카카오', async () => { throw new Error('timeout'); }), 'fail');   // 시트가 실패해도 던지지 않음
+  // 보낸 묶음을 진짜 시트 스크립트에 넣으면 로그인 탭에만 한 줄
+  const rows = G.toRows(body, new Date());
+  deq(rows.login[0].slice(1), ['오정 딸기네', '카카오', '아이폰']);
+  deq([rows.use, rows.interest, rows.trade], [[], [], []]);
+  if (saved.u === undefined) delete process.env.USAGE_SHEET_URL; else process.env.USAGE_SHEET_URL = saved.u;
+  if (saved.c === undefined) delete process.env.USAGE_SHEET_CODE; else process.env.USAGE_SHEET_CODE = saved.c;
+  ok('로그인 기록 보내기: 닉네임·방법·기기만, 회원번호·IP·User-Agent 원문은 안 감, 실패해도 로그인은 그대로');
 }
 
 console.log(`\n이용 데이터 시험 ${n}개 모두 통과`);
